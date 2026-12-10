@@ -28,15 +28,21 @@ export function AuthSplit({
     <div className="auth-split">
       <aside className="auth-hero" aria-label="BrostCo">
         <div className="auth-hero-media" aria-hidden="true">
-          <img
-            src="/brand/auth-hero.jpg"
-            alt=""
-            width={1400}
-            height={1800}
-            className="auth-hero-photo"
-            decoding="async"
-            fetchPriority="high"
-          />
+          <picture>
+            <source
+              media="(max-width: 1023px)"
+              srcSet="/brand/wordmark-light.png"
+            />
+            <img
+              src="/brand/auth-hero.jpg"
+              alt=""
+              width={1400}
+              height={1800}
+              className="auth-hero-photo"
+              decoding="async"
+              fetchPriority="high"
+            />
+          </picture>
           <div className="auth-hero-scrim" />
         </div>
         <div className="auth-hero-copy">
@@ -66,7 +72,10 @@ export function AuthSplit({
           </Link>
           <ThemeToggle compact />
         </div>
-        <div className="auth-panel-body">{children}</div>
+        <div className="auth-panel-body">
+          {children}
+          <div data-analytics-slot />
+        </div>
       </main>
     </div>
   );

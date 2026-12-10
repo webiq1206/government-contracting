@@ -2289,6 +2289,18 @@
   text-shadow: 0 2px 12px #081c28a6;
 }
 .bco-hero-center-content .bco-button { text-shadow: none; }
+.bco-hero-centered .bco-button-secondary {
+  background: #10262bc9;
+  border-color: #d5e2dd;
+  color: white;
+  box-shadow: none;
+}
+.bco-hero-centered .bco-button-secondary:hover { color: #12332d; }
+.bco-site [data-analytics-slot]:not(:empty) {
+  display: flow-root;
+  padding-inline: 16px;
+  background: rgb(var(--background));
+}
 .bco-hero-centered .bco-kicker {
   color: #c4e6db !important;
   justify-content: center;
@@ -2665,7 +2677,7 @@
   .bco-site .bco-button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px #10262b14; }
 }
 @media (max-width: 680px) {
-  .bco-hero-centered { min-height: 0; padding: 112px 0 44px; }
+  .bco-hero-centered { min-height: 0; padding: 104px 0 64px; }
   .bco-hero-center-content { text-align: left; width: calc(100% - 48px); }
   .bco-hero-centered .bco-kicker { max-width: 30ch; margin-bottom: 20px; line-height: 1.6; }
   .bco-hero-centered h1 { font-size: clamp(30px, 8vw, 38px); line-height: 1.16; letter-spacing: -.025em; max-width: 18ch; margin: 0; text-wrap: balance; }
@@ -2673,8 +2685,16 @@
   .bco-hero-centered .bco-lead { margin: 20px 0 0; max-width: 36ch; font-size: 16px; line-height: 1.65; }
   .bco-hero-centered .bco-actions { justify-content: flex-start; margin-top: 26px; }
   .bco-hero-centered .bco-button { min-height: 52px; padding-inline: 24px; }
-  .bco-hero-centered .bco-caption { margin-inline: 0; }
-  .bco-hero-tour { margin-top: 22px; }
+  .bco-hero-centered .bco-caption { margin: 12px 0 0; font-size: 14px; }
+  .bco-hero-tour { margin-top: 12px; }
+  .bco-hero-centered .bco-button { width: 100%; }
+  .bco-hero-centered .bco-kicker { display: none; }
+  .bco-hero-centered .bco-actions { margin-top: 24px; }
+  .bco-hero-centered h1 { font-size: clamp(36px, 8vw, 38px); line-height: 1.05; }
+  .bco-hero-centered .bco-lead { margin-top: 16px; font-size: 17px; line-height: 1.5; }
+  @media (max-height: 700px) {
+    .bco-hero-tour { display: none; }
+  }
   .bco-ribbon-heading { flex-wrap: wrap; gap: 12px; }
   .bco-ribbon-heading p { max-width: none; flex-basis: 100%; }
   .bco-ribbon-heading > div { width: 100%; gap: 8px; }

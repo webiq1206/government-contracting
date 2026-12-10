@@ -833,7 +833,7 @@ html:has([data-app-shell]) body {
 .auth-hero {
   position: relative;
   display: flex;
-  min-height: max(40rem, 100svh);
+  min-height: 0;
   color: #fff;
   isolation: isolate;
 }
@@ -1029,6 +1029,28 @@ html:has([data-app-shell]) body {
   border-radius: 10px;
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+/* The form is the first task on narrow screens. Reserve the full
+   photo panel for a split layout where it can sit beside the task. */
+@media (max-width: 1023px) {
+  .auth-hero { display: none; }
+  .auth-panel-bar {
+    position: static;
+    padding: max(8px, env(safe-area-inset-top)) 20px 8px;
+    border-bottom: 1px solid rgb(var(--border));
+  }
+  .auth-panel-body { width: min(100% - 40px, 27rem); padding: 24px 0 32px; }
+  .auth-title { font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; margin-top: 8px; }
+  .auth-kicker { font-size: .8125rem; letter-spacing: .06em; }
+  .auth-lede { margin-top: 12px; font-size: 1rem; line-height: 1.5; }
+  .auth-form { margin-top: 20px; }
+  .auth-panel .label, .auth-panel .text-xs { font-size: .875rem; }
+  .auth-panel .input { font-size: 1rem; }
+  .auth-panel .auth-form form > * + * { margin-top: 12px; }
+  .auth-secure { margin-top: 12px; }
+}
+@media (max-width: 359px) {
+  .auth-panel-body { width: calc(100% - 32px); }
 }
 @media (min-width: 1024px) {
   .auth-split {

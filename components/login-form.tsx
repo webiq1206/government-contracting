@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { requestSignIn } from "@/lib/client/sign-in";
 
-export function LoginForm() {
+export function LoginForm({ destination = "/today" }: { destination?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -22,7 +22,7 @@ export function LoginForm() {
     if (result.ok) {
       // Start a fresh authenticated document. Refreshing the old route while
       // pushing the new one can leave the sign-in form waiting indefinitely.
-      window.location.replace("/today");
+      window.location.replace(destination);
     } else {
       setError(result.error);
       submitting.current = false;

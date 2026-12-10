@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { ANALYTICS_CHOICE_KEY, analyticsAllowed, setGa4Consent, syncGa4Page } from "@/lib/client/ga4";
 
@@ -26,6 +27,10 @@ export function AnalyticsPreferencesButton({ inheritColor = false }: { inheritCo
 export function ClarityAnalytics() {
   const pathname = usePathname();
   const [choice, setChoice] = useState<Choice>(null);
+  const [slot, setSlot] = useState<Element | null>(null);
+  useEffect(() => {
+    setSlot(document.querySelector("[data-analytics-slot]"));
+  }, [pathname]);
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
@@ -87,13 +92,19 @@ export function ClarityAnalytics() {
 
   if (!ready) return null;
   if (choice !== null && !settings) return null;
-  return (
-    <section aria-label="Optional analytics" className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-xl rounded-xl border border-border-strong bg-surface p-4 text-sm text-foreground shadow-lg">
+  // First visits use document flow. Only an explicit preferences request
+  // opens a floating panel, so the visitor can reach it from any scroll depth.
+  const panel = (
+    <section aria-label="Optional analytics"
+      onKeyDown={event => { if (settings && event.key === "Escape") setSettings(false); }}
+      className={`mx-auto max-w-xl rounded-xl border border-border-strong bg-surface p-4 text-sm text-foreground ${settings ? "fixed bottom-3 left-3 right-3 z-50 max-h-[90dvh] overflow-y-auto shadow-lg" : "my-4"}`}>
       <p>Allow Google Analytics to measure website visits and signups? Microsoft Clarity is included on every page, with page text and forms masked. Optional analytics uses cookies. <a className="underline" href="/privacy">Privacy details</a></p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button ref={decline} type="button" className="min-h-11 rounded border border-border-strong bg-surface px-4 py-2 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => choose("denied")}>Decline</button>
         <button type="button" className="min-h-11 rounded bg-accent px-4 py-2 text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => choose("granted")}>Allow analytics</button>
+        {settings && <button type="button" className="min-h-11 px-3 underline" onClick={() => setSettings(false)}>Close</button>}
       </div>
     </section>
   );
+  return !settings && slot?.isConnected ? createPortal(panel, slot) : panel;
 }

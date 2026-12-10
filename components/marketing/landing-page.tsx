@@ -42,8 +42,7 @@ export function LandingPage({
             <span>and prepares your bids.</span>
           </h1>
           <p className="bco-lead">
-            From matching opportunities to a prepared bid, AI handles the busywork.
-            You choose the automation and keep the final review.
+            Find matching bids, collect quotes and check requirements. You control outreach and final review.
           </p>
           <div className="bco-actions">
             <Link href={signupHref} className="bco-button">
@@ -59,6 +58,7 @@ export function LandingPage({
           </Link>
         </div>
       </section>
+      <div data-analytics-slot />
       <IndustryRibbon />
       <section id="platform" className="bco-container bco-section bco-discovery-section">
         <HomepageFeatureChapter chapter="discover" />
