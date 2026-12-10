@@ -27,6 +27,7 @@ export function MarketingShell({
         variant={darkHeader ? "dark" : "light"}
       />
       <main id="main-content">{children}</main>
+      {!darkHeader && <div data-analytics-slot />}
       <MarketingFooter />
     </div>
   );

@@ -54,6 +54,7 @@ export default function DemoPage() {
         copy="Explore a sample pursuit, then watch recorded desktop and mobile workflows with guided narration. No account or email required."
       />
       <section className="bco-container bco-section">
+        <h2 className="sr-only">Interactive product walkthrough</h2>
         <WorkflowDemo />
       </section>
       <section id="recordings" className="bco-tinted">

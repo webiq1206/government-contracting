@@ -12,15 +12,15 @@ export const metadata: Metadata = publicMetadata(
 export default function ContactPage() {
   return (
     <MarketingShell>
-      <PageIntro
-        path="/contact"
-        eyebrow="Contact"
-        title="Tell us what you need."
-        copy="Questions about the product, an account, privacy, or security. We read every message. No account is required."
-      />
-      <section className="bco-container bco-section">
+      <div className="bco-container bco-contact-layout">
+        <PageIntro
+          path="/contact"
+          eyebrow="Contact"
+          title="Contact BrostCo"
+          copy="Ask about BrostCo, your account, privacy or security. No account required."
+        />
         <ContactForm />
-      </section>
+      </div>
     </MarketingShell>
   );
 }

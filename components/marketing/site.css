@@ -2289,6 +2289,18 @@
   text-shadow: 0 2px 12px #081c28a6;
 }
 .bco-hero-center-content .bco-button { text-shadow: none; }
+.bco-hero-centered .bco-button-secondary {
+  background: #10262b;
+  border-color: #d5e2dd;
+  color: #fff !important;
+  box-shadow: none;
+}
+.bco-hero-centered .bco-button-secondary:hover { background: #ddf5e9; color: #12332d !important; }
+.bco-site [data-analytics-slot]:not(:empty) {
+  display: flow-root;
+  padding-inline: 16px;
+  background: rgb(var(--background));
+}
 .bco-hero-centered .bco-kicker {
   color: #c4e6db !important;
   justify-content: center;
@@ -2665,7 +2677,7 @@
   .bco-site .bco-button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px #10262b14; }
 }
 @media (max-width: 680px) {
-  .bco-hero-centered { min-height: 0; padding: 112px 0 44px; }
+  .bco-hero-centered { min-height: 0; padding: 104px 0 64px; }
   .bco-hero-center-content { text-align: left; width: calc(100% - 48px); }
   .bco-hero-centered .bco-kicker { max-width: 30ch; margin-bottom: 20px; line-height: 1.6; }
   .bco-hero-centered h1 { font-size: clamp(30px, 8vw, 38px); line-height: 1.16; letter-spacing: -.025em; max-width: 18ch; margin: 0; text-wrap: balance; }
@@ -2673,8 +2685,16 @@
   .bco-hero-centered .bco-lead { margin: 20px 0 0; max-width: 36ch; font-size: 16px; line-height: 1.65; }
   .bco-hero-centered .bco-actions { justify-content: flex-start; margin-top: 26px; }
   .bco-hero-centered .bco-button { min-height: 52px; padding-inline: 24px; }
-  .bco-hero-centered .bco-caption { margin-inline: 0; }
-  .bco-hero-tour { margin-top: 22px; }
+  .bco-hero-centered .bco-caption { margin: 12px 0 0; font-size: 14px; }
+  .bco-hero-tour { margin-top: 12px; }
+  .bco-hero-centered .bco-button { width: 100%; }
+  .bco-hero-centered .bco-kicker { display: none; }
+  .bco-hero-centered .bco-actions { margin-top: 24px; }
+  .bco-hero-centered h1 { font-size: clamp(36px, 8vw, 38px); line-height: 1.05; }
+  .bco-hero-centered .bco-lead { margin-top: 16px; font-size: 17px; line-height: 1.5; }
+  @media (max-height: 700px) {
+    .bco-hero-tour { display: none; }
+  }
   .bco-ribbon-heading { flex-wrap: wrap; gap: 12px; }
   .bco-ribbon-heading p { max-width: none; flex-basis: 100%; }
   .bco-ribbon-heading > div { width: 100%; gap: 8px; }
@@ -2734,3 +2754,52 @@
 .bco-site .bco-sector-naics .bco-table { max-width: 760px; }
 .bco-site .bco-sector-naics .bco-table th, .bco-site .bco-sector-naics .bco-table td { padding: 12px 16px; min-width: 0; }
 .bco-site .bco-sector-naics code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+
+/* Keep a short contact form beside the introduction on wide screens. */
+.bco-contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: var(--bco-content-gap);
+  padding-block: 40px var(--bco-section-space);
+}
+.bco-contact-layout .bco-page-intro { width: 100%; padding: 0; }
+.bco-contact-layout .bco-kicker { display: none; }
+.bco-contact-layout .bco-contact-form { width: 100%; gap: 16px; }
+.bco-contact-layout label { font-size: 14px; gap: 4px; }
+.bco-contact-layout .bco-actions { margin: 0; }
+.bco-contact-layout .bco-button { font-size: 16px; }
+.bco-contact-layout .bco-caption { font-size: 14px !important; }
+.bco-contact-layout textarea { min-height: 96px; height: clamp(96px, 16vh, 160px); }
+@media (max-width: 899px) {
+  .bco-contact-layout {
+    max-width: 600px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 8px;
+  }
+  .bco-contact-layout .bco-breadcrumb { font-size: 14px; margin-bottom: 8px; }
+  .bco-contact-layout h1 { font-size: 32px; }
+  .bco-contact-layout .bco-lead { font-size: 16px; line-height: 1.5; margin-top: 8px; }
+  .bco-contact-layout .bco-contact-form { background: none; border: none; padding: 0; gap: 12px; }
+  .bco-contact-layout .bco-button { width: 100%; }
+}
+@media (max-height: 740px) and (max-width: 899px) {
+  .bco-contact-layout { gap: 16px; padding-top: 0; }
+  .bco-contact-layout .bco-lead { display: none; }
+  .bco-contact-layout textarea { min-height: 80px; height: 80px; }
+}
+@media (min-width: 900px) and (max-height: 800px) {
+  .bco-contact-layout { padding-top: 24px; }
+  .bco-contact-layout .bco-contact-form { padding: 24px; gap: 12px; }
+}
+.bco-break-even { margin: 20px 0; padding-block: 12px; border-block: 1px solid var(--bco-line); }
+.bco-break-even summary { cursor: pointer; color: var(--bco-teal); font-weight: 600; padding-block: 12px; }
+.bco-break-even label { display: block; font-size: 14px; margin-top: 12px; }
+.bco-break-even input { width: 100%; min-height: 48px; margin-top: 4px; border: 1px solid #617077; padding: 8px 12px; font-size: 16px; border-radius: 8px; }
+.bco-break-even p { font-size: 14px; margin: 12px 0; }
+
+@media (max-height: 740px) and (max-width: 899px) {
+  .bco-contact-layout .bco-contact-form { gap: 8px; }
+  .bco-contact-layout .bco-contact-status-error { padding: 6px 10px; line-height: 1.35; }
+}

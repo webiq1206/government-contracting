@@ -295,9 +295,11 @@ export default async function CommunicationsPage(
         />
 
         <PageToolbar>
-        <Link href="/communications/history" className="btn-ghost mb-2 text-sm">Search full communications ledger</Link>
-        <Link href="/outreach" className="btn-ghost mb-2 text-sm">Outreach overview</Link>
-        <Link href="/communications/unmatched" className="btn-ghost mb-2 text-sm">All unmatched mail ({pendingTotal === null ? "count unavailable" : pendingTotal.toLocaleString("en-US")})</Link>
+          <nav aria-label="Inbox tools" className="mb-3 flex flex-wrap gap-2">
+            <Link href="/communications/history" className="btn-ghost text-sm">Message history</Link>
+            <Link href="/outreach" className="btn-ghost text-sm">Outreach</Link>
+            <Link href="/communications/unmatched" className="btn-ghost text-sm">Unmatched mail ({pendingTotal === null ? "count unavailable" : pendingTotal.toLocaleString("en-US")})</Link>
+          </nav>
         {all.length >= 2000 && <p className="mb-2 text-xs text-muted-foreground">Inbox counts cover the most recent 2,000 conversations. Older records remain searchable in the full ledger.</p>}
         <form data-clarity-mask="true" method="get" action="/communications" className="search-row">
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
@@ -305,7 +307,7 @@ export default async function CommunicationsPage(
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="Search by company, subject or solicitation…"
+            placeholder="Search inbox"
             aria-label="Search conversations by company, subject or solicitation"
             className="input text-sm"
           />
@@ -520,8 +522,7 @@ export default async function CommunicationsPage(
                     <div className="flex items-center justify-between gap-2 px-4 pb-2">
                       <a
                         href={withPeek(c.threadKey)}
-
-                        className="tap text-xs text-slate-500 underline-offset-2 hover:text-accent"
+                        className="tap inline-flex min-h-11 items-center text-xs text-slate-500 underline-offset-2 hover:text-accent"
                       >
                         Quick look
                       </a>
@@ -689,7 +690,7 @@ function Rate({ label, value, note }: { label: string; value: string; note: stri
     <div>
       <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
       <dd className="num text-2xl text-foreground">{value}</dd>
-      <p className="text-xs text-slate-500">{note}</p>
+      <dd className="text-xs text-slate-500">{note}</dd>
     </div>
   );
 }

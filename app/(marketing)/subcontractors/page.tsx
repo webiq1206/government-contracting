@@ -23,6 +23,7 @@ export default function SubcontractorsPage() {
         copy="BrostCo finds subcontractors, sends quote requests, follows up, and processes replies under your rules. Your team makes the calls, resolves unclear responses, and confirms pricing."
       />
       <section className="bco-container bco-section">
+        <h2 className="sr-only">Example subcontractor workflow</h2>
         <WorkflowDemo initialStage={2} />
       </section>
       <section className="bco-tinted">

@@ -42,3 +42,11 @@ it("does not bypass browser privacy signals", async () => {
   expect(document.querySelector('[aria-label="Optional analytics"]')).toBeNull();
   expect(document.querySelector("script")).toBeNull();
 });
+it("keeps the initial notice beside the content and away from the primary action", async () => {
+  vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn() });
+  await act(async () => root.render(<><div data-analytics-slot /><ClarityAnalytics /></>));
+  const slot = document.querySelector('[data-analytics-slot] [aria-label="Optional analytics"]');
+  expect(slot).not.toBeNull();
+  expect(slot?.className).not.toContain("fixed");
+  expect(mock.consent).not.toHaveBeenCalledWith(true);
+});

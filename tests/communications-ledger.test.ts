@@ -55,3 +55,20 @@ it("keeps deferred delivery ahead of engagement, and hides raw policy diagnostic
   const [refused] = (await communicationsLedger(org, { q: "delivery precedence", status: "refused" })).rows;
   expect(refused.state).toBe("blocked"); expect(refused.delivery_detail).toBeNull();
 });
+
+it("filters on delivery evidence independently of opens and replies, scoped to the account", async () => {
+  await db.query(`insert into communications(org_id, subject, delivery_state, provider, opened_at, replied_at)
+    values ($1,'receipt check','queued',null,null,null),
+      ($1,'receipt check','attempting',null,null,null),
+      ($1,'receipt check','deferred','gmail',null,null),
+      ($1,'receipt check','delivered','resend',now(),now()),
+      ($1,'receipt check','delivered',null,null,null),
+      ($1,'receipt check','sent','gmail',now(),null),
+      ($2,'receipt check','delivered','resend',null,null)`, [org, other]);
+  for (const [status, expected] of [
+    ["delivered","replied"], ["queued","queued"], ["attempting","attempting"], ["delayed","delayed"],
+  ]) {
+    const page = await communicationsLedger(org, { status, q: "receipt check" });
+    expect(page.rows.map(row => row.state)).toEqual([expected]);
+  }
+});

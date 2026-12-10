@@ -42,8 +42,8 @@ function isLocked(key: string): boolean {
 }
 
 export async function POST(req: Request) {
-  const { email, password } = await req.json().catch(() => ({}));
-  if (!email || !password) {
+  const { email, password } = (await req.json().catch(() => null)) ?? {};
+  if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
     return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
   }
   const key = `${clientIp(req)}|${String(email).toLowerCase().trim()}`;

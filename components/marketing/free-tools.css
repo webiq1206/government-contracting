@@ -24,3 +24,51 @@
 .bco-tool-related a { text-decoration: underline; text-underline-offset: 4px; }
 .bco-matrix-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 @media (max-width: 760px) { .bco-tool-grid, .bco-matrix-row { grid-template-columns: minmax(0, 1fr); } .bco-tool-result { padding: 20px; } }
+.bco-tool-section [hidden] { display: none !important; }
+.bco-worksheet-heading, .bco-worksheet-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.bco-worksheet-heading { scroll-margin-top: 92px; }
+.bco-worksheet-heading .bco-text-link { margin: 0; }
+.bco-worksheet-controls { margin: 12px 0; }
+.bco-worksheet-controls > label { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; font-size: 14px; }
+.bco-worksheet-controls input { min-width: 18px; height: 18px; accent-color: var(--bco-teal); }
+.bco-tool-section button.bco-button, .bco-worksheet-actions button.bco-button { min-height: 48px !important; width: auto; }
+.bco-worksheet-actions button { flex: 1; }
+@media (max-width: 480px) {
+  .bco-worksheet-actions .bco-button { padding-inline: 10px; }
+  .bco-tool-question, .bco-matrix-row { padding: 12px; }
+  .bco-tool-options { gap: 8px; }
+}
+.bco-worksheet-intro { width: min(1240px, calc(100% - 80px)); margin: 0 auto; }
+.bco-worksheet-intro .bco-page-intro { width: 100%; padding-block: 12px; }
+.bco-worksheet-intro .bco-breadcrumb { margin-bottom: 8px; font-size: 14px; }
+.bco-worksheet-intro .bco-kicker { display: none; }
+.bco-worksheet-intro .bco-lead { margin-top: 12px; }
+.bco-worksheet-intro h1 { font-size: clamp(28px, 3.4vw, 44px); }
+.bco-worksheet-start { display: inline-flex; gap: 8px; align-items: center; min-height: 48px; text-decoration: underline; color: var(--bco-teal); }
+.bco-worksheet-intro + .bco-tool-section .bco-tool-privacy { padding: 12px 16px; margin-block: 8px 16px; }
+.bco-matrix-intro { margin-bottom: 12px; }
+@media (max-width: 760px) {
+  .bco-worksheet-intro { width: calc(100% - 40px); }
+  .bco-worksheet-intro .bco-page-intro { padding-block: 0; }
+  .bco-worksheet-intro .bco-lead { font-size: 16px; line-height: 1.5; }
+  .bco-worksheet-intro .bco-breadcrumb [aria-current] { min-width: 0; flex: 1; }
+  .bco-worksheet-intro .bco-breadcrumb a { flex: none; }
+  .bco-worksheet-heading { margin-bottom: 8px; }
+  .bco-worksheet-actions .bco-button { padding-inline: 8px; }
+  .bco-worksheet-controls { margin-block: 8px; }
+  .bco-tool-options { gap: 8px; }
+  .bco-tool-options label:has(> input[type="radio"]) { min-height: 56px; padding: 8px; font-size: 14px; }
+  .bco-matrix-row .bco-tool-field { margin-bottom: 8px; }
+  .bco-matrix-row textarea, .bco-matrix-row select { padding: 8px; margin-top: 4px; min-height: 44px; line-height: 1.4; }
+  .bco-matrix-row .bco-text-link { margin-top: 0; }
+}
+
+.bco-worksheet-heading h2 { margin: 0; font-size: 18px; scroll-margin-top: 92px; }
+.bco-worksheet-heading select { width: 100%; min-width: 0; min-height: 48px; font-size: 16px; padding: 8px; border: 1px solid #617077; border-radius: 8px; background: white; color: var(--bco-ink); }
+.bco-tool-result h2 { overflow-wrap: anywhere; margin-bottom: 12px; }
+@media (max-width: 760px) {
+  .bco-tool-grid[data-summary] { gap: 8px; }
+  .bco-tool-grid[data-summary] .bco-tool-result { padding: 12px; }
+  .bco-tool-grid[data-summary] .bco-tool-result h2 { font-size: 20px; line-height: 1.25; }
+  .bco-tool-grid[data-summary] .bco-tool-result .bco-kicker { margin-block: 0 4px; }
+}

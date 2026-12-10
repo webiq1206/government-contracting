@@ -35,6 +35,11 @@ export async function POST(req: Request) {
     attribution?: unknown;
   };
 
+  if (!body || typeof body.email !== "string" || typeof body.password !== "string" ||
+      (body.name != null && typeof body.name !== "string") ||
+      (body.companyName != null && typeof body.companyName !== "string")) {
+    return NextResponse.json({ error: "Check your account details and try again." }, { status: 400 });
+  }
   const result = await signupAccount({
     email: body.email ?? "",
     password: body.password ?? "",

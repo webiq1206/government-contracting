@@ -72,28 +72,16 @@ export default async function SignupPage(props: {
       <p className="auth-kicker">Your BrostCo workspace</p>
       <h1 className="auth-title">Create your account</h1>
       <p className="auth-lede">
+        {TRIAL_DAYS} days free. No card required.{" "}
         {plan === "founding" ? (
-          <>
-            Founding rate:{" "}
-            <span className="num font-semibold text-foreground">
-              ${FOUNDING_MONTHLY_USD.toLocaleString()}/month
-            </span>
-            , locked in while you stay subscribed. Starts with a free 7-day
-            trial, no card required; nothing is charged unless you choose a
-            plan. Standard is ${STANDARD_MONTHLY_USD.toLocaleString()}/month
-            after the offer ends.
-          </>
+          <>Founding rate ${FOUNDING_MONTHLY_USD.toLocaleString()}/month while subscribed. Standard rate ${STANDARD_MONTHLY_USD.toLocaleString()}/month.</>
         ) : (
-          <>
-            Standard subscription:{" "}
-            <span className="num font-semibold text-foreground">
-              ${STANDARD_MONTHLY_USD.toLocaleString()}/month
-            </span>
-            . Starts with a free 7-day trial, no card required; nothing is
-            charged unless you choose a plan.
-          </>
+          <>${STANDARD_MONTHLY_USD.toLocaleString()}/month only if you subscribe.</>
         )}
       </p>
+      <div className="auth-form">
+        <SignupForm initialPlan={plan} promoActive={promo.active} />
+      </div>
       <div className="auth-note">
         <p>
           <strong>Your first goal:</strong> create your company profile, connect
@@ -118,23 +106,9 @@ export default async function SignupPage(props: {
           </Link>
         </div>
       </div>
-      <div className="auth-form">
-        <SignupForm initialPlan={plan} promoActive={promo.active} />
-      </div>
       <div className="auth-allowances">
         <TrialAllowances />
       </div>
-      <p className="auth-legal">
-        By continuing you agree to the{" "}
-        <Link href="/terms" className="text-accent hover:underline">
-          Terms
-        </Link>{" "}
-        and{" "}
-        <Link href="/privacy" className="text-accent hover:underline">
-          Privacy Policy
-        </Link>
-        .
-      </p>
     </AuthSplit>
   );
 }

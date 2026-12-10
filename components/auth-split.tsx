@@ -6,10 +6,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 /**
  * Split workspace entrance used by login and signup.
  *
- * Left panel is a real construction photograph (tower crane, cast concrete,
- * exposed rebar), cropped and graded for this surface. Source: Unsplash
- * photo-1541888946425-d81bb19240f5, Unsplash License. It carries no seal,
- * award, or project name.
+ * The wide panel reuses the illustrative infrastructure still from the
+ * BrostCo homepage film. The source is recorded in hero-manifest.json.
  */
 export function AuthSplit({
   kicker,
@@ -28,15 +26,21 @@ export function AuthSplit({
     <div className="auth-split">
       <aside className="auth-hero" aria-label="BrostCo">
         <div className="auth-hero-media" aria-hidden="true">
-          <img
-            src="/brand/auth-hero.jpg"
-            alt=""
-            width={1400}
-            height={1800}
-            className="auth-hero-photo"
-            decoding="async"
-            fetchPriority="high"
-          />
+          <picture>
+            <source
+              media="(max-width: 1023px)"
+              srcSet="/brand/wordmark-light.png"
+            />
+            <img
+              src="/marketing/hero-poster-full.jpg"
+              alt=""
+              width={1280}
+              height={720}
+              className="auth-hero-photo"
+              decoding="async"
+              fetchPriority="high"
+            />
+          </picture>
           <div className="auth-hero-scrim" />
         </div>
         <div className="auth-hero-copy">
@@ -66,7 +70,10 @@ export function AuthSplit({
           </Link>
           <ThemeToggle compact />
         </div>
-        <div className="auth-panel-body">{children}</div>
+        <div className="auth-panel-body">
+          {children}
+          <div data-analytics-slot />
+        </div>
       </main>
     </div>
   );

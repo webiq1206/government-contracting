@@ -619,7 +619,13 @@ try {
   await v.route('**/api/auth/signup',r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'SQLSTATE private diagnostic'})}));
   await v.getByLabel('Your name',{exact:true}).fill('Audit Applicant');
   await v.getByLabel('Company name',{exact:true}).fill('Audit Applicant Company');
+  await v.getByRole('button',{name:'Continue',exact:true}).click();
   await v.getByLabel('Work email',{exact:true}).fill('ui-new@example.test');
+  await v.getByRole('button',{name:'Edit company',exact:true}).click();
+  assert.equal(await v.getByLabel('Company name',{exact:true}).inputValue(),'Audit Applicant Company');
+  await v.getByRole('button',{name:'Continue',exact:true}).click();
+  await v.reload({waitUntil:'networkidle'});
+  assert.equal(await v.getByLabel('Work email',{exact:true}).inputValue(),'ui-new@example.test');
   await v.getByLabel('Password',{exact:true}).fill('DisposableUiAudit123!');
   await v.getByRole('button',{name:/Start.*7-day free trial/}).click();
   await v.locator('form').getByRole('alert').waitFor();

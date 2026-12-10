@@ -1,0 +1,7 @@
+# BrostCo platform verification, December 10, 2026
+
+Base 2f36d42. Target brostco.com. Use the project profile in docs/redesign/design-system.md and the version 2.3 design standard. The approved production homepage uses a dark photographic hero and mint actions. Keep the real recordings, prices, trial limits, permission checks, analytics choices, SEO and form destinations. Full platform scope. Test trial discovery, account access and protected destinations with real rendered pages, synthetic organization records and no third-party sends or charges. Capture 320x568, 360x640, 390x844, 430x932, 768x1024, 1024x768, 1280x720, 1440x900 and 1920x1080. Actual keyboard, live providers, authenticated production and independent review require separate evidence.
+
+Baseline production crawl covered 94 literal paths. 37 returned HTML, 46 redirected anonymous traffic to login and 11 development previews returned 404. Dynamic paths require fixture IDs. At 360x640 first visit the analytics overlay covers the homepage trial link. On mobile, the full-height auth photo precedes the entire form. Middleware sends a protected path to login but both sign-in success paths discard it. Contact and signup can treat unexpected successful HTTP responses as confirmed actions.
+
+Keep the photographic split on desktop. Prefer task-first compact forms on phones over a smaller decorative photo above every input. Distinguish trial from walkthrough. Compare consent, starts, successful registrations and first pursuit separately. No conversion uplift assumed.

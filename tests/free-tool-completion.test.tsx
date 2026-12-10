@@ -103,3 +103,30 @@ describe("completed free-tool use", () => {
     expect(completions()).toHaveLength(2);
   });
 });
+
+describe("guided worksheet navigation", () => {
+  it("keeps entered answers when switching between steps and full review", async () => {
+    await act(async () => root.render(<BidScorecard />));
+    expect(button("Continue").disabled).toBe(true);
+    await choose(0);
+    await click(button("Continue"));
+    expect(container.textContent).toContain("Step 2 of 7");
+    await click(button("Back"));
+    expect(container.querySelector<HTMLInputElement>('input[name="eligibility"]')!.checked).toBe(true);
+    await click(button("Show all fields"));
+    expect(container.querySelectorAll("fieldset[hidden]")).toHaveLength(0);
+    expect(completions()).toHaveLength(0);
+  });
+  it("retains the first requirement during edits and excludes an empty added row", async () => {
+    await act(async () => root.render(<ComplianceMatrix />));
+    expect(button("Continue").disabled).toBe(true);
+    await fill(container.querySelector("textarea")!, "First item");
+    await click(button("Continue"));
+    expect(container.textContent).toContain("Step 2 of 2");
+    await click(button("Add requirement"));
+    expect(container.textContent).toContain("Step 3 of 4");
+    await click(button("Remove requirement 2"));
+    expect(container.querySelector("textarea")!.value).toBe("First item");
+    expect(button("Download").textContent).toContain("1 row");
+  });
+});

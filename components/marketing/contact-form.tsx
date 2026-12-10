@@ -1,21 +1,25 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 export function ContactForm() {
+  const inFlight = useRef(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlight.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     setError("");
+    inFlight.current = true;
     setSending(true);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
+        signal: AbortSignal.timeout(20_000),
         headers: {
           "content-type": "application/json",
           accept: "application/json",
@@ -27,20 +31,21 @@ export function ContactForm() {
           company_url: data.get("company_url"),
         }),
       });
-      const payload = (await res.json().catch(() => null)) as { error?: unknown } | null;
-      if (!res.ok) {
+      const payload = (await res.json().catch(() => null)) as { error?: unknown; ok?: unknown } | null;
+      if (!res.ok || payload?.ok !== true) {
         setError(
           typeof payload?.error === "string"
             ? payload.error
-            : "We could not send that message. Email hello@brostco.com instead.",
+            : "Delivery unconfirmed. Your message is still here.",
         );
         return;
       }
       setSent(true);
       form.reset();
     } catch {
-      setError("We could not send that message. Email hello@brostco.com instead.");
+      setError("Delivery unconfirmed. Your message is still here.");
     } finally {
+      inFlight.current = false;
       setSending(false);
     }
   }

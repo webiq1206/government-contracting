@@ -48,7 +48,7 @@ export function OpportunityTaskList({ plan }: { plan: StepPlan }) {
           <ol className="space-y-1">
             {tasks.next.map((s) => (
               <li key={s.key} className="flex gap-2 text-xs text-muted-foreground">
-                <span className="num shrink-0 opacity-60">{s.n}</span>
+                <span className="num shrink-0">{s.n}</span>
                 <span className="min-w-0">{s.title}</span>
               </li>
             ))}

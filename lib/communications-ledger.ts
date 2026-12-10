@@ -3,7 +3,8 @@ import { THREAD_KEY_SQL } from "./thread-key";
 import { messageState, type MessageRow } from "./domain/message-state";
 
 export const LEDGER_FILTERS = {
-  all: "All records", sent: "Sent", refused: "Failed or refused", unknown: "Unconfirmed",
+  all: "All records", sent: "Sent", delivered: "Server accepted", delayed: "Delayed",
+  queued: "Queued", attempting: "Attempt recorded", refused: "Failed or refused", unknown: "Unconfirmed",
   replied: "Replied", received: "Received", held: "Held", draft: "Drafts", other: "Calls and notes",
 } as const;
 export type LedgerFilter = keyof typeof LEDGER_FILTERS;
@@ -56,7 +57,12 @@ export async function communicationsLedger(orgId: string, opts: LedgerOptions = 
       sender_email, recipient_email, subcontractor_id, company_name, opportunity_id,
       opportunity_title, gmail_message_id, thread_key, category, delivery_state,
       delivery_detail, opened_at, clicked_at, replied_at
-    from ledger where ($5::text='all' or category=$5)
+    from ledger where ($5::text='all' or category=$5
+        or (channel='email' and direction='outbound' and (
+          ($5='delivered' and delivery_state='delivered' and provider is not null)
+          or ($5='delayed' and delivery_state='deferred' and provider is not null)
+          or ($5 in ('queued','attempting') and delivery_state=$5)
+        )))
       and ($6::text is null or concat_ws(' ',company_name,opportunity_title,subject,body,sender_email,recipient_email) ilike $6)
       and ($7::timestamptz is null or (created_at,id)<($7::timestamptz,$8::uuid))
     order by ledger.created_at desc,id desc limit 51`,
@@ -66,7 +72,9 @@ export async function communicationsLedger(orgId: string, opts: LedgerOptions = 
   const last = shown.at(-1);
   return {
     rows: shown.map(row => ({ ...row, delivery_detail: null,
-      state: row.category === "unknown" && row.provider === null ? "unknown" as const : messageState(row) })),
+      state: row.category === "unknown" && row.provider === null &&
+        row.delivery_state !== "queued" && row.delivery_state !== "attempting"
+        ? "unknown" as const : messageState(row) })),
     next: rows.length > 50 && last ? Buffer.from(JSON.stringify({ at: last.created_at, id: last.id })).toString("base64url") : null,
   };
 }

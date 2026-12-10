@@ -28,16 +28,16 @@ export default async function CommunicationsHistory({ searchParams }: {
   return <div className="page-shell scroll-thin overflow-y-auto p-5">
     <div className="mx-auto w-full max-w-4xl space-y-5">
       <header className="space-y-2">
-        <Link href="/communications" className="text-sm text-accent">Back to inbox</Link>
+        <Link href="/communications" className="inline-flex min-h-11 items-center text-sm text-accent">Back to inbox</Link>
         <h1 className="text-2xl font-semibold">Communication history</h1>
-        <p className="text-sm text-muted-foreground">Search every stored email, reply, call and note. Sender details and outcomes reflect the saved record; missing historical evidence stays unknown.</p>
+        <p className="text-sm text-muted-foreground">Search by subcontractor, project or message. Sent means the provider accepted the email. Server accepted means the recipient’s mail server confirmed delivery.</p>
         {opts.sub && <Link href={`/subs/${encodeURIComponent(opts.sub)}`} className="mr-4 text-sm text-accent">Contact record</Link>}
         {opts.project && <Link href={`/opportunity/${encodeURIComponent(opts.project)}`} className="text-sm text-accent">Project record</Link>}
       </header>
       <form data-clarity-mask="true" className="flex flex-wrap items-end gap-3" action="/communications/history">
         {["sub", "project", "thread"].map(key => opts[key as keyof LedgerOptions] && <input key={key} type="hidden" name={key} value={opts[key as keyof LedgerOptions]} />)}
         <label className="min-w-0 w-full flex-none text-sm sm:w-auto sm:flex-1">Search messages
-          <input className="input mt-1 w-full" name="q" type="search" defaultValue={opts.q} placeholder="Name, address, subject, message or project" maxLength={300} />
+          <input className="input mt-1 w-full" name="q" type="search" defaultValue={opts.q} placeholder="Company, email or project" maxLength={300} />
         </label>
         <label className="text-sm">Outcome
           <select className="input mt-1 block" name="status" defaultValue={opts.status ?? "all"}>
@@ -45,14 +45,14 @@ export default async function CommunicationsHistory({ searchParams }: {
           </select>
         </label>
         <button className="btn-primary" type="submit">Search</button>
-        <Link href={href({ q: undefined, status: undefined, before: undefined })} className="btn-ghost">Clear search filters</Link>
+        {(opts.q || (opts.status && opts.status !== "all") || opts.before) && <Link href={href({ q: undefined, status: undefined, before: undefined })} className="btn-ghost">Clear search filters</Link>}
         {(opts.sub || opts.project || opts.thread) && <Link href="/communications/history" className="btn-ghost">View all account history</Link>}
       </form>
-      {rows.length === 0 && <p className="card">No stored records match these filters.</p>}
+      {rows.length === 0 && <p className="card" role="status">No stored records match these filters.</p>}
       <div className="space-y-6">{rows.map(row => {
         const recorded = communicationTimestamp(row.created_at);
         return <section key={row.id} className="space-y-2">
-        <div className="flex flex-wrap gap-3 text-sm">
+        <div className="flex flex-wrap gap-x-4 text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:break-words [overflow-wrap:anywhere]">
           {row.subcontractor_id && <Link className="text-accent" href={`/subs/${row.subcontractor_id}`}>{row.company_name ?? "Contact record"}</Link>}
           {row.opportunity_id && <Link className="text-accent" href={`/opportunity/${row.opportunity_id}`}>{row.opportunity_title ?? "Project record"}</Link>}
           {row.channel === "email" && <Link className="text-accent" href={href({ thread: row.thread_key, before: undefined, q: undefined, status: undefined })}>All messages in thread</Link>}
@@ -61,7 +61,10 @@ export default async function CommunicationsHistory({ searchParams }: {
         {row.channel === "email" ? <EmailMessage body={row.body} subject={row.subject}
           direction={row.direction === "inbound" ? "inbound" : "outbound"}
           sender={row.sender_email} recipient={row.recipient_email} contact={row.company_name ?? "Contact"} date={row.created_at}>
-          <span className="text-xs font-medium" title={MESSAGE_STATE_MEANING[row.state]}>{MESSAGE_STATE_LABEL[row.state]}</span>
+          <details className="w-full text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-medium">{MESSAGE_STATE_LABEL[row.state]}</summary>
+            <p className="pb-3">{MESSAGE_STATE_MEANING[row.state]}</p>
+          </details>
           {row.gmail_message_id && <span className="text-xs text-muted-foreground">Mail service message ID recorded; this alone does not confirm delivery</span>}
         </EmailMessage> : <article className="card space-y-2">
           <p className="text-sm font-medium">{row.channel} · {row.subject ?? "Saved record"}</p>

@@ -10,8 +10,16 @@ export function FreeToolPage({ slug, children }: { slug: typeof FREE_TOOLS[numbe
     organizationSchema(site),
     { "@type": "WebApplication", name: tool.title, description: tool.description, applicationCategory: "BusinessApplication", operatingSystem: "Web browser", browserRequirements: "Requires JavaScript", url: `${site}/tools/${slug}`, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: organizationRef(site) },
   ]);
-  return <MarketingShell><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(schema) }} /><PageIntro eyebrow="Free contractor tools" title={tool.title} copy={tool.description} path={`/tools/${slug}`} parent={{ label: "Free tools", href: "/tools" }} />
-    <section className="bco-container bco-tool-section"><p className="bco-tool-privacy">Free to use. No signup. No AI usage charges. Form entries stay in your browser tab.</p>{children}
+  return <MarketingShell><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(schema) }} /><div className="bco-worksheet-intro"><PageIntro eyebrow="Free contractor tools" title={tool.title} copy={tool.description} path={`/tools/${slug}`} parent={{ label: "Free tools", href: "/tools" }} />
+      <a className="bco-worksheet-start" href="#worksheet">Go to worksheet <span aria-hidden="true">↓</span></a>
+    </div>
+    <section className="bco-container bco-tool-section">
+      <p className="bco-tool-privacy">Free to use. No signup. No AI usage charges. Form entries stay in your browser tab.</p>
+      {slug === "compliance-matrix" && (<p className="bco-matrix-intro">
+        Enter each requirement in the buyer’s words. Record its source and
+        amendment so the reviewer can check it.
+      </p>)}
+      <div id="worksheet" tabIndex={-1}>{children}</div>
       <p className="bco-tool-related"><Link href="/tools">All free tools</Link> · <Link href="/resources">Contracting guides</Link> · <Link href="/contract-opportunities">Find official opportunity sources</Link></p>
     </section><TrialCTA title="Keep the whole pursuit organized." /></MarketingShell>;
 }
