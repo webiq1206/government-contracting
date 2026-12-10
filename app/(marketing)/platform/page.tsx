@@ -24,6 +24,7 @@ export default function PlatformPage() {
         copy="After setup, BrostCo finds matching opportunities, analyzes requirements, coordinates subcontractor outreach, and prepares bid work under your rules. Your team handles calls, exceptions, final review, and submission."
       />
       <section className="bco-container bco-section">
+        <h2 className="sr-only">Example opportunity workflow</h2>
         <WorkflowDemo />
         <p className="bco-note">Federal discovery uses supported SAM.gov connections. You can also start from a supported notice link or PDF. Manually importing a state or local notice does not automatically monitor that portal for amendments; keep checking the official source.</p>
         <div className="bco-subnav">

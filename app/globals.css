@@ -1114,5 +1114,6 @@ html:has([data-app-shell]) body {
     line-height: 1.4;
   }
   .auth-panel-body:has([data-account-step]) .auth-form { margin-top: 4px; }
-  .auth-form [data-account-step] > * + * { margin-top: 4px; }
+  .auth-panel .auth-form form[data-account-step] > * + * { margin-top: 4px; }
+  .auth-panel form[data-account-step] > .space-y-3 > * + * { margin-top: 8px; }
 }

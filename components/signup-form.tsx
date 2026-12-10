@@ -186,7 +186,7 @@ export function SignupForm({
     } catch {
       marketingEvent("signup_error", { location: "form" });
       setError(
-        "Account setup could not be confirmed. Your details are still here. Try signing in before creating the account again.",
+        "Setup could not be confirmed. Try signing in.",
       );
       setPending(false);
     } finally {

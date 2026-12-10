@@ -301,10 +301,6 @@ export function ComplianceMatrix() {
   const filled = rows.filter((r) => r.requirement.trim());
   return (
     <div data-clarity-mask="true">
-      <p>
-        Enter each requirement in the buyer’s words. Record its source and
-        amendment so the reviewer can check it.
-      </p>
       {flow.heading}
       {rows.map((row, i) => (
         <fieldset

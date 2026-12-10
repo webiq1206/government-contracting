@@ -22,6 +22,7 @@ export default function SecurityPage() {
         copy="Your pursuit contains company details, conversations, and bid documents. Here is how BrostCo organizes access, uses connected services, and keeps human review in the workflow."
       />
       <section className="bco-container bco-section">
+        <h2 className="sr-only">Account and connection controls</h2>
         <div className="bco-card-grid">
           <article className="bco-card">
             <ProductIcon kind="shield" />
