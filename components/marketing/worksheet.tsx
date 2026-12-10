@@ -19,6 +19,7 @@ export function useWorksheet<T>(
   const [loaded, setLoaded] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const session = useRef(0);
   const valid = useRef(validate);
   useEffect(() => {
     try {
@@ -30,6 +31,14 @@ export function useWorksheet<T>(
         draft.step >= -2 &&
         draft.step < 200
       ) {
+        const previous = window.history?.state?.brostcoWorksheet;
+        if (
+          previous?.key === key &&
+          previous.step === draft.step &&
+          Number.isSafeInteger(previous.session)
+        ) {
+          session.current = previous.session;
+        }
         setValues(draft.values);
         setStep(draft.step);
         setRemember(true);
@@ -49,7 +58,6 @@ export function useWorksheet<T>(
     }
   }, [loaded, remember, step, values, key]);
   // Navigation records only a position, never company or solicitation details.
-  const session = useRef(0);
   useEffect(() => {
     if (!window.history) return;
     const onBack = (event: PopStateEvent) => {

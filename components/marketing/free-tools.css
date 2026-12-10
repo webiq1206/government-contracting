@@ -57,7 +57,7 @@
   .bco-worksheet-actions .bco-button { padding-inline: 8px; }
   .bco-worksheet-controls { margin-block: 8px; }
   .bco-tool-options { gap: 8px; }
-  .bco-tool-options label { min-height: 56px; padding: 8px; font-size: 14px; }
+  .bco-tool-options label:has(> input[type="radio"]) { min-height: 56px; padding: 8px; font-size: 14px; }
   .bco-matrix-row .bco-tool-field { margin-bottom: 8px; }
   .bco-matrix-row textarea, .bco-matrix-row select { padding: 8px; margin-top: 4px; min-height: 44px; line-height: 1.4; }
   .bco-matrix-row .bco-text-link { margin-top: 0; }
