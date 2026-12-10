@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 /**
  * Settings has tabs but no landing page of its own, so a bare /settings used
@@ -6,5 +6,5 @@ import { redirect } from "next/navigation";
  * Send it to the first tab (the one the nav opens to) instead of a dead end.
  */
 export default function SettingsIndex() {
-  redirect("/settings/profile");
+  permanentRedirect("/settings/profile");
 }

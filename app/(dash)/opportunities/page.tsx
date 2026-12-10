@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -24,5 +24,5 @@ export default async function OpportunitiesAliasPage(
     else if (Array.isArray(value)) for (const item of value) q.append(key, item);
   }
   const suffix = q.toString();
-  redirect(suffix ? `/pipeline?${suffix}` : "/pipeline");
+  permanentRedirect(suffix ? `/pipeline?${suffix}` : "/pipeline");
 }

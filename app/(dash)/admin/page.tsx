@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { requirePlatformAdmin } from "@/lib/platform-admin";
 
 export const dynamic = "force-dynamic";
@@ -11,5 +11,5 @@ export const dynamic = "force-dynamic";
 export default async function AdminIndexPage() {
   const auth = await requirePlatformAdmin();
   if (auth instanceof Response) notFound();
-  redirect("/admin/accounts");
+  permanentRedirect("/admin/accounts");
 }
