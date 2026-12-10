@@ -59,7 +59,7 @@ export default async function InvitePage(
             </p>
             <p className="text-sm text-muted-foreground">
               Already have an account?{" "}
-              <Link href="/login" className="text-accent hover:underline">
+              <Link href="/login" className="text-accent underline underline-offset-4">
                 Log in
               </Link>
               .

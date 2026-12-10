@@ -107,7 +107,7 @@ describe("the opportunities page is the pipeline", () => {
   it("does not send operators to a 404 named /automation", () => {
     const page = readFileSync("app/(dash)/automation/page.tsx", "utf8");
     const how = readFileSync("app/(dash)/how-it-works/page.tsx", "utf8");
-    expect(page).toContain('redirect("/agents")');
+    expect(page).toContain('permanentRedirect("/agents")');
     expect(how).toContain("automation: \"/agents\"");
   });
 

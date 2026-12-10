@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -35,5 +35,5 @@ export default async function EmailLogRedirect(
   const mapped = searchParams?.status ? FILTER_FOR_STATUS[searchParams.status] : undefined;
   if (mapped) params.set("filter", mapped);
   const qs = params.toString();
-  redirect(qs ? `/communications?${qs}` : "/communications");
+  permanentRedirect(qs ? `/communications?${qs}` : "/communications");
 }
