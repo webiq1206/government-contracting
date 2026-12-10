@@ -2798,3 +2798,8 @@
 .bco-break-even label { display: block; font-size: 14px; margin-top: 12px; }
 .bco-break-even input { width: 100%; min-height: 48px; margin-top: 4px; border: 1px solid #617077; padding: 8px 12px; font-size: 16px; border-radius: 8px; }
 .bco-break-even p { font-size: 14px; margin: 12px 0; }
+
+@media (max-height: 740px) and (max-width: 899px) {
+  .bco-contact-layout .bco-contact-form { gap: 8px; }
+  .bco-contact-layout .bco-contact-status-error { padding: 6px 10px; line-height: 1.35; }
+}

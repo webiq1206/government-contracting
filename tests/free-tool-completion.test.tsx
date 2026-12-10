@@ -119,6 +119,7 @@ describe("guided worksheet navigation", () => {
   });
   it("retains the first requirement during edits and excludes an empty added row", async () => {
     await act(async () => root.render(<ComplianceMatrix />));
+    expect(button("Continue").disabled).toBe(true);
     await fill(container.querySelector("textarea")!, "First item");
     await click(button("Continue"));
     expect(container.textContent).toContain("Step 2 of 2");

@@ -53,7 +53,7 @@ export function BidScorecard() {
   const { values: answers, setValues: setAnswers } = sheet;
   const current = BID_CHECKS[sheet.step];
   const flow = sheet.controls(
-    BID_CHECKS.length,
+    BID_CHECKS.map((check) => check.label),
     !!current && !!answers[current.id],
   );
   const completion = useToolCompletion();
@@ -67,7 +67,7 @@ export function BidScorecard() {
     if (bidReadiness(next).unanswered === 0) completion.record();
   }
   return (
-    <div className="bco-tool-grid">
+    <div className="bco-tool-grid" data-summary={flow.summary || undefined}>
       <div>
         {flow.heading}
         {BID_CHECKS.map((check, i) => (
@@ -104,6 +104,19 @@ export function BidScorecard() {
       <aside className="bco-tool-result" aria-live="polite" aria-atomic="true">
         <p className="bco-kicker">Your review</p>
         <h2>{result.status}</h2>
+        <button
+          className="bco-button"
+          disabled={result.unanswered > 0}
+          onClick={() =>
+            download(
+              bidWorksheet(answers),
+              "BrostCo-Bid-Decision.md",
+              "text/markdown;charset=utf-8",
+            )
+          }
+        >
+          Download your worksheet
+        </button>
         <p className="bco-tool-number">
           {result.confirmed}
           <span> / {result.total}</span>
@@ -124,19 +137,6 @@ export function BidScorecard() {
             with the appropriate source before committing.
           </p>
         )}
-        <button
-          className="bco-button"
-          disabled={result.unanswered > 0}
-          onClick={() =>
-            download(
-              bidWorksheet(answers),
-              "BrostCo-Bid-Decision.md",
-              "text/markdown;charset=utf-8",
-            )
-          }
-        >
-          Download your worksheet
-        </button>
         {result.unanswered > 0 && (
           <p className="bco-caption">
             Answer all seven checks to download. “Need to verify” is a valid
@@ -174,13 +174,13 @@ export function CapabilityBuilder() {
   const { values, setValues } = sheet;
   const current = CAPABILITY_FIELDS[sheet.step];
   const flow = sheet.controls(
-    CAPABILITY_FIELDS.length,
+    CAPABILITY_FIELDS.map((field) => field.label),
     !current?.required || !!values[current.key].trim(),
   );
   const [ready, setReady] = useState(false);
   const completion = useToolCompletion();
   return (
-    <div className="bco-tool-grid">
+    <div className="bco-tool-grid" data-summary={flow.summary || undefined}>
       <form
         data-clarity-mask="true"
         onSubmit={(e) => {
@@ -214,7 +214,11 @@ export function CapabilityBuilder() {
           </label>
         ))}
         {flow.actions}
-        <button hidden={flow.i !== -1} className="bco-button" type="submit">
+        <button
+          hidden={flow.i >= 0 || (ready && flow.summary)}
+          className="bco-button"
+          type="submit"
+        >
           Prepare statement
         </button>
         <button
@@ -236,7 +240,6 @@ export function CapabilityBuilder() {
         </h2>
         {ready ? (
           <>
-            <pre className="bco-tool-preview">{capabilityText(values)}</pre>
             <button
               className="bco-button"
               onClick={() =>
@@ -249,6 +252,7 @@ export function CapabilityBuilder() {
             >
               Download editable statement
             </button>
+            <pre className="bco-tool-preview">{capabilityText(values)}</pre>
           </>
         ) : (
           <p>
@@ -295,7 +299,13 @@ export function ComplianceMatrix() {
       ),
   );
   const { values: rows, setValues: setRows } = sheet;
-  const flow = sheet.controls(rows.length * 2, true);
+  const flow = sheet.controls(
+    rows.flatMap((_, i) => [
+      `Requirement ${i + 1} and source`,
+      `Requirement ${i + 1} response`,
+    ]),
+    !!rows[Math.floor(sheet.step / 2)]?.requirement.trim(),
+  );
   const completion = useToolCompletion();
   const valid = rows.some((r) => r.requirement.trim());
   const filled = rows.filter((r) => r.requirement.trim());

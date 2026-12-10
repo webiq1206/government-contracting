@@ -36,14 +36,14 @@ export function ContactForm() {
         setError(
           typeof payload?.error === "string"
             ? payload.error
-            : "We could not send that message. Email hello@brostco.com instead.",
+            : "Delivery unconfirmed. Your message is still here.",
         );
         return;
       }
       setSent(true);
       form.reset();
     } catch {
-      setError("We couldn’t confirm delivery. Your message is still here. Contact hello@brostco.com if you need help.");
+      setError("Delivery unconfirmed. Your message is still here.");
     } finally {
       inFlight.current = false;
       setSending(false);

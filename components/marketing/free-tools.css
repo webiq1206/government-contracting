@@ -57,8 +57,18 @@
   .bco-worksheet-actions .bco-button { padding-inline: 8px; }
   .bco-worksheet-controls { margin-block: 8px; }
   .bco-tool-options { gap: 8px; }
-  .bco-tool-options label { padding: 8px; font-size: 14px; }
+  .bco-tool-options label { min-height: 56px; padding: 8px; font-size: 14px; }
   .bco-matrix-row .bco-tool-field { margin-bottom: 8px; }
   .bco-matrix-row textarea, .bco-matrix-row select { padding: 8px; margin-top: 4px; min-height: 44px; line-height: 1.4; }
   .bco-matrix-row .bco-text-link { margin-top: 0; }
+}
+
+.bco-worksheet-heading h2 { margin: 0; font-size: 18px; scroll-margin-top: 92px; }
+.bco-worksheet-heading select { width: 100%; min-width: 0; min-height: 48px; font-size: 16px; padding: 8px; border: 1px solid #617077; border-radius: 8px; background: white; color: var(--bco-ink); }
+.bco-tool-result h2 { overflow-wrap: anywhere; margin-bottom: 12px; }
+@media (max-width: 760px) {
+  .bco-tool-grid[data-summary] { gap: 8px; }
+  .bco-tool-grid[data-summary] .bco-tool-result { padding: 12px; }
+  .bco-tool-grid[data-summary] .bco-tool-result h2 { font-size: 20px; line-height: 1.25; }
+  .bco-tool-grid[data-summary] .bco-tool-result .bco-kicker { margin-block: 0 4px; }
 }
