@@ -621,7 +621,7 @@ try {
   await v.getByLabel('Company name',{exact:true}).fill('Audit Applicant Company');
   await v.getByRole('button',{name:'Continue',exact:true}).click();
   await v.getByLabel('Work email',{exact:true}).fill('ui-new@example.test');
-  await v.getByRole('button',{name:'Back',exact:true}).click();
+  await v.getByRole('button',{name:'Edit company',exact:true}).click();
   assert.equal(await v.getByLabel('Company name',{exact:true}).inputValue(),'Audit Applicant Company');
   await v.getByRole('button',{name:'Continue',exact:true}).click();
   await v.reload({waitUntil:'networkidle'});

@@ -2290,12 +2290,12 @@
 }
 .bco-hero-center-content .bco-button { text-shadow: none; }
 .bco-hero-centered .bco-button-secondary {
-  background: #10262bc9;
+  background: #10262b;
   border-color: #d5e2dd;
-  color: white;
+  color: #fff !important;
   box-shadow: none;
 }
-.bco-hero-centered .bco-button-secondary:hover { color: #12332d; }
+.bco-hero-centered .bco-button-secondary:hover { background: #ddf5e9; color: #12332d !important; }
 .bco-site [data-analytics-slot]:not(:empty) {
   display: flow-root;
   padding-inline: 16px;

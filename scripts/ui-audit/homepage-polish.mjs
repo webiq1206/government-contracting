@@ -2,6 +2,20 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 export async function auditHomepagePolish(page, { device, width, height, out }) {
+  const tour = page.locator('.bco-hero-centered .bco-button-secondary');
+  const contrast = await tour.evaluate(el => {
+    const style = getComputedStyle(el);
+    function luminance(color) {
+      const [r,g,b] = color.match(/[0-9.]+/g).slice(0,3).map(n => {
+        const x = Number(n)/255;
+        return x <= 0.04045 ? x/12.92 : ((x+0.055)/1.055)**2.4;
+      });
+      return 0.2126*r + 0.7152*g + 0.0722*b;
+    }
+    const a = luminance(style.color), b = luminance(style.backgroundColor);
+    return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+  });
+  assert(contrast >= 4.5, 'Walkthrough text must contrast with its button');
   if (device === 'desktop') {
     for (const viewport of [{width:1366,height:768},{width:1918,height:1077},{width:1440,height:1000}]) {
       await page.setViewportSize(viewport);
