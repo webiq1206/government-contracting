@@ -24,3 +24,17 @@
 .bco-tool-related a { text-decoration: underline; text-underline-offset: 4px; }
 .bco-matrix-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 @media (max-width: 760px) { .bco-tool-grid, .bco-matrix-row { grid-template-columns: minmax(0, 1fr); } .bco-tool-result { padding: 20px; } }
+.bco-tool-section [hidden] { display: none !important; }
+.bco-worksheet-heading, .bco-worksheet-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.bco-worksheet-heading { scroll-margin-top: 92px; }
+.bco-worksheet-heading .bco-text-link { margin: 0; }
+.bco-worksheet-controls { margin: 12px 0; }
+.bco-worksheet-controls > label { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; font-size: 14px; }
+.bco-worksheet-controls input { min-width: 18px; height: 18px; accent-color: var(--bco-teal); }
+.bco-tool-section button.bco-button, .bco-worksheet-actions button.bco-button { min-height: 48px !important; width: auto; }
+.bco-worksheet-actions button { flex: 1; }
+@media (max-width: 480px) {
+  .bco-worksheet-actions .bco-button { padding-inline: 10px; }
+  .bco-tool-question, .bco-matrix-row { padding: 12px; }
+  .bco-tool-options { gap: 8px; }
+}

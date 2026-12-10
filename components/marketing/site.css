@@ -2754,3 +2754,47 @@
 .bco-site .bco-sector-naics .bco-table { max-width: 760px; }
 .bco-site .bco-sector-naics .bco-table th, .bco-site .bco-sector-naics .bco-table td { padding: 12px 16px; min-width: 0; }
 .bco-site .bco-sector-naics code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+
+/* Keep a short contact form beside the introduction on wide screens. */
+.bco-contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: var(--bco-content-gap);
+  padding-block: 40px var(--bco-section-space);
+}
+.bco-contact-layout .bco-page-intro { width: 100%; padding: 0; }
+.bco-contact-layout .bco-kicker { display: none; }
+.bco-contact-layout .bco-contact-form { width: 100%; gap: 16px; }
+.bco-contact-layout label { font-size: 14px; gap: 4px; }
+.bco-contact-layout .bco-actions { margin: 0; }
+.bco-contact-layout .bco-button { font-size: 16px; }
+.bco-contact-layout .bco-caption { font-size: 14px !important; }
+.bco-contact-layout textarea { min-height: 96px; height: clamp(96px, 16vh, 160px); }
+@media (max-width: 899px) {
+  .bco-contact-layout {
+    max-width: 600px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 8px;
+  }
+  .bco-contact-layout .bco-breadcrumb { font-size: 14px; margin-bottom: 8px; }
+  .bco-contact-layout h1 { font-size: 32px; }
+  .bco-contact-layout .bco-lead { font-size: 16px; line-height: 1.5; margin-top: 8px; }
+  .bco-contact-layout .bco-contact-form { background: none; border: none; padding: 0; gap: 12px; }
+  .bco-contact-layout .bco-button { width: 100%; }
+}
+@media (max-height: 740px) and (max-width: 899px) {
+  .bco-contact-layout { gap: 16px; padding-top: 0; }
+  .bco-contact-layout .bco-lead { display: none; }
+  .bco-contact-layout textarea { min-height: 80px; height: 80px; }
+}
+@media (min-width: 900px) and (max-height: 800px) {
+  .bco-contact-layout { padding-top: 24px; }
+  .bco-contact-layout .bco-contact-form { padding: 24px; gap: 12px; }
+}
+.bco-break-even { margin: 20px 0; padding-block: 12px; border-block: 1px solid var(--bco-line); }
+.bco-break-even summary { cursor: pointer; color: var(--bco-teal); font-weight: 600; padding-block: 12px; }
+.bco-break-even label { display: block; font-size: 14px; margin-top: 12px; }
+.bco-break-even input { width: 100%; min-height: 48px; margin-top: 4px; border: 1px solid #617077; padding: 8px 12px; font-size: 16px; border-radius: 8px; }
+.bco-break-even p { font-size: 14px; margin: 12px 0; }

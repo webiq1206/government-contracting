@@ -6,10 +6,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 /**
  * Split workspace entrance used by login and signup.
  *
- * Left panel is a real construction photograph (tower crane, cast concrete,
- * exposed rebar), cropped and graded for this surface. Source: Unsplash
- * photo-1541888946425-d81bb19240f5, Unsplash License. It carries no seal,
- * award, or project name.
+ * The wide panel reuses the illustrative infrastructure still from the
+ * BrostCo homepage film. The source is recorded in hero-manifest.json.
  */
 export function AuthSplit({
   kicker,
@@ -34,10 +32,10 @@ export function AuthSplit({
               srcSet="/brand/wordmark-light.png"
             />
             <img
-              src="/brand/auth-hero.jpg"
+              src="/marketing/hero-poster-full.jpg"
               alt=""
-              width={1400}
-              height={1800}
+              width={1280}
+              height={720}
               className="auth-hero-photo"
               decoding="async"
               fetchPriority="high"

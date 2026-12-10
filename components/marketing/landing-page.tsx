@@ -1,3 +1,4 @@
+import { BreakEven } from "./break-even";
 import Link from "next/link";
 import {
   MarketingShell,
@@ -173,6 +174,7 @@ export function LandingPage({
               .
             </p>
           )}
+          <BreakEven subscription={price} />
           <Link href={signupHref} className="bco-button">
             Start free trial ↗
           </Link>

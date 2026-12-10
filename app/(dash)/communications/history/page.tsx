@@ -37,7 +37,7 @@ export default async function CommunicationsHistory({ searchParams }: {
       <form data-clarity-mask="true" className="flex flex-wrap items-end gap-3" action="/communications/history">
         {["sub", "project", "thread"].map(key => opts[key as keyof LedgerOptions] && <input key={key} type="hidden" name={key} value={opts[key as keyof LedgerOptions]} />)}
         <label className="min-w-0 w-full flex-none text-sm sm:w-auto sm:flex-1">Search messages
-          <input className="input mt-1 w-full" name="q" type="search" defaultValue={opts.q} placeholder="Name, email, subject or project" maxLength={300} />
+          <input className="input mt-1 w-full" name="q" type="search" defaultValue={opts.q} placeholder="Company, email or project" maxLength={300} />
         </label>
         <label className="text-sm">Outcome
           <select className="input mt-1 block" name="status" defaultValue={opts.status ?? "all"}>

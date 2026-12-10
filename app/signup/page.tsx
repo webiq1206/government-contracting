@@ -74,7 +74,7 @@ export default async function SignupPage(props: {
       <p className="auth-lede">
         {TRIAL_DAYS} days free. No card required.{" "}
         {plan === "founding" ? (
-          <>Founding rate of ${FOUNDING_MONTHLY_USD.toLocaleString()}/month while subscribed. Standard is ${STANDARD_MONTHLY_USD.toLocaleString()}/month after the offer.</>
+          <>Founding rate ${FOUNDING_MONTHLY_USD.toLocaleString()}/month while subscribed. Standard rate ${STANDARD_MONTHLY_USD.toLocaleString()}/month.</>
         ) : (
           <>${STANDARD_MONTHLY_USD.toLocaleString()}/month only if you subscribe.</>
         )}

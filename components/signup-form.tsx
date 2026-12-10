@@ -73,6 +73,7 @@ export function SignupForm({
     }
     const sync = () => {
       navigated.current = true;
+      setShowPassword(false);
       setAccount(identified && window.location.hash === "#account");
       setError(null);
     };
@@ -196,6 +197,7 @@ export function SignupForm({
   return (
     <form
       method="post"
+      data-account-step={account ? "true" : undefined}
       data-clarity-mask="true"
       onSubmit={onSubmit}
       onFocus={() => {
