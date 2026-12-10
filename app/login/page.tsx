@@ -13,7 +13,7 @@ export const metadata = {
 
 export default async function LoginPage({
   searchParams,
-}: { searchParams?: Promise<{ next?: string | string[] }> } = {}) {
+}: { searchParams?: Promise<{ next?: string | string[] }> }) {
   const destination = loginDestination((await searchParams)?.next);
   const auth = await currentUser().then(
     (user) => ({ ok: true as const, user }),

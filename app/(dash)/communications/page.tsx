@@ -520,8 +520,7 @@ export default async function CommunicationsPage(
                     <div className="flex items-center justify-between gap-2 px-4 pb-2">
                       <a
                         href={withPeek(c.threadKey)}
-
-                        className="tap text-xs text-slate-500 underline-offset-2 hover:text-accent"
+                        className="tap inline-flex min-h-11 items-center text-xs text-slate-500 underline-offset-2 hover:text-accent"
                       >
                         Quick look
                       </a>
@@ -689,7 +688,7 @@ function Rate({ label, value, note }: { label: string; value: string; note: stri
     <div>
       <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
       <dd className="num text-2xl text-foreground">{value}</dd>
-      <p className="text-xs text-slate-500">{note}</p>
+      <dd className="text-xs text-slate-500">{note}</dd>
     </div>
   );
 }

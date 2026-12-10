@@ -195,6 +195,7 @@ export function SignupForm({
 
   return (
     <form
+      method="post"
       data-clarity-mask="true"
       onSubmit={onSubmit}
       onFocus={() => {
@@ -207,7 +208,7 @@ export function SignupForm({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
         <span aria-live="polite">
-          Step {account ? "2 of 2 · Sign-in details" : "1 of 2 · Your company"}
+          Step {account ? "2 of 2 · Account" : "1 of 2 · Your company"}
         </span>
         {account && (
           <button
@@ -216,7 +217,7 @@ export function SignupForm({
             className="min-h-11 px-2 text-accent-strong underline"
             onClick={() => step(false)}
           >
-            Back
+            Edit company
           </button>
         )}
       </div>
@@ -235,24 +236,6 @@ export function SignupForm({
         </>
       )}
       <div hidden={!account} className="space-y-3">
-        {account && (
-          <details className="text-sm">
-            <summary className="flex min-h-11 cursor-pointer items-center break-all text-accent-strong">
-              Review company details
-            </summary>
-            <p className="break-words">
-              {details.name} · {details.companyName}
-            </p>
-            <button
-              type="button"
-              disabled={pending}
-              className="min-h-11 text-accent-strong underline"
-              onClick={() => step(false)}
-            >
-              Edit details
-            </button>
-          </details>
-        )}
         {account && field("email", "Work email", "email")}
         <div>
           <div className="flex items-center justify-between gap-2">

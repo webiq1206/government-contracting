@@ -12,7 +12,7 @@
   --surface: 255 255 255;
   --surface-raised: 255 255 255;
   --muted: 238 242 242;
-  --muted-foreground: 97 112 119;
+  --muted-foreground: 84 99 106;
   --border: 216 224 222;
   --border-strong: 190 202 200;
   --control-border: 130 145 143;
@@ -39,22 +39,22 @@
   --pursue: 43 111 82;
   --pursue-strong: 33 88 63;
   --pursue-soft: 234 245 239;
-  --review: 149 96 27;
-  --dismiss: 97 112 119;
+  --review: 126 78 15;
+  --dismiss: 84 99 106;
   --risk: 163 58 49;
   --slate-50: 244 246 246;
   --slate-100: 238 242 242;
   --slate-200: 216 224 222;
   --slate-300: 190 202 200;
   --slate-400: 130 145 143;
-  --slate-500: 97 112 119;
+  --slate-500: 84 99 106;
   --slate-600: 69 84 92;
   --slate-700: 52 67 75;
   --slate-800: 16 42 51;
   --slate-900: 17 26 31;
   --slate-950: 11 23 32;
   --warning-strip-bg: 251 241 223;
-  --warning-strip-fg: 149 96 27;
+  --warning-strip-fg: 126 78 15;
   --badge-match-bg: 234 245 239;
 }
 .dark {
@@ -1048,6 +1048,12 @@ html:has([data-app-shell]) body {
   .auth-panel .input { font-size: 1rem; }
   .auth-panel .auth-form form > * + * { margin-top: 12px; }
   .auth-secure { margin-top: 12px; }
+}
+@media (max-width: 639px) and (max-height: 740px) {
+  .auth-panel-body { padding-top: 16px; }
+  .auth-kicker { display: none; }
+  .auth-title { margin-top: 0; font-size: 1.75rem; }
+  .auth-form { margin-top: 12px; }
 }
 @media (max-width: 359px) {
   .auth-panel-body { width: calc(100% - 32px); }

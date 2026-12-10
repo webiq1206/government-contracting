@@ -555,7 +555,7 @@ export function SearchButton({
         <>
           {" "}
           Search
-          <kbd className="ml-auto hidden rounded border border-current/25 px-1 text-[10px] opacity-60 lg:inline">
+          <kbd className="ml-auto hidden rounded border border-current/25 px-1 text-[10px] lg:inline">
             ⌘K
           </kbd>
         </>
