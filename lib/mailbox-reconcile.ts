@@ -79,28 +79,31 @@ async function withCurrentMailbox<T>(orgId:string,generation:string,fn:()=>Promi
 
 /** Observe one real SENT receipt. Never mark a bid/review resolved or create a follow-up. */
 export async function importMailboxSent(orgId:string,generation:string,expectedSender:string|string[],message:GmailMailboxMessage,
-  now=new Date()):Promise<MailboxImportResult> {
-  if(currentOrgId() && currentOrgId()!==orgId)return "held";
+  now=new Date(),onHold?:(reason:string)=>void):Promise<MailboxImportResult> {
+  const hold=(reason:string):"held"=>{onHold?.(reason);return "held";};
+  if(currentOrgId() && currentOrgId()!==orgId)return hold("account mismatch");
   if(!message.messageId || !message.threadId || !message.labels.includes("SENT") || message.labels.includes("DRAFT") ||
-      message.labels.includes("TRASH") || message.bodyAvailable===false || !(Array.isArray(expectedSender)?expectedSender:[expectedSender]).some(s=>norm(s)===norm(message.from)))return "held";
-  const at=mailboxSourceAt(message,now);if(!at)return "held";
+      message.labels.includes("TRASH"))return hold("incomplete or excluded Sent record");
+  if(message.bodyAvailable===false)return hold("body unavailable");
+  if(!(Array.isArray(expectedSender)?expectedSender:[expectedSender]).some(s=>norm(s)===norm(message.from)))return hold("sender mismatch");
+  const at=mailboxSourceAt(message,now);if(!at)return hold("invalid provider date");
   const rows=await threadRows(orgId,message.threadId),bound=bindThread(rows);
-  if(!bound)return rows.length ? "held":"unmatched";
+  if(!bound)return rows.length ? hold("ambiguous thread"):"unmatched";
   const known=new Set([norm(bound.sub_email),...rows.filter(r=>r.direction==="outbound").map(r=>norm(r.recipient_email))].filter(Boolean));
   const recipient=addresses(message.to).find(a=>known.has(a));
-  if(!recipient)return "held";
+  if(!recipient)return hold("recipient mismatch");
   const priorMessage=rows.some(r=>r.gmail_message_id!==message.messageId && new Date(r.created_at).getTime()<=Date.parse(at));
   return tenantTransaction(orgId,async tx=>{
     // Serialize this importer without a new schema or rewriting old duplicates.
     await tx.query("select pg_advisory_xact_lock(hashtextextended($1,0))",[JSON.stringify(["mailbox-observe",orgId,message.messageId])]);
     const connection=(await tx.query<{connection_generation:string}>(`select connection_generation from integration_tokens
       where org_id=$1 and provider='gmail' and status<>'revoked' for update`,[orgId])).rows[0];
-    if(connection?.connection_generation!==generation)return "held";
+    if(connection?.connection_generation!==generation)return hold("mailbox changed");
     const existing=(await tx.query<{id:string;direction:string;gmail_thread_id:string|null;opportunity_id:string|null;subcontractor_id:string|null;delivery_state:string|null;meta:Record<string,unknown>|null}>(`select id,direction,gmail_thread_id,opportunity_id,subcontractor_id,delivery_state,meta from communications
       where org_id=$1 and gmail_message_id=$2 order by created_at limit 2 for update`,[orgId,message.messageId])).rows;
     if(existing.length>1 || existing.some(r=>r.direction!=="outbound" || r.gmail_thread_id!==message.threadId ||
       r.opportunity_id!==bound.opportunity_id || r.subcontractor_id!==bound.subcontractor_id ||
-      !["sent","delivered","bounced","failed","deferred"].includes(r.delivery_state ?? "")))return "held";
+      !["sent","delivered","bounced","failed","deferred"].includes(r.delivery_state ?? "")))return hold("conflicting saved receipt");
     // A provider send can be accepted before its application receipt commits.
     // Do not manufacture a second row beside a pending/uncertain intent.
     if(!existing.length) {
@@ -108,7 +111,7 @@ export async function importMailboxSent(orgId:string,generation:string,expectedS
         and lower(recipient_email)=$2 and (delivery_state in ('attempting','unknown')
           or (delivery_state='queued' and provider_attempted_at is not null)
           or (delivery_state='held' and meta->>'reconciled'='gmail_not_found')) limit 1`,[orgId,recipient])).rows;
-      if(uncertain.length)return "held";
+      if(uncertain.length)return hold("unconfirmed send to recipient");
     }
     const observedReply=priorMessage && (!existing.length || ["mailbox_sent","manual"].includes(String(existing[0].meta?.kind ?? "")));
     let id=existing[0]?.id;
@@ -210,10 +213,21 @@ export async function reconcileMailboxForOrg(orgId:string,now=new Date()) {
     const after=validCursor?rawAfter:seconds-30*86400;
     const started=validCursor && Number.isSafeInteger(rawStarted) && rawStarted>=after && rawStarted<=seconds?rawStarted:seconds;
     const page=await gmail.fetchSentMailbox(after,orgId,observedSenders,validCursor?conn.page:null);
-    let imported=0,held=0,unread=0;
+    let imported=0,unread=0;
+    // The Sent page and the rotating thread scan can observe the same message.
+    // Count it once per scan. Only fixed reason labels go to the activity log.
+    const seenHolds=new Set<string>();
+    const reasons=new Map<string,number>();
+    let held=0;
+    const noteHold=(message:GmailMailboxMessage,reason:string)=>{
+      if(message.messageId && seenHolds.has(message.messageId))return;
+      if(message.messageId)seenHolds.add(message.messageId);
+      held++;
+      reasons.set(reason,(reasons.get(reason) ?? 0)+1);
+    };
     for(const message of page.messages) {
-      const r=await importMailboxSent(orgId,conn.connection_generation,observedSenders,message,now);
-      if(r==="imported")imported++;if(r==="held")held++;
+      const r=await importMailboxSent(orgId,conn.connection_generation,observedSenders,message,now,reason=>noteHold(message,reason));
+      if(r==="imported")imported++;
     }
     const pageComplete=!page.error && held===0;
     const threads=await query<{gmail_thread_id:string}>(`select distinct c.gmail_thread_id from communications c
@@ -228,11 +242,11 @@ export async function reconcileMailboxForOrg(orgId:string,now=new Date()) {
       const ordered=[...read.messages].sort((a,b)=>Number(a.internalDate)-Number(b.internalDate));
       for(const message of ordered) {
         if(message.labels.includes("SENT")) {
-          const r=await importMailboxSent(orgId,conn.connection_generation,observedSenders,message,now);
-          if(r==="imported")imported++;if(r==="held")held++;
+          const r=await importMailboxSent(orgId,conn.connection_generation,observedSenders,message,now,reason=>noteHold(message,reason));
+          if(r==="imported")imported++;
         }else if(paused && !observedSenders.some(s=>norm(s)===norm(message.from))) {
           try {await observePausedIncoming(orgId,conn.connection_generation,message,now);}
-          catch {held++;}
+          catch {noteHold(message,"incoming capture failed");}
         }
       }
     }
@@ -249,7 +263,7 @@ export async function reconcileMailboxForOrg(orgId:string,now=new Date()) {
       [orgId,conn.connection_generation,JSON.stringify(progress)]);
     if(saved.length!==1)throw Error("Mailbox connection changed; cursor update could not be verified.");
     if(page.error || held || unread)return {ok:false,humanActionRequired:held>0,
-      summary:`Observed ${imported} new Sent receipt(s); ${held} message(s) held for review, ${unread} thread(s) unread. History is incomplete. ${pageComplete?"Sent page saved; known threads remain in rotation.":"Sent cursor unchanged; known threads remain in rotation."} ${page.error ?? ""}`};
+      summary:`Observed ${imported} new Sent receipt(s); ${held} message(s) held for review, ${unread} thread(s) unread. History is incomplete. ${held?"Review reasons: "+Array.from(reasons,([reason,count])=>reason+" ("+count+")").join(", ")+". ":""}${pageComplete?"Sent page saved; known threads remain in rotation.":"Sent cursor unchanged; known threads remain in rotation."} ${page.error ?? ""}`};
     return {ok:true,summary:`Observed ${imported} new Sent receipt(s); checked ${threads.length} owned thread(s). ${paused?"Sending remains paused; no paid interpretation, outreach or acknowledgments were started.":"No messages or decisions were sent by this history sync."}`};
   }));
 }
