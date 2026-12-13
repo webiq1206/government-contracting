@@ -677,7 +677,7 @@ export default async function PipelinePage(
       */}
       {view === "lanes" && opps.length > 0 && (
         <div className="scroll-thin hidden flex-1 overflow-y-auto p-4 md:block">
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="bid-lanes grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {LANES.map((lane) => {
               const cards = byLane.get(lane.key) ?? [];
               const pageKey = `page_${lane.key}`;

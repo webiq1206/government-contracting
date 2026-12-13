@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseHTML } from "linkedom";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { BidPreview } from "@/components/marketing/bid-preview";
 import { WorkflowDemo } from "@/components/marketing/workflow-demo";
 let root: Root;
 let container: HTMLElement;
@@ -10,6 +11,7 @@ beforeEach(() => {
     "<!doctype html><html><body><main></main></body></html>",
   );
   vi.stubGlobal("window", window);
+  vi.stubGlobal("self", window);
   vi.stubGlobal("document", window.document);
   vi.stubGlobal("HTMLElement", window.HTMLElement);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -95,4 +97,21 @@ describe("interactive sample workflow", () => {
     expect(document.querySelector("dialog")).toBeNull();
     expect(document.body.style.overflow).not.toBe("hidden");
   });
+});
+
+it("shows a separate score, next step and destination for each sample stage", async () => {
+  await act(async () => root.render(<BidPreview />));
+  const stages = container.querySelectorAll("button");
+  for (const [index, status, action, href] of [
+    [1, "2 of 3 quotes", "Flooring", "/subcontractors"],
+    [2, "2 of 3 checks", "Final price", "/tools/compliance-matrix"],
+    [0, "2 of 3 criteria", "Site visit available", "/platform"],
+  ] as const) {
+    await click(stages[index]);
+    expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
+    expect(stages[index].getAttribute("aria-pressed")).toBe("true");
+    expect(container.textContent).toContain(status);
+    expect(container.textContent).toContain(action);
+    expect(container.querySelector("a")?.getAttribute("href")).toBe(href);
+  }
 });

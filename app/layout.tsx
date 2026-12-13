@@ -5,6 +5,7 @@ import { themeInitScript } from "@/lib/theme";
 import { ClarityAnalytics } from "@/components/marketing/clarity-analytics";
 import "./globals.css";
 import "./simplified-shell.css";
+import "./workspace.css";
 
 const SITE_URL = process.env.APP_URL || "https://brostco.com";
 

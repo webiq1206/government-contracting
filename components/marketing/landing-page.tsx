@@ -1,3 +1,4 @@
+import { BidPreview } from "./bid-preview";
 import { BreakEven } from "./break-even";
 import Link from "next/link";
 import {
@@ -35,7 +36,8 @@ export function LandingPage({
     <MarketingShell signupHref={signupHref} darkHeader>
       <section className="bco-hero bco-hero-centered">
         <HeroBackgroundVideo />
-        <div className="bco-container bco-hero-center-content">
+        <div className="bco-container bid-stage">
+        <div className="bco-hero-center-content">
           <p className="bco-kicker">AI Government Contracting Software</p>
           <h1>
             AI finds government contracts{" "}
@@ -57,6 +59,8 @@ export function LandingPage({
           <Link href="#platform" className="bco-hero-tour">
             See how it works <span aria-hidden="true">↓</span>
           </Link>
+        </div>
+        <BidPreview />
         </div>
       </section>
       <div data-analytics-slot />
