@@ -1,0 +1,61 @@
+/* Shared authenticated surfaces use the active light or dark theme. */
+[data-app-shell], .vendor-space, .auth-split {
+  --lift:0 2px 4px rgb(7 37 43 / .04), 0 8px 24px rgb(7 37 43 / .04);
+}
+[data-app-shell] .app-navigation {
+ background:linear-gradient(175deg,#0e3039,#071d26 60%);color:#edf7f6;
+}
+.app-navigation [data-primary-navigation] a{gap:10px;min-height:48px;border-radius:12px;padding-inline:10px;font-size:14px;letter-spacing:-.01em;color:#deedec}
+.app-navigation [data-primary-navigation] svg{flex:none;width:19px;height:19px}
+.app-navigation [data-primary-navigation] a:hover{background:#ffffff18}
+.app-navigation [data-primary-navigation] a[aria-current=page]{color:#0b3336;background:#b6efdf;font-weight:700}
+.app-navigation .drawer-scroll>button{background:#ffffff0b;border-color:#ffffff38}
+nav[aria-label="Quick navigation"]{box-shadow:0 -4px 24px #0b242c0a}
+nav[aria-label="Quick navigation"] a[aria-current=page]{background:rgb(var(--accent-soft));color:rgb(var(--accent-strong));font-weight:650}
+[data-app-shell] .page-main,.vendor-space,.auth-panel {
+ background:linear-gradient(165deg,rgb(var(--accent-soft)),transparent 360px),rgb(var(--background));
+}
+[data-app-shell] .product-page-header {
+ border-bottom:1px solid rgb(var(--border));
+ background:rgb(var(--surface) / .75);
+}
+[data-app-shell] .product-page-header h1,[data-app-shell] .page-main h1,.vendor-space h1{
+ font-family:var(--font-manrope),sans-serif;font-weight:750;letter-spacing:-.035em;line-height:1.2;
+}
+[data-app-shell] :is(.card,.panel),.vendor-space .card,.auth-panel .card {
+ border-radius:16px;border-color:rgb(var(--border));box-shadow:var(--lift);
+}
+[data-app-shell] :is(.btn-primary,.btn-secondary,.btn-ghost,.input),.vendor-space :is(.input,.btn-primary),.auth-panel :is(.input,.btn-primary){border-radius:10px}
+[data-app-shell] .btn-primary,.vendor-space .btn-primary,.auth-panel .btn-primary{font-weight:650;box-shadow:0 2px 4px #05262b12}
+[data-app-shell] .input:focus,.auth-panel .input:focus,.vendor-space .input:focus{outline:2px solid rgb(var(--accent));outline-offset:2px}
+[data-app-shell] th{background:rgb(var(--muted));color:rgb(var(--foreground));letter-spacing:.04em}
+[data-app-shell] tbody tr:hover{background:rgb(var(--accent-soft) / .65)}
+[data-app-shell] .workspace-queue{border-color:rgb(var(--border))}
+.day-priority{display:grid;gap:20px}
+.day-priority>*{min-width:0;box-shadow:var(--lift)}
+.day-priority [data-next-task]{background:linear-gradient(115deg,rgb(var(--surface)) 42%,rgb(var(--accent-soft)));border-left:4px solid rgb(var(--accent));display:flex;align-items:flex-start;justify-content:center;flex-direction:column}
+.day-priority [data-next-task]>p:first-child{font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--accent-strong))}
+.day-priority h2{font-weight:700;letter-spacing:-.025em}
+.day-priority>section{background:rgb(var(--surface));border:1px solid rgb(var(--border));border-radius:16px;padding:20px}
+.day-priority>section>div{border:none;padding:0}
+.day-priority dl>div{border-bottom:1px solid rgb(var(--border));margin:0;padding-block:4px}
+.day-priority dd{color:rgb(var(--accent-strong));font-variant-numeric:tabular-nums}
+.day-queue section>div:last-child{box-shadow:var(--lift)}
+.day-queue [data-upcoming-task]:hover{color:rgb(var(--accent-strong))}
+@media(min-width:1050px){.day-priority{grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr)}}
+.bid-lanes>section{border-top:3px solid rgb(var(--accent));padding-top:12px}
+.bid-lanes>section:first-child{border-color:rgb(var(--attention))}
+.bid-lanes>section:nth-child(3){border-color:rgb(var(--border-strong))}
+.bid-lanes>section:last-child{border-color:rgb(var(--pursue))}
+.bid-lanes>section>div:first-child{min-height:76px}
+.bid-lanes>section>div:last-child>p{padding-block:32px;background:rgb(var(--surface) / .7)}
+.vendor-space>header{border-bottom:1px solid rgb(var(--border));padding-bottom:24px}
+.vendor-space>header h1{font-size:clamp(24px,3vw,32px)}
+.vendor-space .card>div:first-child{gap:16px}
+.auth-split .auth-hero-scrim{background:linear-gradient(165deg,#051d25cc,#08292f55 35%,#041a22f5 88%)}
+.auth-split .auth-hero-title{letter-spacing:-.045em}
+.auth-split .auth-hero-kicker{color:#b6efdf}
+@media(min-width:1024px){
+ .auth-split .auth-form{padding:24px;background:rgb(var(--surface));box-shadow:var(--lift);border-radius:16px;border:1px solid rgb(var(--border))}
+ .auth-split .auth-hero-story{border-left:3px solid #a2efdb;padding-left:24px}
+}

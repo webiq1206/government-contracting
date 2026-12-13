@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-5 py-16">
+    <main className="vendor-space mx-auto flex min-h-screen max-w-lg flex-col justify-center px-5 py-16">
       <div className="card space-y-3 text-center">
         <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
         <p className="text-sm text-slate-600">{children}</p>
@@ -102,7 +102,7 @@ export default async function VendorPortalPage(
   const { docs, assessment, liveStatus } = compliance;
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-5 py-10">
+    <main className="vendor-space mx-auto min-h-screen max-w-2xl px-5 py-10">
       <header className="mb-8">
         <ThemeWordmark className="h-7 w-auto" />
         <h1 className="mt-6 text-2xl font-semibold text-slate-900">

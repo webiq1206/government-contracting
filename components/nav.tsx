@@ -8,7 +8,7 @@ import { ThemeWordmark } from "./theme-wordmark";
 import { Wordmark } from "./wordmark";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchButton } from "./command-palette";
-import { CloseIcon, MenuIcon } from "./tab-icons";
+import { CloseIcon, MenuIcon, TodayIcon, OpportunitiesIcon, SubsIcon } from "./tab-icons";
 import {
   NAVIGATION_SECTIONS,
   navigationMatches,
@@ -52,6 +52,11 @@ function NavLink({
           : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
       }`}
     >
+      {item.href === "/today" ? <TodayIcon /> : item.href === "/pipeline" ? <OpportunitiesIcon /> :
+        item.href === "/subs" ? <SubsIcon /> :
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+          <path d={item.href === "/contracts" ? "M5 3h14v18H5z M9 8h6 M9 12h3 M9 16l2 2 4-4" : "M3 5h18v14H3z M3 6l9 7 9-7"}/>
+        </svg>}
       {item.label}
     </Link>
   );

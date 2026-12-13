@@ -2803,3 +2803,127 @@
   .bco-contact-layout .bco-contact-form { gap: 8px; }
   .bco-contact-layout .bco-contact-status-error { padding: 6px 10px; line-height: 1.35; }
 }
+
+/* BrostCo public experience: keep the original film behind a working example. */
+.bco-site {
+  --bco-ink:#0d252c;
+  --bco-muted:#435b63;
+  --bco-line:#cddedb;
+  --bco-section-space:64px;
+  --edge:20px;
+  background:#fafcfb;
+}
+@media(max-width:359px){.bco-site{--edge:16px}}
+@media(min-width:640px){.bco-site{--edge:32px;--bco-section-space:80px}}
+@media(min-width:1024px){.bco-site{--edge:48px;--bco-section-space:96px}}
+.bco-site .bco-container:not(.bco-guide,.bco-legal,.bco-contact-layout .bco-page-intro) {
+  width:min(1280px,calc(100% - 2 * var(--edge)));
+}
+.bco-site .bco-nav-dark{background:rgb(6 27 33 / .93);border-color:#ffffff26}
+.bco-site .bco-nav .bco-button,.bco-site .bco-button{border-radius:12px;font-weight:650}
+.bco-site .bco-hero-centered::before {
+  background:linear-gradient(100deg,#061b22fa 0%,#051c23ed 24%,#09242b91 70%,#12393675);
+}
+.bco-site .bco-hero-centered{padding-block:128px 80px;min-height:100svh}
+.bid-stage{display:grid;align-items:center;gap:48px}
+.bid-stage .bco-hero-center-content{text-align:left;width:100%;min-width:0;text-shadow:none}
+.bid-stage .bco-hero-desktop-break{display:none}
+.bid-stage h1{font-size:clamp(44px,5.1vw,76px);font-weight:700;line-height:1.04;letter-spacing:-.05em;max-width:17ch;margin:0;text-wrap:balance}
+.bid-stage h1 span{color:#a2efdb}
+.bid-stage .bco-kicker{justify-content:flex-start;margin:0 0 24px;color:#c1eee5;letter-spacing:.13em}
+.bid-stage .bco-lead{margin:24px 0 0;line-height:1.55;color:#edf5f5;font-size:clamp(17px,1.4vw,20px);max-width:46ch}
+.bid-stage .bco-actions{margin:32px 0 0;justify-content:flex-start;gap:12px}
+.bid-stage .bco-caption{color:#e3eeef;margin:16px 0 0}
+.bid-stage .bco-hero-tour{margin:16px 0 0}
+.bid-stage .bco-button{min-height:52px;padding-inline:20px}
+.bid-stage .bco-button:first-child{background:#a2efdb;color:#07282a}
+.bid-stage .bco-button:first-child:hover{background:#d1fff3}
+.bid-preview{
+  --inside:32px;
+  width:100%;max-width:480px;min-width:0;justify-self:end;color:#102e34;
+  background:#fbfefd;border:1px solid #ffffff8c;border-radius:24px;
+  padding:var(--inside);box-shadow:0 24px 64px #00121652,0 0 0 8px #ffffff17;
+  font-size:16px;line-height:1.45;
+}
+.bid-meta,.bid-preview a{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bid-meta{color:#436268;font-size:12px;text-transform:uppercase;font-weight:650;letter-spacing:.08em}
+.bid-meta span:first-child:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:#128376}
+.bid-title{display:block;margin-block:12px 24px;font:750 clamp(22px,2vw,28px)/1.18 var(--font-manrope);letter-spacing:-.035em}
+.bid-switch{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;background:#e8f0ee;border-radius:12px}
+.bid-switch button{color:#33525a;font-size:14px;font-weight:600;min-height:44px;border-radius:8px}
+.bid-switch button:hover{background:#d1e6e2}
+.bid-switch button[aria-pressed=true]{background:#10353c;color:white}
+.bco-site .bid-preview :is(button,a):focus-visible{outline:3px solid #096b6c;outline-offset:2px}
+.bid-score{display:flex;gap:20px;align-items:center;padding-block:24px}
+.bid-score svg{width:80px;height:80px;flex:none}
+.bid-score strong{display:block;font-size:22px;letter-spacing:-.03em}
+.bid-score span{color:#48636a}
+.bid-preview a{margin-top:12px;min-height:44px;color:#086665;font-weight:650;font-size:15px}
+.bid-preview a:hover{text-decoration:underline}
+@media(min-width:960px){.bid-stage{grid-template-columns:minmax(0,1.24fr) minmax(360px,1fr)}}
+@media(max-width:959px){
+ .bid-preview{justify-self:start;max-width:600px;--inside:24px}
+ .bco-site .bco-hero-centered{padding-block:112px 64px}
+ .bid-stage{gap:32px}
+ .bco-site .bco-hero-centered::before{background:linear-gradient(140deg,#041b23f2,#08262dbf 55%,#06242ae0)}
+}
+@media(max-width:639px){
+ .bco-site .bco-hero-centered{padding-top:96px}
+ .bco-site .bco-hero .bco-container.bid-stage{width:calc(100% - 48px)}
+ .bid-stage h1{font-size:clamp(32px,9.8vw,38px)}
+ .bid-stage .bco-lead{margin-top:16px;font-size:16px}
+ .bid-stage .bco-actions{margin-top:24px}
+ .bid-stage .bco-button{width:100%}
+ .bid-stage .bco-caption{font-size:14px}
+ .bid-score{gap:12px;padding-block:16px}
+ .bid-score svg{width:64px;height:64px}
+ .bid-score strong{font-size:18px}
+ .bid-preview{--inside:20px;border-radius:16px}
+ .bid-meta{letter-spacing:.03em}
+}
+.bco-site .bco-breadcrumb{color:#49646a;font-size:14px;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.bco-site .bco-breadcrumb a{color:#096769;font-weight:600}
+.bco-site .bco-page-intro>.bco-kicker,.bco-site .bco-guide>.bco-kicker{
+  display:flex;align-items:center;gap:12px;color:#0c6e6b;
+}
+.bco-page-intro>.bco-kicker::before,.bco-guide>.bco-kicker::before{content:"";width:32px;height:3px;background:#16887e}
+.bco-site main>.bco-page-intro{
+  padding-block:24px 48px;border-bottom:1px solid var(--bco-line);margin-bottom:40px;
+}
+.bco-site main:has(> .bco-page-intro),.bco-site main:has(> .bco-guide),.bco-site:has(.bco-legal){
+ background:radial-gradient(ellipse 76% 540px at 96% 0,#d7f0e9,transparent),#fafcfb;
+}
+.bco-site main>.bco-page-intro h1,.bco-site .bco-guide h1,.bco-site .bco-legal h1{letter-spacing:-.045em;line-height:1.08}
+@media(min-width:1024px){
+ .bco-site main>.bco-page-intro{display:grid;grid-template-columns:1.2fr 1fr;column-gap:64px;align-items:center;padding-bottom:64px;margin-bottom:48px}
+ .bco-site main>.bco-page-intro :is(.bco-breadcrumb,.bco-kicker){grid-column:1/-1}
+ .bco-site main>.bco-page-intro h1{font-size:clamp(40px,4vw,60px);margin:0;text-wrap:pretty}
+ .bco-site main>.bco-page-intro .bco-lead{font-size:18px;line-height:1.65;margin:0;border-left:1px solid #98bdb8;padding-left:32px}
+ .bco-site .bco-guide,.bco-site .bco-legal{padding-block:48px 96px}
+ .bco-site .bco-guide p,.bco-site .bco-guide li{font-size:18px}
+}
+.bco-site .bco-guide-toc,.bco-site .bco-guide-note{padding:24px;background:#eaf5f1;border:1px solid #c8e2dc;border-radius:16px}
+.bco-site .bco-guide>section{padding-top:32px;border-top:1px solid var(--bco-line)}
+.bco-site .bco-card,.bco-site .bco-price-card,.bco-site .bco-worksheet{border-radius:16px;box-shadow:0 8px 24px #0b36380a}
+.bco-site .bco-card-grid>.bco-card{border-top:3px solid #65afa5}
+.bco-site .bco-table th{letter-spacing:.025em}
+.bco-site .bco-table tbody tr:nth-child(even){background:#0e6f7508}
+.bco-site .bco-feature-video-panel{border-radius:16px;box-shadow:0 20px 48px #06282f1c}
+.bco-site .bco-footer{background:#071f27}
+.bco-site .bco-footer-heading{color:#a2efdb}
+.bid-preview fieldset{border:0;padding:0;margin:0;min-width:0}
+.bid-preview legend{padding:0 0 8px;color:#48636a;font-size:14px}
+.bid-preview label{display:flex;align-items:center;gap:12px;cursor:pointer;border-top:1px solid #dae6e3;min-height:44px;font-size:15px}
+.bid-preview input{width:18px;height:18px;accent-color:#096b6c;flex:none}
+.bid-preview input:focus-visible{outline:2px solid #096b6c;outline-offset:3px}
+@media(min-width:681px) and (max-width:950px){
+ .bco-card-grid>:nth-child(3):last-child{grid-column:1/-1}
+}
+@media(max-width:639px){
+ .bid-stage .bco-hero-center-content{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 120px)}
+ .bid-stage .bco-hero-center-content>*{align-self:flex-start}
+ .bid-stage .bco-actions{width:100%}
+ .bid-preview{position:relative}
+ .bid-preview::before{content:"";position:absolute;inset:-40px -32px -44px;z-index:-1;background:#eaf5f1}
+ .bid-stage{gap:64px}
+}
