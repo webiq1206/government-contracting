@@ -60,7 +60,7 @@ export async function POST(
    * capability this route demands is readable without following a variable,
    * and so the sweep that checks every mutating route names one can see it.
    */
-  const sends = action === "resend" || action === "call";
+  const sends = action === "verify_fit" || action === "resend" || action === "call";
   const ctx = sends
     ? await requireOrgContext({ capability: "outreach" })
     : await requireOrgContext({ capability: "decide" });
@@ -80,6 +80,37 @@ export async function POST(
         subcontractorId:row.subcontractor_id,level:"info",
         message:`Reviewed service-area and trade-capability sources for ${row.company_name} on ${row.trade ?? "this request"}. No email or research was queued.`});
       return NextResponse.json({ok:true,message:"Fit evidence saved. No message or research was queued. Other outreach checks still apply."});
+    }
+    case "verify_fit": {
+      if (await isAutomationStopped()) {
+        return NextResponse.json({error: AUTOMATION_PAUSED_ERROR}, {status:409});
+      }
+      const { fitContext, fitSendBlock } = await import("@/lib/domain/subcontractor-fit");
+      const { opportunityOutreachAllowed } = await import("@/lib/work-mode");
+      const current = await queryOne<import("@/lib/domain/subcontractor-fit").FitContextInput & {verification_json:unknown}>(
+        `select o.id,o.location_state,o.location_text,o.solicitation_analysis,o.description,os.verification_json
+           from opportunities o join opportunity_subs os on os.opportunity_id=o.id and os.org_id=o.org_id
+           join subcontractors s on s.id=os.subcontractor_id and s.org_id=o.org_id
+          where o.org_id=$1 and o.id=$2 and os.id=$3 and o.status='open' and o.pursuit_state='active'
+            and o.deadline>now() and o.is_sources_sought is not true and s.archived_at is null
+            and os.removed_at is null and os.outreach_state='held' and os.verification_json->>'fit_hold' is not null
+            and os.subcontractor_id=$4 and os.trade=$5`,
+        [orgId,params.id,params.pairingId,row.subcontractor_id,row.trade]);
+      if (!current || !(await opportunityOutreachAllowed(params.id))) {
+        return NextResponse.json({error:"This request is no longer eligible for verification. Refresh to check its status."},{status:409});
+      }
+      const key=fitContext(current,row.subcontractor_id,row.trade);
+      const block=fitSendBlock(current.verification_json,key);
+      if (block || key!==body.fitContextKey) {
+        return NextResponse.json({error:block ?? "The scope changed. Refresh before continuing."},{status:409});
+      }
+      const job=await enqueue("sub-verify",{
+        opportunityId:params.id,subcontractorId:row.subcontractor_id,trade:row.trade,source:"operator"
+      },{orgId,singletonKey:`fit-verify:${params.pairingId}`,singletonSeconds:600});
+      if (!job) return NextResponse.json({error:"No new verification was queued. Check active jobs and automation settings."},{status:409});
+      await logAgent({agent:"operator",action:"sub-fit-verification-requested",opportunityId:params.id,
+        subcontractorId:row.subcontractor_id,level:"info",message:"Requested verification after fit review. No delivery confirmed."});
+      return NextResponse.json({ok:true,message:"Verification queued. Check communication history for the send result."});
     }
     case "resend":
     case "call": {
@@ -135,12 +166,13 @@ export async function POST(
       }
 
       const agent = action === "call" ? "call-prep" : "outreach";
-      await enqueue(agent, {
+      const queued = await enqueue(agent, {
         opportunityId: params.id,
         subcontractorId: row.subcontractor_id,
         trade: row.trade ?? "",
         source: "operator",
       });
+      if (!queued) return NextResponse.json({error:"No new job was queued. Check active jobs and automation settings."},{status:409});
       await logAgent({
         agent: "operator",
         action: action === "call" ? "sub-call-requested" : "sub-resend-requested",
@@ -160,7 +192,7 @@ export async function POST(
         message:
           action === "call"
             ? `Queued. ${row.company_name} will appear in the call queue once prep finishes.`
-            : `Queued. The email to ${row.company_name} goes out on the next outreach run.`,
+            : `Queued. The email to ${row.company_name} still needs to pass outreach checks. Delivery is not confirmed.`,
       });
     }
 

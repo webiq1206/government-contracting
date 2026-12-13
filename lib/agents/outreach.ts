@@ -339,7 +339,7 @@ export const outreach: AgentDefinition = {
     // New email/call preparation still requires current fit and reply review.
     try {
       const block=await replySendBlock({orgId,opportunityId,subcontractorId,trade,
-        to:sub.email ?? "",subject:"",html:""},orgId);
+        to:sub.email ?? "",subject:"",html:""},orgId,{parkMissingFit:true});
       if(block)return {ok:true,humanActionRequired:true,summary:`Outreach held: ${block}`,data:{sent:false}};
     }catch{return {ok:false,retryable:false,summary:"Current fit and reply review could not be read. Nothing was sent."};}
 

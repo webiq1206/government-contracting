@@ -293,6 +293,7 @@ export function OpportunitySubsPanel({
                             location_text:locationText,solicitation_analysis:analysis,description},s.subcontractor_id,s.trade);
                           return <SubcontractorFitReview opportunityId={opportunityId} pairingId={s.id}
                             contextKey={contextKey} verification={s.verification_json}
+                            canResume={canStopOutreach && !researchOnly && !s.removed_at && s.outreach_state==="held" && Boolean(s.verification_json?.fit_hold)}
                             canReview={canDecide && !researchOnly && !s.removed_at && !isClosedOutreach(s.outreach_state)}
                             block={fitSendBlock(s.verification_json,contextKey)}/>;
                         })()}

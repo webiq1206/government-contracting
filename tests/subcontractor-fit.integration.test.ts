@@ -54,6 +54,18 @@ d("source-reviewed fit in the canonical tenant schema",()=>{
     expect(await replySendBlock(send(),org)).toMatch(/changed after fit review/);
     expect(await saveFitReview(org,opp,pair,actor,review,key)).toMatchObject({ok:false,status:409});
   });
+  it("parks a blocked recovery once and keeps the request available for review",async()=>{
+    await query("update opportunity_subs set outreach_state='draft' where id=$1",[pair]);
+    await replySendBlock(send(),org);
+    expect((await queryOne<any>("select outreach_state from opportunity_subs where id=$1",[pair])).outreach_state).toBe("draft");
+    for (let n=0;n<2;n++) await replySendBlock(send(),org,{parkMissingFit:true});
+    const held=await queryOne<any>("select outreach_state,verification_json,verified from opportunity_subs where id=$1",[pair]);
+    expect(held.outreach_state).toBe("held");
+    expect(held.verified).toBe(false);
+    expect(held.verification_json.fit_hold).toMatch(/changed after fit review/);
+    expect(held.verification_json.outreach_fit.contextKey).toBe(key);
+    expect((await queryOne<any>("select human_action_required from opportunities where id=$1",[opp])).human_action_required).toBe(true);
+  });
   it("never reopens a declined request when a reviewer saves fit evidence",async()=>{
     await query("update opportunity_subs set outreach_state='declined' where id=$1",[pair]);
     expect(await saveFitReview(org,opp,pair,actor,review,key)).toMatchObject({ok:false,status:409});

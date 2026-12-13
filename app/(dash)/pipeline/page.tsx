@@ -1,3 +1,5 @@
+import { samSearchRejected } from "@/lib/integration-keys";
+import { samStatusItem } from "@/lib/domain/system-status";
 import Link from "next/link";
 import { RecordPagination } from "@/components/record-pagination";
 import { recordPage } from "@/lib/domain/record-pagination";
@@ -246,9 +248,10 @@ export default async function PipelinePage(
           : "lanes";
 
   const loadWarnings: string[] = [];
-  const [allOpps, rules, viewer] = await Promise.all([
+  const [allOpps, rules, samRejected, viewer] = await Promise.all([
     pipelineOpportunities(),
     getAutomationRules(),
+    samSearchRejected().catch(()=>{loadWarnings.push("Could not verify the last SAM.gov response.");return false;}),
     currentUser().catch(() => {
       loadWarnings.push(
         "Your role could not be confirmed, so owner filters and protected actions are disabled."
@@ -560,6 +563,10 @@ export default async function PipelinePage(
           </>
         }
       />
+      {samRejected && <div role="status" className="mb-4 rounded-lg border border-gold/50 bg-gold/5 p-4 text-sm">
+        <p>{samStatusItem(true,true).detail}</p>
+        <Link className="inline-flex min-h-11 items-center font-medium underline" href="/settings/integrations">Check SAM.gov connection</Link>
+      </div>}
       <ShellDataWarning items={loadWarnings} />
       {view === "table" && (
         <>

@@ -105,13 +105,15 @@ d("reported metrics (integration)", () => {
     const comm = async (state: string | null, replied: boolean) =>
       query(
         `insert into communications (org_id, subcontractor_id, opportunity_id, channel,
-                                     direction, subject, body, delivery_state, replied_at)
-         values ($1,$2,$3,'email','outbound','q','q',$4,$5)`,
+                                     direction, subject, body, delivery_state, replied_at, provider, meta)
+         values ($1,$2,$3,'email','outbound','q','q',$4,$5,'gmail',jsonb_build_object('kind','outreach','trade',case when $4='bounced' then 'HVAC' else 'Roofing' end))`,
         [orgId, subId, missedId, state, replied ? new Date().toISOString() : null]
       );
     await comm("delivered", true);
     await comm("bounced", false);
     await comm("sent", false);
+    await comm("held", false);
+    await comm("draft", false);
 
     // Two trades sourced on one opportunity, one of them priced.
     for (const trade of ["Roofing", "HVAC"]) {
@@ -203,6 +205,7 @@ d("reported metrics (integration)", () => {
     expect(value(m, "sub_confirmed_delivery_rate")?.value).toBe(33.3);
     expect(value(m, "sub_refused_rate")?.value).toBe(33.3);
     expect(value(m, "sub_response_rate")?.value).toBe(33.3);
+    expect(value(m, "sub_quote_rate")?.value).toBe(50);
   });
 
   it("counts a trade once however many subcontractors were asked", async () => {

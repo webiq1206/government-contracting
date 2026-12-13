@@ -200,17 +200,17 @@ export async function subcontractorMetrics(from: Date | null, to: Date | null): 
   const orgId = await currentOrg();
   const r = await queryOne<Record<string, unknown>>(
     `with sent as (
-       select c.id, c.subcontractor_id, c.opportunity_id, c.delivery_state, c.replied_at
+       select c.id, c.subcontractor_id, c.opportunity_id, c.delivery_state, c.replied_at, c.opened_at, c.clicked_at
          from communications c
         where c.org_id = $1
-          and c.direction = 'outbound'
+          and ${sentEmailSql()}
           and c.subcontractor_id is not null
           and ($2::timestamptz is null or c.created_at >= $2::timestamptz)
           and ($3::timestamptz is null or c.created_at <  $3::timestamptz)
      )
      select count(*)::int as sends,
-            count(*) filter (where delivery_state = 'delivered')::int as confirmed,
-            count(*) filter (where delivery_state in ('bounced','failed'))::int as refused,
+            count(*) filter (where delivery_state <> 'bounced' and (delivery_state = 'delivered' or opened_at is not null or clicked_at is not null or replied_at is not null))::int as confirmed,
+            count(*) filter (where delivery_state = 'bounced')::int as refused,
             count(*) filter (where replied_at is not null)::int as replied
        from sent`,
     [orgId, ...range(from, to)]
@@ -219,13 +219,14 @@ export async function subcontractorMetrics(from: Date | null, to: Date | null): 
 
   const q = await queryOne<Record<string, unknown>>(
     `with asked as (
-       select os.opportunity_id, os.subcontractor_id
-         from opportunity_subs os
-         join opportunities o on o.id = os.opportunity_id and o.org_id = $1
-        where ${BID_OPPORTUNITY_O_SQL} and os.removed_at is null
-          and os.outreach_state <> 'pending'
-          and ($2::timestamptz is null or os.created_at >= $2::timestamptz)
-          and ($3::timestamptz is null or os.created_at <  $3::timestamptz)
+       select distinct c.opportunity_id, c.subcontractor_id, c.meta->>'trade' as trade
+         from communications c join opportunities o on o.id=c.opportunity_id and o.org_id=c.org_id
+         join opportunity_subs os on os.opportunity_id=c.opportunity_id and os.org_id=c.org_id
+           and os.subcontractor_id=c.subcontractor_id and coalesce(os.trade,'')=coalesce(c.meta->>'trade','')
+        where c.org_id=$1 and ${BID_OPPORTUNITY_O_SQL} and os.removed_at is null
+          and ${sentEmailSql()} and c.meta->>'kind'='outreach'
+          and ($2::timestamptz is null or c.created_at >= $2::timestamptz)
+          and ($3::timestamptz is null or c.created_at <  $3::timestamptz)
      )
      select count(*)::int as asked,
             count(*) filter (
@@ -234,6 +235,7 @@ export async function subcontractorMetrics(from: Date | null, to: Date | null): 
                  where qq.org_id = $1
                    and qq.opportunity_id = asked.opportunity_id
                    and qq.subcontractor_id = asked.subcontractor_id
+                   and coalesce(qq.trade,'')=coalesce(asked.trade,'')
               )
             )::int as quoted
        from asked`,
@@ -260,7 +262,7 @@ export async function subcontractorMetrics(from: Date | null, to: Date | null): 
          * send as a failure.
          */
         inclusion:
-          "A send that left without error is not counted here: that is not evidence anyone received it. Only an open, a click, or a reply is.",
+          "A send that left without error is not counted here: that is not evidence anyone received it. A delivery event, open, click or reply counts unless the message bounced.",
       },
       { have: n(r?.confirmed), need: sends }
     ),
@@ -271,9 +273,9 @@ export async function subcontractorMetrics(from: Date | null, to: Date | null): 
       share(n(r?.refused), sends),
       "Nothing was sent in this period.",
       {
-        formula: "Outbound emails that bounced or failed to send, over all outbound emails.",
+        formula: "Bounces divided by emails accepted by the provider.",
         sources: ["Communications"],
-        inclusion: "Bounces and send failures. A quiet send is not counted as a failure.",
+        inclusion: "Drafts, holds and failed attempts without a send are excluded.",
       },
       { have: n(r?.refused), need: sends }
     ),
@@ -297,10 +299,10 @@ export async function subcontractorMetrics(from: Date | null, to: Date | null): 
       share(n(q?.quoted), asked),
       "No subcontractor has been asked for a price in this period.",
       {
-        formula: "Subcontractors with a quote on record, over subcontractors actually asked.",
+        formula: "Quoted requests divided by distinct requests sent per opportunity, firm and trade.",
         sources: ["Opportunity subcontractors", "Quotes"],
         inclusion:
-          "Only pairings that were actually contacted. Ones still pending, and ones removed from the opportunity, are left out of both sides.",
+          "Only active pairings with a provider-accepted RFQ and matching trade count. Repeat sends count once.",
       },
       { have: n(q?.quoted), need: asked }
     ),

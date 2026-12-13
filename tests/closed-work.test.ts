@@ -168,6 +168,7 @@ describe("system status labels", () => {
   it("distinguishes a saved SAM key from verified operation", () => {
     expect(samStatusItem(false).kind).toBe("action_required");
     expect(samStatusItem(true).kind).toBe("configured");
+    expect(samStatusItem(true,true).kind).toBe("action_required");
   });
 
   it("maps blocked automation to Failed", () => {
