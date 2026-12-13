@@ -573,8 +573,15 @@ try {
   const viewer=await browser.newContext({viewport:{width,height},isMobile:device!=="desktop",hasTouch:device!=="desktop"});
   await viewer.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   const v=await viewer.newPage();
-  await v.goto(base+'/communications/history?status=sent&q=private');
-  assert.equal(new URL(v.url()).searchParams.get('next'), '/communications/history?status=sent');
+  // Next normalizes loopback redirects to localhost. Inspect the actual 307,
+  // then open its path on the pinned fixture origin so assets and auth stay local.
+  const gate=await viewer.request.get(base+'/communications/history?status=sent&q=private',{maxRedirects:0});
+  assert.equal(gate.status(),307);
+  const destination=new URL(gate.headers().location,base);
+  assert([base,'http://localhost:3100'].includes(destination.origin));
+  assert.equal(destination.pathname,'/login');
+  assert.equal(destination.searchParams.get('next'), '/communications/history?status=sent');
+  await v.goto(base+destination.pathname+destination.search,{waitUntil:'networkidle'});
   await v.getByLabel('Email',{exact:true}).fill('ui-viewer@example.test');
   await v.getByLabel('Password',{exact:true}).fill('DisposableUiAudit123!');
   await v.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -738,5 +745,12 @@ console.log(JSON.stringify({captured:results.length,needsReview:failures.length}
 for (const failure of failures) {
   const error=String(failure.error??failure.errors?.join('; ')??'').replace(/\/vendor\/[^\s"']+/g,'/vendor/[token]').slice(0,3000);
   console.error(JSON.stringify({device:failure.device,route:failure.route,task:failure.task,status:failure.status,error}));
+  // Keep a bounded, token-free diagnosis visible without downloading the screenshot archive.
+  if(process.env.GITHUB_ACTIONS==='true') {
+    const route=String(failure.route??'').split('?')[0].replace(/\/vendor\/.*/, '/vendor/[token]');
+    const where=error.match(/(?:browser|[a-z-]*workflows)\.mjs:\d+(:\d+)?/)?.[0]??'';
+    const label=[failure.device,route,failure.task,failure.status,failure.http,failure.overflow?'overflow':'',where].filter(Boolean).join(' ');
+    console.error('::error::'+label.replace(/[^a-zA-Z0-9_ .:/[\]-]/g,' '));
+  }
 }
 if(failures.length) process.exitCode=1;
