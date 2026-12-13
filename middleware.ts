@@ -1,3 +1,4 @@
+import { resumeView } from "./lib/domain/login-destination";
 import { NextResponse, type NextRequest } from "next/server";
 import { PUBLIC_ROUTES, DISALLOWED_PREFIXES } from "@/lib/domain/public-routes";
 
@@ -136,7 +137,7 @@ export function middleware(req: NextRequest) {
       return NextResponse.json({ error: "Your sign-in has expired. Sign in again to continue." }, { status: 401 });
     }
     const login = new URL("/login", req.url);
-    login.searchParams.set("next", pathname);
+    login.searchParams.set("next", resumeView(pathname, req.nextUrl.searchParams));
     return NextResponse.redirect(login);
   }
 

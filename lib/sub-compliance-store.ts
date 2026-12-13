@@ -508,9 +508,13 @@ export async function parseComplianceUpload(form: FormData): Promise<ParsedUploa
     ["expiry", expiresAt],
     ["effective", effectiveAt],
   ] as const) {
-    if (value && Number.isNaN(new Date(value).getTime())) {
+    if (value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+        !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value)) {
       return { ok: false, error: `That ${label} date could not be read. Use the date picker.` };
     }
+  }
+  if (effectiveAt && expiresAt && effectiveAt > expiresAt) {
+    return { ok: false, error: "The policy start date cannot be after the expiry date." };
   }
   if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
     return {

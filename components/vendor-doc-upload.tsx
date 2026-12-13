@@ -40,6 +40,14 @@ export function VendorDocUpload({
       setError("Attach the certificate first.");
       return;
     }
+    if (isInsurance && !expiresAt) {
+      setError("Enter the date this policy expires.");
+      return;
+    }
+    if (effectiveAt && expiresAt && effectiveAt > expiresAt) {
+      setError("The policy start date cannot be after the expiry date.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -98,6 +106,7 @@ export function VendorDocUpload({
               <input
                 type="date"
                 className="input"
+                required
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
               />
@@ -142,7 +151,7 @@ export function VendorDocUpload({
         </label>
       )}
 
-      {error && <p className="text-sm text-risk">{error}</p>}
+      {error && <p role="alert" className="text-sm text-risk">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         <button className="btn-primary" onClick={submit} disabled={busy || !file}>

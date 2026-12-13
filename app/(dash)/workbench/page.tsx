@@ -724,7 +724,7 @@ export default async function WorkbenchPage(
                       This account treats a bid as urgent inside {rules.urgent_days}{" "}
                       {rules.urgent_days === 1 ? "day" : "days"} of its deadline. Change that
                       in{" "}
-                      <Link href="/settings/rules" className="text-accent hover:underline">
+                      <Link href="/settings/rules" className="text-accent underline underline-offset-2">
                         Rules
                       </Link>
                       .

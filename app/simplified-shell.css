@@ -149,3 +149,10 @@ html:has([data-app-shell]) body {
   [data-app-shell] .product-page-header { padding-top: 2rem; padding-bottom: 1.25rem; }
   [data-app-shell] .product-page-header h1 { font-size: 1.875rem; }
 }
+
+/* Keep profile actions attached to the document viewport when editing the
+   blank form or a saved profile. Nested lists keep their own scrolling. */
+[data-app-shell] [data-guide-target="profile"] > .scroll-thin,
+[data-app-shell] [data-guide-target="profile"] > div > .scroll-thin {
+  overflow: visible;
+}

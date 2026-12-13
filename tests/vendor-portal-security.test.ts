@@ -70,6 +70,16 @@ describe("compliance upload validation", () => {
   const future = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
   const pdf = (bytes = 100) => new File([new Uint8Array(bytes)], "cert.pdf", { type: "application/pdf" });
 
+  it("keeps impossible and reversed policy dates out of the review queue", async () => {
+    const form = fd({ file: pdf(), expires: "2099-02-29" });
+    expect((await parseComplianceUpload(form)).ok).toBe(false);
+    form.set("expires_at", "2099-02-28");
+    form.set("effective_at", "2099-03-01");
+    expect((await parseComplianceUpload(form)).ok).toBe(false);
+    form.set("effective_at", "2099-02-01");
+    expect((await parseComplianceUpload(form)).ok).toBe(true);
+  });
+
   it("accepts a valid PDF certificate with a future expiry", async () => {
     const r = await parseComplianceUpload(fd({ file: pdf(), expires: future }));
     expect(r.ok).toBe(true);

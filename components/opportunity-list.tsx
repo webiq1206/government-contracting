@@ -81,18 +81,21 @@ export function OpportunityList({
                 </span>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
-                <EstimatedValue
+              <BlockerChip flags={o.risk_flags} />
+            </Link>
+            <details className="px-4">
+              <summary className="min-h-11 cursor-pointer py-3 text-sm text-accent-strong">Score and trade details</summary>
+              <div className="pb-3 flex flex-wrap items-center gap-1.5 text-xs">
+                {o.value_estimated != null && <EstimatedValue
                   value={o.value_estimated}
                   source={o.value_estimated_source}
                   className="badge bg-surface-raised text-muted-foreground"
-                />
+                />}
                 <ConfidenceChip breakdown={o.score_breakdown} />
                 <CoverageChip coverage={tradeCoverage} />
                 <OwnerChip owner={owner} viewerId={viewerId} />
-                <BlockerChip flags={o.risk_flags} />
               </div>
-            </Link>
+            </details>
 
             <div className="flex items-center justify-end gap-2 px-4 pb-3">
               {peekHrefFor && (

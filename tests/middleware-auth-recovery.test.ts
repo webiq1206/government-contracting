@@ -41,3 +41,13 @@ describe("one public host", () => {
     }
   });
 });
+
+it.each([
+  ["/communications/history?status=sent&q=private&thread=private", "/communications/history?status=sent"],
+  ["/pipeline?tier=review&view=table&token=private", "/pipeline?view=table&tier=review"],
+  ["/communications?filter=unread&filter=all", "/communications"],
+  ["/admin/accounts?kind=test&q=person", "/admin/accounts?kind=test"],
+])("retains only the display options from %s", (input, expected) => {
+  const response = middleware(new NextRequest("https://example.test" + input));
+  expect(new URL(response.headers.get("location")!).searchParams.get("next")).toBe(expected);
+});

@@ -18,6 +18,16 @@ function resolve(route) {
   if (route === '/communications/compose') return `/communications/compose?sub=${ids.sub}&project=${ids.opportunity}&trade=Electrical`;
   return route.replace('/opportunity/[id]',`/opportunity/${ids.opportunity}`).replace('/subs/[id]',`/subs/${ids.sub}`).replace('/contracts/[id]',`/contracts/${ids.contract}`).replace('/admin/accounts/[id]',`/admin/accounts/${ids.org}`).replace('[token]',ids.vendorToken);
 }
+// Record the full source surface separately from the pages exercised below.
+function inventory(dir) {
+  for (const item of readdirSync(dir,{withFileTypes:true})) {
+    const file=join(dir,item.name);
+    if (item.isDirectory()) inventory(file);
+    else if (/^(page|route|layout)\.[jt]sx?$/.test(item.name)) console.log('AUDIT_FILE '+file);
+  }
+}
+inventory('app');
+assert(routes.length>0,'No application pages discovered');
 const browser=await chromium.launch();
 const results=[];
 const failures=[];
@@ -254,11 +264,12 @@ try {
         }
       }
       record.overflow=record.overflow||await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
-      record.status=record.http>=500||errors.length||record.overflow?'needs review':'render captured';
+      // A missing response or an HTTP error cannot demonstrate a working page.
+      record.status=!response?.ok()||errors.length||record.overflow?'needs review':'render captured';
       if(!publicPage&&record.finalPath==='/login') record.status='authentication failed';
       if(record.status!=='render captured') failures.push(record);
     } catch(e) {record.status='blocked';record.error=String(e.message);failures.push(record);}
-    results.push(record);checkpoint();console.log(JSON.stringify({device,route:entry.route,status:record.status}));p.removeListener('pageerror',onError);p.removeListener('console',onConsole);
+    results.push(record);checkpoint();console.log(JSON.stringify({device,route:entry.route,http:record.http,role:record.role,redirected:record.finalPath!==new URL(route,base).pathname,status:record.status}));p.removeListener('pageerror',onError);p.removeListener('console',onConsole);
     if(publicPage) await target.close();
   }
   try {
@@ -510,6 +521,11 @@ try {
   await page.goto(base+'/settings/profile',{waitUntil:'networkidle'});
   assert.equal(await page.getByRole('navigation',{name:'Breadcrumb',exact:true}).getByRole('link',{name:'Settings',exact:true}).getAttribute('href'),'/settings');
   await page.getByLabel('Legal name',{exact:true}).fill('Audit Company '+device);
+  await page.getByText('Unsaved changes. Save to update scoring.',{exact:true}).waitFor();
+  assert(await page.getByRole('button',{name:'Save profile',exact:true}).evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    return rect.top>=0 && rect.bottom<=innerHeight && el.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+  }),'Profile save must stay visible and reachable after an edit');
   {
     await selectSettings('/settings/rules','Rules & limits');
     const settingsWarning=page.getByRole('dialog',{name:'Leave without saving?',exact:true});
@@ -562,11 +578,21 @@ try {
   const viewer=await browser.newContext({viewport:{width,height},isMobile:device!=="desktop",hasTouch:device!=="desktop"});
   await viewer.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   const v=await viewer.newPage();
-  await v.goto(base+'/login');
+  // Next normalizes loopback redirects to localhost. Inspect the actual 307,
+  // then open its path on the pinned fixture origin so assets and auth stay local.
+  const gate=await viewer.request.get(base+'/communications/history?status=sent&q=private',{maxRedirects:0});
+  assert.equal(gate.status(),307);
+  const destination=new URL(gate.headers().location,base);
+  assert([base,'http://localhost:3100'].includes(destination.origin));
+  assert.equal(destination.pathname,'/login');
+  assert.equal(destination.searchParams.get('next'), '/communications/history?status=sent');
+  await v.goto(base+destination.pathname+destination.search,{waitUntil:'networkidle'});
   await v.getByLabel('Email',{exact:true}).fill('ui-viewer@example.test');
   await v.getByLabel('Password',{exact:true}).fill('DisposableUiAudit123!');
   await v.getByRole('button',{name:'Sign in',exact:true}).click();
-  await v.waitForURL('**/today',{timeout:60000,waitUntil:'domcontentloaded'});
+  await v.waitForURL(base+'/communications/history?status=sent',{timeout:60000,waitUntil:'domcontentloaded'});
+  assert.equal(await v.getByRole('combobox', {name:'Outcome',exact:true}).inputValue(), 'sent');
+  assert.equal(await v.getByLabel('Search messages', {exact:true}).inputValue(), '');
   await v.goto(base+'/settings/api-usage',{waitUntil:'networkidle'});
   assert.equal(new URL(v.url()).pathname,'/settings/api-usage','Viewer session must be valid');
   await v.getByRole('region',{name:'Account spending controls'}).waitFor();
@@ -724,5 +750,12 @@ console.log(JSON.stringify({captured:results.length,needsReview:failures.length}
 for (const failure of failures) {
   const error=String(failure.error??failure.errors?.join('; ')??'').replace(/\/vendor\/[^\s"']+/g,'/vendor/[token]').slice(0,3000);
   console.error(JSON.stringify({device:failure.device,route:failure.route,task:failure.task,status:failure.status,error}));
+  // Keep a bounded, token-free diagnosis visible without downloading the screenshot archive.
+  if(process.env.GITHUB_ACTIONS==='true') {
+    const route=String(failure.route??'').split('?')[0].replace(/\/vendor\/.*/, '/vendor/[token]');
+    const where=error.match(/(?:browser|[a-z-]*workflows)\.mjs:\d+(:\d+)?/)?.[0]??'';
+    const label=[failure.device,route,failure.task,failure.status,failure.http,failure.overflow?'overflow':'',where].filter(Boolean).join(' ');
+    console.error('::error::'+label.replace(/[^a-zA-Z0-9_ .:/[\]-]/g,' '));
+  }
 }
 if(failures.length) process.exitCode=1;

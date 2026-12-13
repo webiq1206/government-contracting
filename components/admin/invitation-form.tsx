@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { offerPreview } from "@/lib/domain/invitation-offer";
 import type { Concession } from "@/lib/billing/concessions";
@@ -24,6 +24,15 @@ const KIND_LABEL: Record<Kind, string> = {
  */
 export function InvitationForm() {
   const router = useRouter();
+  const [step, setStep] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  function go(index: number) {
+    setStep(index);
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<"standard" | "founding">("standard");
   const [interval, setInterval] = useState<"month" | "year">("month");
@@ -40,6 +49,12 @@ export function InvitationForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    if (step < 2) {
+      setResult(null);
+      go(step + 1);
+      return;
+    }
     setBusy(true);
     setResult(null);
     try {
@@ -75,6 +90,13 @@ export function InvitationForm() {
       });
       setEmail("");
       setNote("");
+      setKind("none");
+      setPlan("standard");
+      setInterval("month");
+      setPercent(20);
+      setMonths(3);
+      setPercentMonths("");
+      go(0);
       router.refresh();
     } catch {
       setResult({ tone: "error", text: "Could not reach the server." });
@@ -105,13 +127,14 @@ export function InvitationForm() {
   }, [plan, interval, kind, percent, months, percentMonths]);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-    <form data-clarity-mask="true" onSubmit={submit} className="space-y-4 panel-inset p-4">
+    <div className="max-w-2xl">
+    <form data-clarity-mask="true" onSubmit={submit} className="space-y-3 panel-inset p-3 sm:p-4">
       <div>
-        <h2 className="font-semibold">Invite somebody</h2>
+        <h2 ref={heading} tabIndex={-1} className="scroll-mt-20 font-semibold">
+          Step {step + 1} of 3 · {["Recipient and plan", "Offer terms", "Review invitation"][step]}
+        </h2>
         <p className="pt-1 text-sm text-muted-foreground">
-          They get an email explaining the offer and a link that sets up their
-          account on these terms. Nothing is charged when they accept.
+          {step === 0 ? null : <>For <strong className="break-all">{email}</strong></>}
         </p>
       </div>
 
@@ -130,8 +153,8 @@ export function InvitationForm() {
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="block sm:col-span-3">
+      {step === 0 && <div className="grid grid-cols-2 gap-3">
+        <label className="block col-span-2">
           <span className="label">Email address</span>
           <input
             type="email"
@@ -164,6 +187,9 @@ export function InvitationForm() {
             <option value="year">Annually</option>
           </select>
         </label>
+      </div>}
+      {step === 1 && <>
+      <div>
         <label className="block">
           <span className="label">Terms</span>
           <select
@@ -181,7 +207,7 @@ export function InvitationForm() {
       </div>
 
       {kind === "percent" && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <label className="block">
             <span className="label">Percentage off</span>
             <input
@@ -194,17 +220,20 @@ export function InvitationForm() {
             />
           </label>
           <label className="block">
-            <span className="label">For how many months</span>
+            <span className="label">Months</span>
             <input
               type="number"
               min={1}
               max={36}
               className="input mt-1 w-full"
-              placeholder="Leave blank to run forever"
+              aria-describedby="duration-help"
               value={percentMonths}
               onChange={(e) => setPercentMonths(e.target.value)}
             />
           </label>
+          <p id="duration-help" className="col-span-2 text-sm text-muted-foreground">
+            Leave months blank for an ongoing discount.
+          </p>
         </div>
       )}
 
@@ -223,7 +252,7 @@ export function InvitationForm() {
       )}
 
       <label className="block">
-        <span className="label">A line for them, and for our records</span>
+        <span className="label">Message (optional)</span>
         <input
           className="input mt-1 w-full"
           placeholder="Optional. Appears in the invitation email."
@@ -232,22 +261,15 @@ export function InvitationForm() {
         />
       </label>
 
-      <button type="submit" className="btn-primary" disabled={busy || !email.trim()}>
-        {busy ? "Sending…" : "Send invitation"}
-      </button>
-    </form>
-
-    {/*
-      * The offer, as the recipient will experience it.
-      *
-      * Beside the form on a wide screen and under it on a narrow one, which is
-      * the guided sequence ending in a complete preview that the audit asks
-      * for on mobile: on a phone this is simply the last thing before the
-      * button.
-      */}
-    <aside className="panel-inset h-fit p-4" aria-label="Offer preview">
-      <h2 className="font-semibold">What they are being offered</h2>
-      <p className="pt-1 text-sm leading-relaxed text-muted-foreground">{preview.summary}</p>
+      </>}
+      {step === 2 && (
+    <aside className="space-y-2 break-words text-sm" aria-label="Offer preview">
+      <p className="font-medium">{preview.summary}</p>
+      {preview.discount && kind !== "free_account" && <p>{preview.discount}</p>}
+      <p>Account owner · Link expires {preview.expiresOn}</p>
+      {note.trim() && <p className="border-l-2 pl-3">{note.trim()}</p>}
+      <details>
+      <summary className="min-h-11 cursor-pointer py-3 font-medium underline">Full offer details</summary>
       <dl className="mt-3 space-y-2.5 border-t border-border/60 pt-3 text-sm">
         {preview.lines.map((l) => (
           <div key={l.label}>
@@ -258,20 +280,22 @@ export function InvitationForm() {
             )}
           </div>
         ))}
-        {note.trim() && (
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              Your message
-            </dt>
-            <dd className="text-sm leading-relaxed text-foreground">{note.trim()}</dd>
-          </div>
-        )}
+
       </dl>
       <p className="mt-3 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
-        Every figure here is the one checkout will charge, read from the same price list.
-        Nothing is taken when they accept; the first charge happens when they subscribe.
+        Accepting the invitation does not charge the recipient.
       </p>
+      </details>
     </aside>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        {step > 0 && <button type="button" className="btn-ghost" disabled={busy}
+          onClick={() => { setResult(null); go(step - 1); }}>Back</button>}
+        <button key={step} type="submit" className="btn-primary" disabled={busy || !email.trim()}>
+          {busy ? "Sending…" : ["Continue to terms", "Review invitation", "Send invitation"][step]}
+        </button>
+      </div>
+    </form>
     </div>
   );
 }

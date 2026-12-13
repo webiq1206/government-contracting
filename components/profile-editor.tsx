@@ -256,16 +256,14 @@ export function ProfileEditor({ json }: { json: CompanyProfileJson }) {
         when={dirty}
         message="Your company profile has unsaved changes. Leave without saving?"
       />
-      {/*
-        The eight sections the audit names, in its order. Contact used to be
-        its own heading; on a bid it is identity, and splitting "who we are"
-        from "how to reach us" made somebody scroll between two cards to fill
-        in one letterhead.
-      */}
-      <Section title="Identity" hint="The legal details and contact facts that go on every bid.">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Section title="Identity" hint="Use the business names on your registration.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Legal name" value={legalName} onChange={setLegalName} />
           <Field label="Doing-business-as (DBA)" value={dba} onChange={setDba} />
+        </div>
+      </Section>
+      <Section title="Registration numbers" hint="Check these against your current SAM.gov record.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="UEI"
             value={uei}
@@ -278,10 +276,16 @@ export function ProfileEditor({ json }: { json: CompanyProfileJson }) {
             onChange={setCage}
             hint="Commercial and Government Entity code: a five-character ID used on DoD and many federal forms alongside your UEI."
           />
+        </div>
+      </Section>
+      <Section title="Business details" hint="Where and how your business is registered.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Home state" value={entityState} onChange={setEntityState} placeholder="ID" />
           <Field label="Business structure" value={structure} onChange={setStructure} placeholder="LLC" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      </Section>
+      <Section title="Company representative" hint="Choose how to identify your contact on bids and emails.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Owner name" value={ownerName} onChange={setOwnerName} />
           <Field
             label="Outreach display name"
@@ -291,8 +295,16 @@ export function ProfileEditor({ json }: { json: CompanyProfileJson }) {
             hint="Shown to subcontractors in emails (first name only; never a last name)."
           />
           <Field label="Owner title" value={ownerTitle} onChange={setOwnerTitle} placeholder="Owner" />
+        </div>
+      </Section>
+      <Section title="Contact details" hint="Use the contact details you want buyers to see.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Phone" value={phone} onChange={setPhone} type="tel" placeholder="(208) 555-0100" />
           <Field label="Email" value={email} onChange={setEmail} type="email" />
+        </div>
+      </Section>
+      <Section title="Subcontractor email" hint="Use the address you send quote requests from.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Outreach email"
             value={outreachEmail}
@@ -300,6 +312,10 @@ export function ProfileEditor({ json }: { json: CompanyProfileJson }) {
             type="email"
             hint="All subcontractor emails are sent from this address."
           />
+        </div>
+      </Section>
+      <Section title="Business address">
+        <div>
           <Field label="Physical address" value={address} onChange={setAddress} />
         </div>
       </Section>
@@ -634,12 +650,12 @@ export function ProfileEditor({ json }: { json: CompanyProfileJson }) {
         </button>
         {dirty && !saving && !error && (
           <span className="text-sm font-medium text-review">
-            Unsaved changes, they apply to scoring only after you save.
+            Unsaved changes. Save to update scoring.
           </span>
         )}
-        {error && <span className="text-sm text-risk">{error}</span>}
+        {error && <span role="alert" className="text-sm text-risk">{error}</span>}
         {ok && !error && !dirty && (
-          <span className="text-sm text-pursue">Saved. New version published.</span>
+          <span role="status" className="text-sm text-pursue">Saved. New version published.</span>
         )}
       </div>
     </div>

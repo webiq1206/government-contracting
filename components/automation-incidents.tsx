@@ -155,7 +155,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm text-foreground">{value}</dd>
+      <dd className="break-words text-sm leading-snug text-foreground">{value}</dd>
     </div>
   );
 }

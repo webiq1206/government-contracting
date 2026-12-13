@@ -254,7 +254,7 @@ export default async function BillingSettingsPage(
         title="Billing"
         explanation="What this account can do, what it is charged, and how to change either."
         breadcrumbs={[{ label: "Settings", href: "/settings/profile" }]}
-        status={accountFacts.effective.value}
+        status={comped ? undefined : accountFacts.effective.value}
       />
       <ShellDataWarning items={loadWarnings} />
       <div className="scroll-thin flex-1 space-y-6 overflow-y-auto p-5">
@@ -369,13 +369,6 @@ export default async function BillingSettingsPage(
             </div>
           )
         )}
-        {comped && (
-          <div className="rounded-md border border-pursue/40 bg-pursue/5 px-4 py-3 text-sm text-pursue">
-            Current product access is complimentary. Spending limits still apply.
-            Review the records below for any historical invoices or usage charges.
-            {org?.billing_exempt_reason ? ` (${org.billing_exempt_reason})` : ""}
-          </div>
-        )}
         {promisedDiscount && (
           <div className="rounded-md border border-accent/40 bg-accent/5 px-4 py-3 text-sm text-accent-strong">
             {promisedDiscount} This is applied automatically when you subscribe,
@@ -475,19 +468,10 @@ export default async function BillingSettingsPage(
           */}
         {comped ? (
           <div className="card max-w-xl space-y-2">
-            <p className="eyebrow">Current subscription</p>
-            <p className="font-display text-2xl text-foreground">
-              Full access, no billing required
-            </p>
+            <p className="eyebrow">Usage and billing history</p>
             <p className="text-sm leading-relaxed text-slate-600">
-              This account currently has complimentary access. No subscription payment is required for this access.
-              {org?.billing_exempt_reason
-                ? ` ${org.billing_exempt_reason.replace(/\.\s*$/, "")}.`
-                : ""}{" "}
-              Every feature is available exactly as it is on a paid account.
-            </p>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              This access status does not describe historical subscriptions or payments. Contact support if you need earlier billing records.
+              Spending limits still apply. Review earlier invoices and usage charges below.
+              {org?.billing_exempt_reason && ` Access note: ${org.billing_exempt_reason}`}
             </p>
           </div>
         ) : (

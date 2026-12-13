@@ -1093,10 +1093,10 @@ html:has([data-app-shell]) body {
 
 /* Preserve the brand palette. Use the stronger existing foreground tokens
    for secondary information on tinted workspace surfaces. */
-:root:not(.dark) [data-app-shell] :is(.text-muted-foreground, .text-slate-500, .text-dismiss) {
+:root:not(.dark) [data-app-shell] :is(.text-muted-foreground, .text-slate-500, .text-dismiss):not(.app-navigation *) {
   color: rgb(var(--slate-600));
 }
-:root:not(.dark) [data-app-shell] .text-review {
+:root:not(.dark) [data-app-shell] .text-review:not(.app-navigation *) {
   color: rgb(var(--attention-foreground));
 }
 @media (max-width: 639px) and (max-height: 660px) {

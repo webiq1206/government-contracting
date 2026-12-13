@@ -59,7 +59,8 @@ export async function communicationsLedger(orgId: string, opts: LedgerOptions = 
       delivery_detail, opened_at, clicked_at, replied_at
     from ledger where ($5::text='all' or category=$5
         or (channel='email' and direction='outbound' and (
-          ($5='delivered' and delivery_state='delivered' and provider is not null)
+          ($5='sent' and category='replied')
+          or ($5='delivered' and delivery_state='delivered' and provider is not null)
           or ($5='delayed' and delivery_state='deferred' and provider is not null)
           or ($5 in ('queued','attempting') and delivery_state=$5)
         )))
