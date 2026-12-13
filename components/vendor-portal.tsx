@@ -64,7 +64,7 @@ function friendlyDate(iso: string): string {
 
 const TONE_CLASS: Record<string, string> = {
   todo: "bg-slate-200 text-slate-700",
-  waiting: "bg-review/15 text-review",
+  waiting: "bg-review/15 text-attention-foreground",
   done: "bg-pursue/15 text-pursue",
   problem: "bg-risk/15 text-risk",
 };
