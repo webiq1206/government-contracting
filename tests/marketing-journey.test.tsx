@@ -102,7 +102,7 @@ describe("public visitor journey", () => {
         return Array.isArray(parsed["@graph"]) ? parsed["@graph"] : [parsed];
       },
     );
-    expect(schemas.map((schema) => schema["@type"])).toEqual(["Organization", "WebSite", "SoftwareApplication", "FAQPage"]);
+    expect(schemas.map((schema) => schema["@type"])).toEqual(["Organization", "WebPage", "WebSite", "SoftwareApplication", "FAQPage"]);
     const faq = schemas.find((schema) => schema["@type"] === "FAQPage");
     expect(faq.mainEntity.map((entry: { name: string }) => entry.name)).toEqual(
       HOME_FAQ.map(([name]) => name),

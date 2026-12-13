@@ -689,7 +689,7 @@ try {
   await v.goto(base+'/privacy',{waitUntil:'networkidle'});
   await v.getByRole('navigation',{name:'Platform',exact:true}).getByRole('link',{name:'Platform overview',exact:true}).click();
   await v.waitForURL('**/platform');
-  await v.getByRole('heading',{level:1,name:'AI moves the pursuit from discovery to draft.'}).waitFor();
+  await v.getByRole('heading',{level:1,name:'Government bid management from discovery to review'}).waitFor();
   results.push({device,role:'visitor',route:'/privacy',status:'footer navigation to platform overview checked'});
   if(device!=='desktop') {
     for(const route of ['/', '/privacy']) {

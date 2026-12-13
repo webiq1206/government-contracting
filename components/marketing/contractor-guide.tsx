@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GUIDES_PUBLISHED_ON, GUIDES_UPDATED_ON, contractorGuide, longDate } from "@/lib/marketing/resources";
-import { breadcrumbSchema, jsonLdGraph, jsonLdString, organizationRef, organizationSchema, siteImage, siteUrl } from "@/lib/marketing/schema";
+import { publicPageSchema, breadcrumbSchema, jsonLdGraph, jsonLdString, organizationRef, organizationSchema, siteImage, siteUrl } from "@/lib/marketing/schema";
 import { MarketingShell, TrialCTA } from "./site-shell";
 
 export function ContractorGuidePage({ slug }: { slug: string }) {
@@ -10,13 +10,15 @@ export function ContractorGuidePage({ slug }: { slug: string }) {
   const url = `${site}/resources/${slug}`;
   const schema = jsonLdGraph([
     organizationSchema(site),
+    publicPageSchema(`/resources/${slug}`, guide.title, guide.intro, "article"),
     {
       "@type": "Article",
       "@id": `${url}#article`,
       headline: guide.title,
       description: guide.description,
       url,
-      mainEntityOfPage: url,
+      mainEntityOfPage: { "@id": url + "#webpage" },
+      citation: guide.sources.map(source => ({ "@type": "CreativeWork", name: source.label, url: source.href })),
       inLanguage: "en-US",
       isAccessibleForFree: true,
       datePublished: GUIDES_PUBLISHED_ON,
@@ -46,9 +48,10 @@ export function ContractorGuidePage({ slug }: { slug: string }) {
         {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {section.checklist && <ul>{section.checklist.map((item) => <li key={item}>{item}</li>)}</ul>}
       </section>)}
+      {guide.category === "Idaho contracting" && <p><Link href="/resources/idaho-procurement-sources">Find the official Idaho bid portal by buying authority</Link></p>}
       <aside className="bco-guide-note"><h2>Official sources and further help</h2><ul>{guide.sources.map((source) => <li key={source.href}><a href={source.href} rel="noopener noreferrer">{source.label}</a></li>)}</ul><p>These are independent resources, not endorsements of BrostCo. This guide is a workflow aid, not legal advice or an assurance of bid eligibility.</p></aside>
       <section><h2>Put the next step in one place</h2><p>BrostCo helps organize supported opportunity analysis, subcontractor coordination and draft bid work. Your team verifies source requirements and submits the response. Local notice imports require your own amendment checks.</p><Link className="bco-text-link" href={guide.productHref}>{guide.productLabel} ↗</Link></section>
-      <section><h2>A worksheet for your next step</h2><p>Turn this guidance into a document your team can use. The free tools run in your browser and require no account.</p><Link className="bco-text-link" href={slug === "proposal-compliance-matrix" ? "/tools/compliance-matrix" : slug === "government-bid-no-bid-checklist" ? "/tools/bid-no-bid" : "/tools"}>Open the free worksheet ↗</Link></section>
+      <section><h2>A worksheet for your next step</h2><p>Turn this guidance into a document your team can use. The free tools run in your browser and require no account.</p><Link className="bco-text-link" href={slug === "proposal-compliance-matrix" ? "/tools/compliance-matrix" : slug === "government-bid-no-bid-checklist" ? "/tools/bid-no-bid" : "/tools"}>{slug === "proposal-compliance-matrix" ? "Start the five-field compliance worksheet" : slug === "government-bid-no-bid-checklist" ? "Score a bid decision" : "Browse free contractor worksheets"} ↗</Link></section>
       <nav aria-label="Related guides"><h2>Related guides</h2><ul>{guide.related.map((related) => <li key={related}><Link href={`/resources/${related}`}>{contractorGuide(related).title}</Link></li>)}</ul></nav>
     </article>
     <TrialCTA title="Review your next opportunity with a clearer plan." />

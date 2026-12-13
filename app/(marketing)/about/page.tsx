@@ -17,7 +17,7 @@ export default function AboutPage() {
     <MarketingShell>
       <PageIntro path="/about"
         eyebrow="About BrostCo"
-        title="Built around the work between opportunity and bid."
+        title="Who BrostCo helps and how it works"
         copy="BrostCo is an AI platform for small and mid-size federal services contractors. It connects opportunity discovery, subcontractor coordination, and bid preparation so the team can spend more attention on the decisions that need them."
       />
       <section className="bco-container bco-section bco-split">

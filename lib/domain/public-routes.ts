@@ -105,7 +105,7 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
     path: "/",
     label: "Home",
     summary:
-      "What BrostCo does: watches SAM.gov for matching work, scores each opportunity, sources and emails subcontractors, and prepares the bid package. Includes pricing, the workflow, a product film, and answers to common questions.",
+      "What BrostCo does: watches SAM.gov for matching work, scores each opportunity, supports optional subcontractor outreach, and prepares the bid package. Includes pricing, the workflow, a product film, and answers to common questions.",
     changeFrequency: "weekly",
     priority: 1,
     group: "Product",

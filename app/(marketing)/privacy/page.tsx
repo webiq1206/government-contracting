@@ -1,3 +1,4 @@
+import { publicPageSchema, jsonLdString, jsonLdGraph } from "@/lib/marketing/schema";
 import { publicMetadata } from "@/lib/marketing/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,6 +21,7 @@ export default function PrivacyPage() {
       <MarketingNav loginHref="/login" signupHref="/signup" />
       <main id="main-content" className="bco-container bco-legal">
         <p className="eyebrow">Legal</p>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLdGraph([publicPageSchema("/privacy", "Privacy Policy")])) }} />
         <h1 className="mt-2 font-display text-4xl text-foreground">
           Privacy Policy
         </h1>

@@ -42,7 +42,7 @@ export default function SiteMapPage() {
       />
       <PageIntro path="/sitemap"
         eyebrow="Site map"
-        title="Find your way around BrostCo."
+        title="BrostCo site map"
         copy="Explore the product, see how AI fits the workflow, understand costs, or get ready for your first trial."
       />
       <div className="bco-container bco-section">

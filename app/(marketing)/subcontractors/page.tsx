@@ -19,8 +19,8 @@ export default function SubcontractorsPage() {
     <MarketingShell>
       <PageIntro path="/subcontractors"
         eyebrow="Subcontractor coordination"
-        title="AI handles outreach. You handle the relationships."
-        copy="BrostCo finds subcontractors, sends quote requests, follows up, and processes replies under your rules. Your team makes the calls, resolves unclear responses, and confirms pricing."
+        title="Find subcontractors and track quotes for government bids"
+        copy="BrostCo helps prime contractors find subcontractors, request quotes and track replies by opportunity. Outreach is optional. Your team decides who to contact and confirms pricing before using a quote."
       />
       <section className="bco-container bco-section">
         <h2 className="sr-only">Example subcontractor workflow</h2>

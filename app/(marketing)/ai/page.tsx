@@ -46,8 +46,8 @@ export default function AIPage() {
     <MarketingShell>
       <PageIntro path="/ai"
         eyebrow="How AI works"
-        title="AI does the preparation and follow-through."
-        copy="Set your direction, connect your services, and let BrostCo run the routine work: matching opportunities, reading documents, coordinating outreach, following up, and preparing bids. You handle calls, exceptions, and final decisions."
+        title="How AI analyzes government solicitations"
+        copy="BrostCo reads solicitation documents and identifies requirements, dates and risks for your team to verify against the original notice. It can draft a response. Your team approves the final bid and submits it."
       />
       <section className="bco-container bco-section bco-split">
         <div>

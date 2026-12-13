@@ -20,8 +20,8 @@ export default function PlatformPage() {
     <MarketingShell>
       <PageIntro path="/platform"
         eyebrow="Platform"
-        title="AI moves the pursuit from discovery to draft."
-        copy="After setup, BrostCo finds matching opportunities, analyzes requirements, coordinates subcontractor outreach, and prepares bid work under your rules. Your team handles calls, exceptions, final review, and submission."
+        title="Government bid management from discovery to review"
+        copy="BrostCo helps government contractors match SAM.gov notices to their business, check requirements, collect subcontractor quotes and draft bids. Your team reviews the work and submits the bid."
       />
       <section className="bco-container bco-section">
         <h2 className="sr-only">Example opportunity workflow</h2>

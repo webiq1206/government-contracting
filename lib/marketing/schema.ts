@@ -104,3 +104,21 @@ export function jsonLdString(data: unknown): string {
 export function jsonLdGraph(nodes: object[]) {
   return { "@context": "https://schema.org", "@graph": nodes };
 }
+
+/** Only public pages call this. Use the same heading and summary readers see. */
+export function publicPageSchema(path: string, name: string, description?: string, entity?: string) {
+  const site = siteUrl();
+  const url = site + path;
+  const collection = ["/resources", "/tools", "/contract-opportunities", "/sitemap"].includes(path);
+  const type = path === "/about" ? "AboutPage" : path === "/contact" ? "ContactPage"
+    : collection ? "CollectionPage" : "WebPage";
+  return {
+    "@type": type,
+    "@id": url + "#webpage",
+    url, name, description,
+    inLanguage: "en-US",
+    isPartOf: { "@type": "WebSite", "@id": site + "/#website", name: ORGANIZATION_NAME, url: site },
+    publisher: organizationRef(site),
+    ...(entity ? { mainEntity: { "@id": url + "#" + entity } } : {}),
+  };
+}
