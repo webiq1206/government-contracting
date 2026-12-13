@@ -18,6 +18,16 @@ function resolve(route) {
   if (route === '/communications/compose') return `/communications/compose?sub=${ids.sub}&project=${ids.opportunity}&trade=Electrical`;
   return route.replace('/opportunity/[id]',`/opportunity/${ids.opportunity}`).replace('/subs/[id]',`/subs/${ids.sub}`).replace('/contracts/[id]',`/contracts/${ids.contract}`).replace('/admin/accounts/[id]',`/admin/accounts/${ids.org}`).replace('[token]',ids.vendorToken);
 }
+// Record the full source surface separately from the pages exercised below.
+function inventory(dir) {
+  for (const item of readdirSync(dir,{withFileTypes:true})) {
+    const file=join(dir,item.name);
+    if (item.isDirectory()) inventory(file);
+    else if (/^(page|route|layout)\.[jt]sx?$/.test(item.name)) console.log('AUDIT_FILE '+file);
+  }
+}
+inventory('app');
+assert(routes.length>0,'No application pages discovered');
 const browser=await chromium.launch();
 const results=[];
 const failures=[];
@@ -254,11 +264,12 @@ try {
         }
       }
       record.overflow=record.overflow||await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
-      record.status=record.http>=500||errors.length||record.overflow?'needs review':'render captured';
+      // A missing response or an HTTP error cannot demonstrate a working page.
+      record.status=!response?.ok()||errors.length||record.overflow?'needs review':'render captured';
       if(!publicPage&&record.finalPath==='/login') record.status='authentication failed';
       if(record.status!=='render captured') failures.push(record);
     } catch(e) {record.status='blocked';record.error=String(e.message);failures.push(record);}
-    results.push(record);checkpoint();console.log(JSON.stringify({device,route:entry.route,status:record.status}));p.removeListener('pageerror',onError);p.removeListener('console',onConsole);
+    results.push(record);checkpoint();console.log(JSON.stringify({device,route:entry.route,http:record.http,role:record.role,redirected:record.finalPath!==new URL(route,base).pathname,status:record.status}));p.removeListener('pageerror',onError);p.removeListener('console',onConsole);
     if(publicPage) await target.close();
   }
   try {
