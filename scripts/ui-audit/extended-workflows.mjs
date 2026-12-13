@@ -455,13 +455,18 @@ export async function auditExtendedWorkflows({ page, device, ids, base, out, che
 
   await check('/admin/invitations', 'invitation-offer-preview-and-failure', async () => {
     await page.getByLabel('Email address', { exact: true }).fill('invitation-audit@example.test');
+    await page.getByRole('button', { name: 'Continue to terms', exact: true }).click();
     await page.getByRole('combobox').filter({ has: page.getByRole('option', { name: 'A percentage off', exact: true }) }).selectOption('percent');
     await page.getByLabel('Percentage off', { exact: true }).fill('25');
+    await page.getByRole('button', { name: 'Review invitation', exact: true }).click();
     await page.getByRole('complementary', { name: 'Offer preview', exact: true }).waitFor();
     await page.route('**/api/admin/invitations', r => r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'The invitation was not created.' }) }));
     try {
       await page.getByRole('button', { name: 'Send invitation', exact: true }).click();
       await page.getByRole('alert').filter({ hasText: 'The invitation was not created.' }).waitFor();
+      await page.getByRole('button', { name: 'Back', exact: true }).click();
+      assert.equal(await page.getByLabel('Percentage off', { exact: true }).inputValue(), '25');
+      await page.getByRole('button', { name: 'Back', exact: true }).click();
       assert.equal(await page.getByLabel('Email address', { exact: true }).inputValue(), 'invitation-audit@example.test');
     } finally { await page.unroute('**/api/admin/invitations'); }
   });

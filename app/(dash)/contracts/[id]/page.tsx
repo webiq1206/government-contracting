@@ -61,7 +61,7 @@ export default async function ContractPage(props: { params: Promise<{ id: string
   const view = contractViewOf(record);
 
   return (
-    <div className="flex page-shell">
+    <div className="flex page-shell mx-auto w-full max-w-[944px]">
       <PageFrame
         breadcrumbs={[
           { label: "Contracts", href: "/contracts" },
@@ -89,7 +89,7 @@ export default async function ContractPage(props: { params: Promise<{ id: string
       />
       <ShellDataWarning items={loadWarnings} />
 
-      <div className="scroll-thin flex-1 overflow-y-auto p-4">
+      <div className="scroll-thin flex-1 overflow-y-auto p-4 sm:px-6">
         <ContractDetail
           record={record}
           owner={owner}

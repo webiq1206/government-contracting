@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { offerPreview } from "@/lib/domain/invitation-offer";
 import type { Concession } from "@/lib/billing/concessions";
@@ -24,6 +24,12 @@ const KIND_LABEL: Record<Kind, string> = {
  */
 export function InvitationForm() {
   const router = useRouter();
+  const [step, setStep] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  function go(index: number) {
+    setStep(index);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<"standard" | "founding">("standard");
   const [interval, setInterval] = useState<"month" | "year">("month");
@@ -40,6 +46,12 @@ export function InvitationForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    if (step < 2) {
+      setResult(null);
+      go(step + 1);
+      return;
+    }
     setBusy(true);
     setResult(null);
     try {
@@ -75,6 +87,13 @@ export function InvitationForm() {
       });
       setEmail("");
       setNote("");
+      setKind("none");
+      setPlan("standard");
+      setInterval("month");
+      setPercent(20);
+      setMonths(3);
+      setPercentMonths("");
+      go(0);
       router.refresh();
     } catch {
       setResult({ tone: "error", text: "Could not reach the server." });
@@ -105,13 +124,14 @@ export function InvitationForm() {
   }, [plan, interval, kind, percent, months, percentMonths]);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="max-w-2xl">
     <form data-clarity-mask="true" onSubmit={submit} className="space-y-4 panel-inset p-4">
       <div>
-        <h2 className="font-semibold">Invite somebody</h2>
+        <h2 ref={heading} tabIndex={-1} className="font-semibold">
+          Step {step + 1} of 3 · {["Recipient and plan", "Offer terms", "Review invitation"][step]}
+        </h2>
         <p className="pt-1 text-sm text-muted-foreground">
-          They get an email explaining the offer and a link that sets up their
-          account on these terms. Nothing is charged when they accept.
+          {step === 0 ? "Review all terms before sending an invitation." : <>For <strong className="break-all">{email}</strong></>}
         </p>
       </div>
 
@@ -130,8 +150,8 @@ export function InvitationForm() {
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="block sm:col-span-3">
+      {step === 0 && <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block sm:col-span-2">
           <span className="label">Email address</span>
           <input
             type="email"
@@ -164,6 +184,9 @@ export function InvitationForm() {
             <option value="year">Annually</option>
           </select>
         </label>
+      </div>}
+      {step === 1 && <>
+      <div>
         <label className="block">
           <span className="label">Terms</span>
           <select
@@ -232,19 +255,8 @@ export function InvitationForm() {
         />
       </label>
 
-      <button type="submit" className="btn-primary" disabled={busy || !email.trim()}>
-        {busy ? "Sending…" : "Send invitation"}
-      </button>
-    </form>
-
-    {/*
-      * The offer, as the recipient will experience it.
-      *
-      * Beside the form on a wide screen and under it on a narrow one, which is
-      * the guided sequence ending in a complete preview that the audit asks
-      * for on mobile: on a phone this is simply the last thing before the
-      * button.
-      */}
+      </>}
+      {step === 2 && (
     <aside className="panel-inset h-fit p-4" aria-label="Offer preview">
       <h2 className="font-semibold">What they are being offered</h2>
       <p className="pt-1 text-sm leading-relaxed text-muted-foreground">{preview.summary}</p>
@@ -272,6 +284,15 @@ export function InvitationForm() {
         Nothing is taken when they accept; the first charge happens when they subscribe.
       </p>
     </aside>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        {step > 0 && <button type="button" className="btn-ghost" disabled={busy}
+          onClick={() => { setResult(null); go(step - 1); }}>Back</button>}
+        <button key={step} type="submit" className="btn-primary" disabled={busy || !email.trim()}>
+          {busy ? "Sending…" : ["Continue to terms", "Review invitation", "Send invitation"][step]}
+        </button>
+      </div>
+    </form>
     </div>
   );
 }
