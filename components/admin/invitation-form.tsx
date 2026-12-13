@@ -220,17 +220,20 @@ export function InvitationForm() {
             />
           </label>
           <label className="block">
-            <span className="label">For how many months</span>
+            <span className="label">Months</span>
             <input
               type="number"
               min={1}
               max={36}
               className="input mt-1 w-full"
-              placeholder="Leave blank to run forever"
+              aria-describedby="duration-help"
               value={percentMonths}
               onChange={(e) => setPercentMonths(e.target.value)}
             />
           </label>
+          <p id="duration-help" className="col-span-2 text-sm text-muted-foreground">
+            Leave months blank for an ongoing discount.
+          </p>
         </div>
       )}
 

@@ -146,7 +146,7 @@ export function FeedbackForm() {
           }
         />
         <p className="mt-1 flex justify-between gap-3 text-xs text-muted-foreground">
-          <span>{problem ?? "Include specific examples."}</span>
+          <span>{problem ?? "Be specific."}</span>
           <span className="num shrink-0">
             {message.trim().length}/{MESSAGE_MAX}
           </span>
@@ -155,7 +155,7 @@ export function FeedbackForm() {
 
       <details className="space-y-4">
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
-          Optional page, screenshot and diagnostics
+          Add details (optional)
           {(file || consent || page) && <span className="block text-xs text-muted-foreground">{[page && "Page",file && "Screenshot",consent && "Diagnostics"].filter(Boolean).join(", ")} included</span>}
         </summary>
       <div>
