@@ -65,6 +65,8 @@ it("filters on delivery evidence independently of opens and replies, scoped to t
       ($1,'receipt check','delivered',null,null,null),
       ($1,'receipt check','sent','gmail',now(),null),
       ($2,'receipt check','delivered','resend',null,null)`, [org, other]);
+  const accepted = await communicationsLedger(org, { status: "sent", q: "receipt check" });
+  expect(accepted.rows.map(row => row.state).sort()).toEqual(["delayed", "opened", "replied"]);
   for (const [status, expected] of [
     ["delivered","replied"], ["queued","queued"], ["attempting","attempting"], ["delayed","delayed"],
   ]) {

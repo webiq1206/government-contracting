@@ -6,6 +6,9 @@ it.each([
   "/communications/history",
   "/settings/billing",
   "/admin/accounts",
+  "/admin/accounts?kind=test",
+  "/communications/history?status=sent",
+  "/pipeline?view=table&tier=review",
 ])("resumes %s after authentication", (path) => {
   expect(loginDestination(path)).toBe(path);
 });
@@ -23,6 +26,10 @@ it.each([
   "/vendor/private",
   "/billing/success",
   "/adminfake",
+  "/communications/history?status=sent&q=private",
+  "/pipeline?view=list?extra",
+  "/pipeline?view=list&view=table",
+  "/communications?filter=bad",
   "/settings?url=//external.test",
   "/login#test",
   "/theme-qa",

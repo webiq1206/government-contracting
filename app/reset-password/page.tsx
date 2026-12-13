@@ -5,7 +5,7 @@ import { ThemeWordmark } from "@/components/theme-wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata: Metadata = {
-  title: "Choose a new password | Brost Co",
+  title: "Choose a new password",
   robots: { index: false, follow: false },
 };
 

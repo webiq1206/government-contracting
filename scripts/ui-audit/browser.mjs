@@ -573,11 +573,14 @@ try {
   const viewer=await browser.newContext({viewport:{width,height},isMobile:device!=="desktop",hasTouch:device!=="desktop"});
   await viewer.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   const v=await viewer.newPage();
-  await v.goto(base+'/login');
+  await v.goto(base+'/communications/history?status=sent&q=private');
+  assert.equal(new URL(v.url()).searchParams.get('next'), '/communications/history?status=sent');
   await v.getByLabel('Email',{exact:true}).fill('ui-viewer@example.test');
   await v.getByLabel('Password',{exact:true}).fill('DisposableUiAudit123!');
   await v.getByRole('button',{name:'Sign in',exact:true}).click();
-  await v.waitForURL('**/today',{timeout:60000,waitUntil:'domcontentloaded'});
+  await v.waitForURL(base+'/communications/history?status=sent',{timeout:60000,waitUntil:'domcontentloaded'});
+  assert.equal(await v.getByLabel('Outcome', {exact:true}).inputValue(), 'sent');
+  assert.equal(await v.getByLabel('Search messages', {exact:true}).inputValue(), '');
   await v.goto(base+'/settings/api-usage',{waitUntil:'networkidle'});
   assert.equal(new URL(v.url()).pathname,'/settings/api-usage','Viewer session must be valid');
   await v.getByRole('region',{name:'Account spending controls'}).waitFor();

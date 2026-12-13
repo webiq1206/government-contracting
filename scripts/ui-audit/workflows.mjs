@@ -614,7 +614,27 @@ export async function auditWorkflows({ page, device, ids, base, out, results, fa
     await page.screenshot({ path: join(out, `${device}-vendor-upload-open.png`), fullPage: true });
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     assert.equal(await page.locator('input[type=file]').count(), 0);
-    // Form display only. No certification, signature, upload or message.
+  });
+  await check(`/vendor/${ids.vendorToken}`, 'vendor-upload-validation-save-and-reload', async () => {
+    assert.equal(base, 'http://127.0.0.1:3100');
+    await page.getByRole('button', { name: 'Upload certificate', exact: true }).first().click();
+    const file = page.locator('input[type=file]');
+    await file.setInputFiles({ name: 'disposable-test.png', mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') });
+    const send = page.getByRole('button', { name: 'Send it', exact: true });
+    await send.click();
+    await page.getByRole('alert').filter({ hasText: 'Enter the date' }).waitFor();
+    await page.getByLabel(/Policy expires/).fill('2099-01-01');
+    const start = page.getByLabel(/Policy starts/);
+    await start.fill('2099-02-01');
+    await send.click();
+    await page.getByRole('alert').filter({ hasText: 'cannot be after' }).waitFor();
+    assert.equal(await file.evaluate(input => input.files.length), 1);
+    await start.fill('2098-01-01');
+    await send.click();
+    await page.getByText('Received', { exact: true }).first().waitFor();
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Send a newer certificate', exact: true }).first().waitFor();
   });
   await check('/today', 'global-search-keyboard-and-recovery', async () => {
     await page.getByRole('button', { name: 'Search everything', exact: true }).filter({ visible: true }).first().click();

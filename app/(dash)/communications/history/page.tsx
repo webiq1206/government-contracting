@@ -30,7 +30,7 @@ export default async function CommunicationsHistory({ searchParams }: {
       <header className="space-y-2">
         <Link href="/communications" className="inline-flex min-h-11 items-center text-sm text-accent">Back to inbox</Link>
         <h1 className="text-2xl font-semibold">Communication history</h1>
-        <p className="text-sm text-muted-foreground">Search by subcontractor, project or message. Sent means the provider accepted the email. Server accepted means the recipient’s mail server confirmed delivery.</p>
+        <p className="text-sm text-muted-foreground">Search by subcontractor, project or message. Sent includes emails your provider accepted, even after a reply. Server accepted means the recipient’s mail server confirmed delivery. Inbox placement and readership are unconfirmed.</p>
         {opts.sub && <Link href={`/subs/${encodeURIComponent(opts.sub)}`} className="mr-4 text-sm text-accent">Contact record</Link>}
         {opts.project && <Link href={`/opportunity/${encodeURIComponent(opts.project)}`} className="text-sm text-accent">Project record</Link>}
       </header>

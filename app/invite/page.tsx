@@ -8,7 +8,7 @@ import { PLANS } from "@/lib/billing/catalog";
 import { shortDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Your invitation | Brost Co",
+  title: "Your invitation",
   robots: { index: false, follow: false },
 };
 
