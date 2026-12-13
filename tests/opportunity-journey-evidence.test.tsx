@@ -86,3 +86,8 @@ describe('opportunity workflow records evidence rather than ordinal stage', () =
     expect(JSON.stringify(evidence)).not.toContain('delivered');
   });
 });
+
+it("lets keyboard users reach the horizontally scrolling opportunity stages", () => {
+  const { document } = parseHTML(renderToStaticMarkup(<OpportunityJourney stage="call_queue" completion={completion()}/>));
+  expect(document.querySelector('ol[aria-label="Opportunity stages"]')?.getAttribute('tabIndex') ?? document.querySelector('ol')?.getAttribute('tabindex')).toBe("0");
+});

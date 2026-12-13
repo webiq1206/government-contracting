@@ -919,7 +919,7 @@ function PipelineCard({
         </div>
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-        <EstimatedValue value={o.value_estimated} source={o.value_estimated_source} />
+        {o.value_estimated != null && <EstimatedValue value={o.value_estimated} source={o.value_estimated_source} />}
         <DeadlineBadge deadline={o.deadline} rules={rules} />
       </div>
       {o.agency && (
@@ -927,23 +927,20 @@ function PipelineCard({
           <AgencyPath agency={o.agency} subAgency={o.sub_agency} />
         </p>
       )}
-      {/*
-        The five facts that were not here. Each of them says whether the
-        number above it can be trusted: a 78 scored from a title, a bid whose
-        trades nobody has priced, and a record nobody has picked up all looked
-        exactly like their opposites.
-      */}
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        <ConfidenceChip breakdown={o.score_breakdown} />
-        <CoverageChip coverage={coverage} />
-        <OwnerChip owner={owner} viewerId={viewerId} />
-        <BlockerChip flags={o.risk_flags} />
-      </div>
       <p className="mt-2 hidden text-xs font-semibold text-accent-strong lg:block">
         {NEXT_ACTION[o.stage] ?? o.stage}
         <span className="ml-1 font-medium text-gold-text">Open ↗</span>
       </p>
     </Link>
+      <details className="mt-1">
+        <summary className="min-h-11 cursor-pointer py-3 text-xs font-medium text-accent-strong">Score and trade details</summary>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <ConfidenceChip breakdown={o.score_breakdown} />
+        <CoverageChip coverage={coverage} />
+        <OwnerChip owner={owner} viewerId={viewerId} />
+      </div>
+      </details>
+      <BlockerChip flags={o.risk_flags} />
       {/*
         The card's controls sit under the link rather than inside it. A button
         nested in an anchor is invalid markup, and the navigation it triggers

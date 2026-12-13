@@ -671,7 +671,7 @@ function QuickStart({
         {items.map((item) => (
           <li
             key={item.key}
-            className={`panel-inset px-4 py-3 ${item.done ? "opacity-70" : ""}`}
+            className="panel-inset px-4 py-3"
           >
             <div className="flex flex-wrap items-center gap-2">
               <span

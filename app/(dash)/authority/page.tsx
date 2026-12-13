@@ -414,7 +414,7 @@ explanation="Read each draft and the website evidence, then approve or reject. M
             <p className="mt-1 text-sm text-slate-600">
               Site Authority uses Ahrefs to track your Domain Rating, find backlink prospects from
               competitors, and watch for new or lost links. Add your API key on the{" "}
-              <a href="/settings/integrations" className="text-accent hover:underline">
+              <a href="/settings/integrations" className="text-accent underline underline-offset-2">
                 Integrations
               </a>{" "}
               page.
@@ -494,7 +494,7 @@ explanation="Read each draft and the website evidence, then approve or reject. M
                   ? "Some outreach is approved but not sent because the sending inbox could not be verified. Reload before changing the connection on "
                   : "Some outreach is approved but not sent yet because no working Gmail inbox is connected. Connect it on "}
                 the{" "}
-                <a href="/settings/integrations" className="text-accent hover:underline">
+                <a href="/settings/integrations" className="text-accent underline underline-offset-2">
                   Integrations
                 </a>{" "}
                 page. It sends only after the inbox is verified.

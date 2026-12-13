@@ -52,6 +52,8 @@ export function OpportunityJourney({
   return (
     <ol
       ref={rail}
+      aria-label="Opportunity stages"
+      tabIndex={0}
       className="hide-scrollbar flex flex-nowrap items-center overflow-x-auto text-xs sm:flex-wrap sm:gap-y-2 sm:overflow-visible"
     >
       {steps.map((step, i) => (

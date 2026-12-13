@@ -109,7 +109,7 @@ explanation="Report a problem, suggest clearer wording or describe a feature you
 
         <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
           Looking for how something works rather than reporting a fault? The{" "}
-          <Link href="/how-it-works" className="text-accent hover:underline">
+          <Link href="/how-it-works" className="text-accent underline underline-offset-2">
             Knowledge Center
           </Link>{" "}
           has the workflow map, the glossary and the step-by-step articles.

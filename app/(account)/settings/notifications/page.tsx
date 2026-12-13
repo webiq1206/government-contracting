@@ -113,7 +113,7 @@ function Category({ status }: { status: CategoryStatus }) {
         <span
           className={`badge ${
             status.deliveryGap
-              ? "bg-risk/15 text-risk"
+              ? "bg-risk/5 text-risk"
               : status.route === "account_owner"
                 ? "bg-pursue/15 text-pursue"
                 : status.route === "not_sent"

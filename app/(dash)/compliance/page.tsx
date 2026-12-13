@@ -800,6 +800,15 @@ export default async function CompliancePage(
           * makes a person read a count and then find the matching filter --
           * two steps to answer "show me those four".
           */}
+        <details className="rounded-lg border border-border bg-surface px-4" open={Boolean(stateFilter || areaFilter)}>
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
+            Filter by status or area
+            <span className="ml-2 text-xs text-muted-foreground">
+              {stateFilter ? STATE_LABEL[stateFilter] : `${stateCounts.attention} need attention`}
+              {areaFilter && ` · ${AREA_LABEL[areaFilter]}`}
+            </span>
+          </summary>
+          <div className="space-y-3 pb-4">
         <nav aria-label="Compliance status" className="flex flex-wrap gap-2">
           <Link
             href={areaFilter ? `/compliance?area=${areaFilter}` : "/compliance"}
@@ -839,6 +848,8 @@ export default async function CompliancePage(
             </Link>
           ))}
         </nav>
+          </div>
+        </details>
 
         {/*
           Two ways of reading the same dates. The strip answers "which of

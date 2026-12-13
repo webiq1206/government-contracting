@@ -23,7 +23,7 @@ export default async function MorePage({ searchParams }: { searchParams?: Promis
       <nav aria-label="Workspace sections" className="flex flex-wrap gap-2">
         {sections.map(section => <Link key={section.key} href={`/more?section=${section.key}`} aria-current={section.key === active.key ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm ${section.key === active.key ? "bg-accent-soft font-semibold text-accent" : "text-muted-foreground hover:bg-muted"}`}>{section.label === "Insights & system" ? "Insights" : section.label}</Link>)}
       </nav>
-      <section aria-label={active.label} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section aria-label={active.label} className={`grid gap-3 sm:grid-cols-2 ${items.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
         {items.map(item => <Link key={item.href} href={item.href} className="rounded-2xl border border-border/60 bg-surface p-5 transition-colors hover:border-accent">
           <span className="flex items-center justify-between gap-3 text-base font-semibold">{item.label}<span aria-hidden className="text-muted-foreground">↗</span></span>
           {item.hint && <span className="mt-2 block text-sm text-muted-foreground">{item.hint}</span>}

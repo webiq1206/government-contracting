@@ -89,8 +89,11 @@ export function FeedbackForm() {
       setSent({ note: data.note ?? null });
       setMessage("");
       setFile(null);
-    } catch (e) {
-      setError((e as Error).message);
+      setConsent(false);
+      setPage("");
+      setCategory("");
+    } catch {
+      setError("The report could not be confirmed. Your details are still here. Check your connection before retrying.");
     } finally {
       setBusy(false);
     }
@@ -115,34 +118,16 @@ export function FeedbackForm() {
 
   return (
     <div className="card max-w-xl space-y-5">
-      <fieldset>
-        <legend className="label mb-2">What kind of problem is it?</legend>
-        <div className="space-y-2">
-          {FEEDBACK_CATEGORIES.map((c) => (
-            <label
-              key={c.key}
-              className={`flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5 transition ${
-                category === c.key ? "border-accent/60 bg-accent/5" : "border-border bg-surface"
-              }`}
-            >
-              <input
-                type="radio"
-                name="feedback-category"
-                className="mt-1"
-                value={c.key}
-                checked={category === c.key}
-                onChange={() => setCategory(c.key)}
-              />
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-foreground">{c.label}</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                  {c.hint}
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div>
+        <label htmlFor="feedback-category" className="label mb-1.5 block">What kind of problem is it?</label>
+        <select id="feedback-category" className="input" value={category}
+          onChange={(event) => setCategory(event.target.value)}
+          aria-describedby={chosen ? "category-help" : undefined}>
+          <option value="">Choose a category</option>
+          {FEEDBACK_CATEGORIES.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+        </select>
+        {chosen && <p id="category-help" className="mt-1 text-xs text-muted-foreground">{chosen.hint}</p>}
+      </div>
 
       <div>
         <label className="label mb-1.5 block" htmlFor="feedback-message">
@@ -168,6 +153,11 @@ export function FeedbackForm() {
         </p>
       </div>
 
+      <details className="space-y-4">
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
+          Optional page, screenshot and diagnostics
+          {(file || consent || page) && <span className="block text-xs text-muted-foreground">{[page && "Page",file && "Screenshot",consent && "Diagnostics"].filter(Boolean).join(", ")} included</span>}
+        </summary>
       <div>
         <label className="label mb-1.5 block" htmlFor="feedback-page">
           Which screen was it on?
@@ -221,6 +211,8 @@ export function FeedbackForm() {
           </span>
         </span>
       </label>
+
+      </details>
 
       {error && (
         <p className="text-sm text-risk" role="alert">
