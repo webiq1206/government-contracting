@@ -586,7 +586,7 @@ try {
   await v.getByLabel('Password',{exact:true}).fill('DisposableUiAudit123!');
   await v.getByRole('button',{name:'Sign in',exact:true}).click();
   await v.waitForURL(base+'/communications/history?status=sent',{timeout:60000,waitUntil:'domcontentloaded'});
-  assert.equal(await v.getByLabel('Outcome', {exact:true}).inputValue(), 'sent');
+  assert.equal(await v.getByRole('combobox', {name:'Outcome',exact:true}).inputValue(), 'sent');
   assert.equal(await v.getByLabel('Search messages', {exact:true}).inputValue(), '');
   await v.goto(base+'/settings/api-usage',{waitUntil:'networkidle'});
   assert.equal(new URL(v.url()).pathname,'/settings/api-usage','Viewer session must be valid');
