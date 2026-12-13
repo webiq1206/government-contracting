@@ -521,6 +521,11 @@ try {
   await page.goto(base+'/settings/profile',{waitUntil:'networkidle'});
   assert.equal(await page.getByRole('navigation',{name:'Breadcrumb',exact:true}).getByRole('link',{name:'Settings',exact:true}).getAttribute('href'),'/settings');
   await page.getByLabel('Legal name',{exact:true}).fill('Audit Company '+device);
+  await page.getByText('Unsaved changes. Save to update scoring.',{exact:true}).waitFor();
+  assert(await page.getByRole('button',{name:'Save profile',exact:true}).evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    return rect.top>=0 && rect.bottom<=innerHeight && el.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+  }),'Profile save must stay visible and reachable after an edit');
   {
     await selectSettings('/settings/rules','Rules & limits');
     const settingsWarning=page.getByRole('dialog',{name:'Leave without saving?',exact:true});
