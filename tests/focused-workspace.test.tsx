@@ -39,6 +39,9 @@ describe("focused workspace release", () => {
     expect(html.match(/data-upcoming-task/g)).toHaveLength(3);
     expect(html).toContain('href="/workbench"');
     expect(html).toContain('href="/activity"');
+    for (const bucket of ["overdue", "due_today", "completed_today"]) {
+      expect(html).toContain(`href="/today?due=${bucket}#queue"`);
+    }
   });
   it("does not invent tasks or make waiting work actionable", () => {
     expect(focusTasks([item(1,{waitingOn:{party:"Subcontractor"}})])).toEqual([]);

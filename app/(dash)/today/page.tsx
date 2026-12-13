@@ -933,7 +933,7 @@ export default async function TodayPage(
                 done.total > 0 ||
                 done.found > 0 ||
                 done.emailsSent > 0 ||
-                showingCompleted) && (
+                queueFiltered) && (
                 <div id="queue" className="scroll-mt-6 space-y-4">
                   <TodayCounters
                     counts={counts}
