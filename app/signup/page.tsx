@@ -76,7 +76,9 @@ export default async function SignupPage(props: {
         {plan === "founding" ? (
           <>Founding rate ${FOUNDING_MONTHLY_USD.toLocaleString()}/month while subscribed. Standard rate ${STANDARD_MONTHLY_USD.toLocaleString()}/month.</>
         ) : (
-          <>${STANDARD_MONTHLY_USD.toLocaleString()}/month only if you subscribe.</>
+          <>Standard is ${STANDARD_MONTHLY_USD.toLocaleString()}/month only if you subscribe.{" "}
+            {promo.active && <Link className="underline" href="/signup?plan=founding">Choose the founding rate of ${FOUNDING_MONTHLY_USD.toLocaleString()}/month</Link>}
+          </>
         )}
       </p>
       <div className="auth-form">

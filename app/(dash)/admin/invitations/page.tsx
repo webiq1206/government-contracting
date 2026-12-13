@@ -53,7 +53,7 @@ export default async function AdminInvitationsPage() {
       <PageFrame
         breadcrumbs={[{ label: "Platform admin" }]}
         title="Invitations"
-        explanation="Invite someone and choose their plan and billing terms."
+        explanation="Review the offer before sending."
       />
       <div className="scroll-thin flex-1 space-y-6 overflow-y-auto p-5">
         <InvitationForm />

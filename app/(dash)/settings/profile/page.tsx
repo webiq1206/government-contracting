@@ -139,10 +139,10 @@ export default async function ProfilePage() {
       >
         {!json ? (
           <div className="scroll-thin flex-1 overflow-y-auto p-5">
-            <EmptyState
+            {!canEditProfile && <EmptyState
               title="No active company profile"
-              description={canEditProfile ? "Add your company details below. Matching and bid preparation need this information before they can work correctly." : "An account owner or administrator needs to add the company details before matching and bid preparation can work correctly."}
-            />
+              description="An account owner or administrator needs to add the company details before matching and bid preparation can work correctly."
+            />}
             {canEditProfile && <ProfileEditor json={withProfileDefaults({ legal_name: "", email: "", small_business: false })} />}
           </div>
         ) : (

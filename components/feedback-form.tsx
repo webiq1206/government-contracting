@@ -117,7 +117,7 @@ export function FeedbackForm() {
   }
 
   return (
-    <div className="card max-w-xl space-y-5">
+    <div className="card max-w-xl space-y-3">
       <div>
         <label htmlFor="feedback-category" className="label mb-1.5 block">What kind of problem is it?</label>
         <select id="feedback-category" className="input" value={category}
@@ -135,18 +135,18 @@ export function FeedbackForm() {
         </label>
         <textarea
           id="feedback-message"
-          className="input min-h-[140px] resize-y text-sm leading-relaxed"
+          className="input min-h-[96px] sm:min-h-[140px] resize-y text-sm leading-relaxed"
           value={message}
           maxLength={MESSAGE_MAX + 200}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={
             chosen?.key === "wrong_number"
               ? "Which figure, on which screen, and what you expected it to say."
-              : "What you were doing, what you expected, and what happened instead."
+              : "What did you expect? What happened instead?"
           }
         />
         <p className="mt-1 flex justify-between gap-3 text-xs text-muted-foreground">
-          <span>{problem ?? "The more specific it is, the sooner it can be acted on."}</span>
+          <span>{problem ?? "Include specific examples."}</span>
           <span className="num shrink-0">
             {message.trim().length}/{MESSAGE_MAX}
           </span>

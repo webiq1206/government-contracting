@@ -28,7 +28,10 @@ export function InvitationForm() {
   const heading = useRef<HTMLHeadingElement>(null);
   function go(index: number) {
     setStep(index);
-    requestAnimationFrame(() => heading.current?.focus());
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
   }
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<"standard" | "founding">("standard");
@@ -125,13 +128,13 @@ export function InvitationForm() {
 
   return (
     <div className="max-w-2xl">
-    <form data-clarity-mask="true" onSubmit={submit} className="space-y-4 panel-inset p-4">
+    <form data-clarity-mask="true" onSubmit={submit} className="space-y-3 panel-inset p-3 sm:p-4">
       <div>
-        <h2 ref={heading} tabIndex={-1} className="font-semibold">
+        <h2 ref={heading} tabIndex={-1} className="scroll-mt-20 font-semibold">
           Step {step + 1} of 3 · {["Recipient and plan", "Offer terms", "Review invitation"][step]}
         </h2>
         <p className="pt-1 text-sm text-muted-foreground">
-          {step === 0 ? "Review all terms before sending an invitation." : <>For <strong className="break-all">{email}</strong></>}
+          {step === 0 ? null : <>For <strong className="break-all">{email}</strong></>}
         </p>
       </div>
 
@@ -150,8 +153,8 @@ export function InvitationForm() {
         </p>
       )}
 
-      {step === 0 && <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block sm:col-span-2">
+      {step === 0 && <div className="grid grid-cols-2 gap-3">
+        <label className="block col-span-2">
           <span className="label">Email address</span>
           <input
             type="email"
@@ -204,7 +207,7 @@ export function InvitationForm() {
       </div>
 
       {kind === "percent" && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <label className="block">
             <span className="label">Percentage off</span>
             <input
@@ -246,7 +249,7 @@ export function InvitationForm() {
       )}
 
       <label className="block">
-        <span className="label">A line for them, and for our records</span>
+        <span className="label">Message (optional)</span>
         <input
           className="input mt-1 w-full"
           placeholder="Optional. Appears in the invitation email."
@@ -257,9 +260,13 @@ export function InvitationForm() {
 
       </>}
       {step === 2 && (
-    <aside className="panel-inset h-fit p-4" aria-label="Offer preview">
-      <h2 className="font-semibold">What they are being offered</h2>
-      <p className="pt-1 text-sm leading-relaxed text-muted-foreground">{preview.summary}</p>
+    <aside className="space-y-2 break-words text-sm" aria-label="Offer preview">
+      <p className="font-medium">{preview.summary}</p>
+      {preview.discount && kind !== "free_account" && <p>{preview.discount}</p>}
+      <p>Account owner · Link expires {preview.expiresOn}</p>
+      {note.trim() && <p className="border-l-2 pl-3">{note.trim()}</p>}
+      <details>
+      <summary className="min-h-11 cursor-pointer py-3 font-medium underline">Full offer details</summary>
       <dl className="mt-3 space-y-2.5 border-t border-border/60 pt-3 text-sm">
         {preview.lines.map((l) => (
           <div key={l.label}>
@@ -270,19 +277,12 @@ export function InvitationForm() {
             )}
           </div>
         ))}
-        {note.trim() && (
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              Your message
-            </dt>
-            <dd className="text-sm leading-relaxed text-foreground">{note.trim()}</dd>
-          </div>
-        )}
+
       </dl>
       <p className="mt-3 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
-        Every figure here is the one checkout will charge, read from the same price list.
-        Nothing is taken when they accept; the first charge happens when they subscribe.
+        Accepting the invitation does not charge the recipient.
       </p>
+      </details>
     </aside>
       )}
       <div className="flex flex-wrap items-center gap-3">

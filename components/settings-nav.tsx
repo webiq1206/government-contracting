@@ -14,7 +14,7 @@ export function SettingsNav() {
   return (
     <div className="shrink-0 border-b border-border/60 bg-surface px-4 py-2 sm:px-6">
       <label className="flex max-w-md items-center gap-3 text-sm sm:hidden">
-        <span className="font-medium">Settings</span>
+        <span className="hidden min-[420px]:inline font-medium">Settings</span>
         <select
           aria-label="Settings section"
           value={active?.href ?? ""}

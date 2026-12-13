@@ -55,8 +55,8 @@ explanation="Report a problem or suggest an improvement."
   return (
     <>
       <PageFrame
-        title="Feedback and feature requests"
-explanation="Report a problem, suggest clearer wording or describe a feature you need."
+        title="Feedback"
+        explanation="Report a problem or request a feature."
         status={
           previous.length > 0
             ? `${previous.length} sent from this account`
@@ -65,15 +65,6 @@ explanation="Report a problem, suggest clearer wording or describe a feature you
       />
       <ShellDataWarning items={loadWarnings} />
       <div className="scroll-thin flex-1 space-y-6 overflow-y-auto p-5">
-        <div className="max-w-2xl">
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            The most useful report this product can receive is a number that looks
-            wrong. Everything here is assembled from records, and a figure that does
-            not match what you can see on another screen is the kind of fault that
-            hides for months because it never announces itself.
-          </p>
-        </div>
-
         <FeedbackForm />
 
         {previous.length > 0 && (
