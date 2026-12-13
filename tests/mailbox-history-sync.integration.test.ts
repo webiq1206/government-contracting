@@ -178,6 +178,20 @@ d("observed Gmail replies become accurate, idempotent platform history",()=>{
    expect(await query("select id from communications where org_id=$1 and direction='inbound'",[f.org])).toHaveLength(2);
   }finally{await replacement.end();}
  });
+ it("counts one held message across both reads and reports the cause without message content",async()=>{
+  const f=await fixture();
+  const incomplete={...f.message,bodyAvailable:false};
+  s.pages=[{messages:[incomplete]}];
+  s.threads[f.thread]=[incomplete];
+  const result=await reconcileMailboxForOrg(f.org,now);
+  expect(result.ok).toBe(false);
+  expect(result.summary).toContain("1 message(s) held");
+  expect(result.summary).toContain("body unavailable (1)");
+  expect(result.summary).not.toContain(f.message.messageId);
+  expect(result.summary).not.toContain(f.message.to);
+  expect(result.summary).toContain("Sent cursor unchanged");
+  expect(s.sent).not.toHaveBeenCalled();
+ });
  it("rotates known threads even when an uncertain Sent page is held",async()=>{
   const first=await fixture();
   // Eleven threads belonging to the same existing account.
