@@ -9,7 +9,7 @@ import {DOCUMENT_LINK_DELIVERY_HOLD,messageHasPendingDocumentLink} from "./domai
 
 /** Read again during execution and immediately before dispatch. Never infer eligibility on failure. */
 export async function replySendBlock(params: OutreachSendParams, orgId: string,
-  options: { receiptRecoveryOnly?: boolean } = {}): Promise<string | null> {
+  options: { receiptRecoveryOnly?: boolean; parkMissingFit?: boolean } = {}): Promise<string | null> {
   if (await isSuppressed(orgId, params.to)) return "Email to this address is held. Review its saved contact or delivery reason.";
   const uncertain = await queryOne<{id:string}>(`select id from communications
     where org_id=$1 and direction='outbound' and lower(recipient_email)=$2
@@ -78,7 +78,27 @@ export async function replySendBlock(params: OutreachSendParams, orgId: string,
         and not ${automaticMessageSql("i","$5")}),'-infinity'::timestamptz)
     limit 1`,[orgId,params.opportunityId,params.subcontractorId,params.trade ?? null,AUTOMATIC_SUBJECT_SQL]);
   if(answered)return "A verified Gmail message already answered this conversation. Its older automatic follow-ups are cancelled; review newer messages before another chase.";
-  return fitSendBlock(pair.verification_json,fitContext(pair,params.subcontractorId,params.trade));
+  const fitBlock = fitSendBlock(pair.verification_json, fitContext(pair, params.subcontractorId, params.trade));
+  if (fitBlock && options.parkMissingFit) {
+    // Only an initial worker attempt may park the pair, after checking for a
+    // provider receipt. A preview, follow-up or concurrent review must not.
+    await queryOne(`with parked as (
+      update opportunity_subs os
+         set outreach_state='held', verified=false,
+             verification_json=coalesce(os.verification_json,'{}'::jsonb) || jsonb_build_object('fit_hold',$5::text)
+       where os.org_id=$1 and os.opportunity_id=$2 and os.subcontractor_id=$3
+         and coalesce(os.trade,'')=coalesce($4::text,'') and os.removed_at is null
+         and os.outreach_state in ('pending','draft','send_failed')
+         and os.verification_json is not distinct from $6::jsonb
+         and exists (select 1 from opportunities o where o.id=$2 and o.org_id=$1
+           and o.status='open' and coalesce(o.pursuit_state,'active')='active')
+       returning os.opportunity_id
+    ) update opportunities set human_action_required=true
+       where id in (select opportunity_id from parked) and org_id=$1 returning id`,
+      [orgId,params.opportunityId,params.subcontractorId,params.trade ?? null,fitBlock,
+       pair.verification_json == null ? null : JSON.stringify(pair.verification_json)]);
+  }
+  return fitBlock;
 }
 
 /** Also used by queued call preparation: captured does not mean understood/applied. */

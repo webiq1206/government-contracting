@@ -10,13 +10,25 @@ const kinds = [
 ] as const;
 
 /** Recording source review does not research a firm, reopen a request or send mail. */
-export function SubcontractorFitReview({opportunityId,pairingId,contextKey,canReview,block,verification}: {
-  opportunityId:string;pairingId:string;contextKey:string|null;canReview:boolean;block:string|null;
+export function SubcontractorFitReview({opportunityId,pairingId,contextKey,canReview,canResume,block,verification}: {
+  opportunityId:string;pairingId:string;contextKey:string|null;canReview:boolean;canResume?:boolean;block:string|null;
   verification?:Record<string,unknown>|null;
 }) {
   const router=useRouter();
   const [busy,setBusy]=useState(false),[note,setNote]=useState("");
   const raw=verification?.outreach_fit as (FitReview & {checkedAt?:string})|undefined;
+  async function resume() {
+    setBusy(true);setNote("");
+    try {
+      const res=await fetch(`/api/opportunities/${opportunityId}/subs/${pairingId}`,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"verify_fit",fitContextKey:contextKey})});
+      const body=await res.json();
+      setNote(body.message ?? body.error ?? "Could not confirm the verification request.");
+      if(res.ok)router.refresh();
+    }catch{setNote("Check active jobs before retrying. The queue did not confirm the result.");}
+    finally{setBusy(false);}
+  }
   async function save(form:HTMLFormElement) {
     const data=new FormData(form);
     const proof=(key:string)=>({kind:data.get(`${key}-kind`),reference:data.get(`${key}-reference`),statement:data.get(`${key}-statement`)});
@@ -31,8 +43,12 @@ export function SubcontractorFitReview({opportunityId,pairingId,contextKey,canRe
     finally{setBusy(false);}
   }
   return <details className="mt-2 rounded border border-border/60 p-3 text-sm">
-    <summary className="min-h-11 cursor-pointer font-medium">Service area and trade fit</summary>
+    <summary className="min-h-11 cursor-pointer font-medium">{block ? "Review needed: service area and trade fit" : "Service area and trade fit"}</summary>
     <p className="my-2">{block ?? "Source review matches this request. Other contact, reply and spending checks still apply."}</p>
+    {canResume && !block && <div className="my-3 space-y-2">
+      <p>Verification can use provider credits. If all checks pass, BrostCo can email this firm or prepare a call.</p>
+      <button type="button" className="btn btn-primary min-h-11" disabled={busy} onClick={resume}>Verify and resume outreach</button>
+    </div>}
     {raw && <div className="space-y-2 break-words">
       <p>Saved coverage evidence: {raw.serviceArea?.statement} ({raw.serviceArea?.reference})</p>
       <p>Saved capability evidence: {raw.capability?.statement} ({raw.capability?.reference})</p>

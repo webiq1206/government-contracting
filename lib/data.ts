@@ -1,3 +1,4 @@
+import { sentEmailSql } from "./domain/email-reporting";
 /**
  * Server-side data-access layer. Dashboard server components import these
  * directly (no internal HTTP hop for reads). All functions are read-only;
@@ -1465,10 +1466,13 @@ export async function oppPeek(id: string): Promise<OppPeek | null> {
   if (!opp) return null;
 
   const [subs, quotes, bid] = await Promise.all([
-    query<{ trade: string | null; outreach_state: string | null; responded_at: string | null }>(
-      `select trade, outreach_state, responded_at from opportunity_subs
-        where opportunity_id = $1 limit 300`,
-      [id]
+    queryOne<{contacted:number;responded:number}>(
+      `select count(distinct c.subcontractor_id)::int as contacted,
+              count(distinct c.subcontractor_id) filter(where c.replied_at is not null)::int as responded
+         from communications c
+        where c.opportunity_id=$1 and c.org_id=$2 and ${sentEmailSql()}
+          and c.subcontractor_id is not null`,
+      [id,orgId]
     ),
     query<{ trade: string | null }>(
       `select trade from quotes where opportunity_id = $1 limit 200`,
@@ -1493,8 +1497,8 @@ export async function oppPeek(id: string): Promise<OppPeek | null> {
     tradesRequired: requiredTrades.length,
     tradesCovered: requiredTrades.filter((t) => quotedTrades.has(t.toLowerCase())).length,
     quoteCount: quotes.length,
-    subsContacted: subs.filter((s) => s.outreach_state && s.outreach_state !== "pending").length,
-    subsResponded: subs.filter((s) => s.responded_at != null).length,
+    subsContacted: subs?.contacted ?? 0,
+    subsResponded: subs?.responded ?? 0,
     bidSubmitted: Boolean(bid?.submitted_at),
     outcome: bid?.outcome ?? null,
   };
