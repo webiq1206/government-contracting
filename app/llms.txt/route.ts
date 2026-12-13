@@ -41,7 +41,7 @@ export async function GET() {
 
 > Government contracting software for small and mid-size federal services
 > contractors. It does the slow parts of federal bidding, watching SAM.gov,
-> scoring fit, sourcing and emailing subcontractors, tracking quotes, and
+> scoring fit, optional subcontractor outreach, tracking quotes, and
 > assembling the bid package, and leaves judgment, calls and submission to
 > the contractor.
 
@@ -55,8 +55,8 @@ BrostCo (also written Brost Co) is operated by BROSTCO HOLDINGS LLC. Website: ${
   factor by factor, rather than returning a number on its own.
 - Reads the solicitation and extracts the scope, the requirements a
   subcontractor has to meet, and the dates that matter.
-- Finds subcontractors for each trade, emails them a quote request built from
-  the solicitation, and follows up when nobody answers.
+- Helps find subcontractors by trade. With outreach enabled, a connected
+  mailbox and the required approvals, it can send quote requests and follow up.
 - Tracks quotes as they come back and flags prices that fall outside the
   expected range.
 - Assembles the bid package and runs compliance checks against it.
@@ -73,6 +73,8 @@ BrostCo (also written Brost Co) is operated by BROSTCO HOLDINGS LLC. Website: ${
 - It is not a general CRM. It runs the federal bid lifecycle specifically:
   NAICS fit, set-asides, deadlines, trade coverage, pricing, compliance and
   submission readiness.
+- Importing a state or local notice does not automatically monitor the buyer’s
+  portal. Check the original source for amendments and deadlines.
 
 ## Who it is for
 
@@ -81,7 +83,7 @@ and professional services that do not have a large capture team.
 
 ## Pricing
 
-A monthly subscription. Every plan starts with a free 7-day trial that needs
+Monthly and annual subscriptions are available. Every plan starts with a free 7-day trial that needs
 no credit card. A no-card trial does not automatically become a paid subscription.
 Paid access requires choosing a plan and completing checkout. Service usage is separate:
 supported platform services bill confirmed provider cost plus 25% after acceptance,

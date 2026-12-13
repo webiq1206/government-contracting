@@ -50,7 +50,7 @@ export default async function PricingGuidePage() {
     <MarketingShell>
       <PageIntro path="/pricing-guide"
         eyebrow="Pricing"
-        title="One platform. Clear subscription and usage costs."
+        title="BrostCo pricing, trial terms and usage costs"
         copy={`${TRIAL_DAYS} days free, with no credit card required. Explore the workflow before choosing a paid subscription. Service usage is separate.`}
       />
       <section className="bco-container bco-section">

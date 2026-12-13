@@ -63,3 +63,5 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     </MenuIsolationProvider></ToastProvider>
   );
 }
+
+export const metadata = { robots: { index: false, follow: false, nocache: true } };

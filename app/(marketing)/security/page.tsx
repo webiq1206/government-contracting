@@ -18,7 +18,7 @@ export default function SecurityPage() {
     <MarketingShell>
       <PageIntro path="/security"
         eyebrow="Security & data"
-        title="Understand how your work is handled."
+        title="How BrostCo handles bid documents and account access"
         copy="Your pursuit contains company details, conversations, and bid documents. Here is how BrostCo organizes access, uses connected services, and keeps human review in the workflow."
       />
       <section className="bco-container bco-section">

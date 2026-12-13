@@ -9,6 +9,7 @@ import {
   procurementLevels,
 } from "@/lib/marketing/procurement-sources";
 import {
+  publicPageSchema,
   breadcrumbSchema,
   jsonLdGraph,
   jsonLdString,
@@ -54,6 +55,7 @@ export default function IdahoProcurementSourcesPage() {
    */
   const schema = jsonLdGraph([
     organizationSchema(site),
+    publicPageSchema(PATH, TITLE, DESCRIPTION, "dataset"),
     {
       "@type": "Dataset",
       "@id": `${url}#dataset`,

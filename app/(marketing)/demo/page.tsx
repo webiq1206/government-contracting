@@ -50,7 +50,7 @@ export default function DemoPage() {
     <MarketingShell>
       <PageIntro path="/demo"
         eyebrow="Product tour"
-        title="See the work. Try the next step."
+        title="Watch a government bid take shape in BrostCo"
         copy="Explore a sample pursuit, then watch recorded desktop and mobile workflows with guided narration. No account or email required."
       />
       <section className="bco-container bco-section">

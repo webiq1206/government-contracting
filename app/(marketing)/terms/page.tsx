@@ -1,3 +1,4 @@
+import { publicPageSchema, jsonLdString, jsonLdGraph } from "@/lib/marketing/schema";
 import { publicMetadata } from "@/lib/marketing/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,6 +24,7 @@ export default function TermsPage() {
       <MarketingNav loginHref="/login" signupHref="/signup" />
       <main id="main-content" className="bco-container bco-legal">
         <p className="eyebrow">Legal</p>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLdGraph([publicPageSchema("/terms", "Terms of Service")])) }} />
         <h1 className="mt-2 font-display text-4xl text-foreground">
           Terms of Service
         </h1>

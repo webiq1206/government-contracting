@@ -51,3 +51,5 @@ export default async function SetupPage() {
     </main>
   );
 }
+
+export const metadata = { robots: { index: false, follow: false, nocache: true } };

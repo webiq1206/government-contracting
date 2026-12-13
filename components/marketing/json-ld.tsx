@@ -4,6 +4,7 @@ import {
   ORGANIZATION_NAME,
   jsonLdGraph,
   jsonLdString,
+  publicPageSchema,
   organizationId,
   organizationRef,
   organizationSchema,
@@ -35,6 +36,7 @@ export function JsonLd({
   const site = siteUrl();
   const data = jsonLdGraph([
     organizationSchema(site),
+    publicPageSchema("/", "AI Government Contracting Software | BrostCo", undefined, "software"),
     {
       "@type": "WebSite",
       "@id": `${site}/#website`,

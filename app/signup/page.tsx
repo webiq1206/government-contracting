@@ -1,3 +1,4 @@
+import { publicPageSchema, jsonLdString, jsonLdGraph } from "@/lib/marketing/schema";
 import type { Metadata } from "next";
 import { after } from "next/server";
 import Link from "next/link";
@@ -70,7 +71,8 @@ export default async function SignupPage(props: {
     >
       <MarketingAnalytics />
       <p className="auth-kicker">Your BrostCo workspace</p>
-      <h1 className="auth-title">Create your account</h1>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLdGraph([publicPageSchema("/signup", "Create your account")])) }} />
+        <h1 className="auth-title">Create your account</h1>
       <p className="auth-lede">
         {TRIAL_DAYS} days free. No card required.{" "}
         {plan === "founding" ? (

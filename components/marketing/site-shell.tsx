@@ -5,7 +5,7 @@ import { TRIAL_COPY } from "./site-content";
 import { StickyColumn } from "./sticky-column";
 import { SectionReveals } from "./section-reveals";
 import "./site.css";
-import { breadcrumbSchema, jsonLdGraph, jsonLdString, type Crumb } from "@/lib/marketing/schema";
+import { publicPageSchema, breadcrumbSchema, jsonLdGraph, jsonLdString, type Crumb } from "@/lib/marketing/schema";
 
 export function MarketingShell({
   children,
@@ -63,7 +63,7 @@ export function PageIntro({
       {path && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLdGraph([breadcrumbSchema(crumbs)])) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLdGraph([breadcrumbSchema(crumbs), publicPageSchema(path, title, copy, path.startsWith("/tools/") ? "tool" : undefined)])) }}
         />
       )}
       <nav className="bco-breadcrumb" aria-label="Breadcrumb">

@@ -49,8 +49,8 @@ export default function ComparePage() {
     <MarketingShell>
       <PageIntro path="/compare"
         eyebrow="Compare approaches"
-        title="Choose around the work that slows you down."
-        copy="Different tools solve different parts of government contracting. BrostCo is built for the work between finding an opportunity and having the people, quotes, and documents ready for bid review."
+        title="Compare government bid management options"
+        copy="Use SAM.gov to find federal notices. If you already have a shortlist, compare how spreadsheets, writing tools and BrostCo handle requirements, subcontractor quotes and final review."
       />
       <section className="bco-container bco-section">
         <div

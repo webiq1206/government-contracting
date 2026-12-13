@@ -18,7 +18,7 @@ export default function GetStartedPage() {
     <MarketingShell>
       <PageIntro path="/get-started"
         eyebrow="Getting started"
-        title="Your first goal: one opportunity you understand."
+        title="Review your first government opportunity in BrostCo"
         copy={`Use your ${TRIAL_DAYS}-day trial to set up your company and review a real pursuit. No credit card is required to create your trial account.`}
       />
       <section className="bco-container bco-section bco-split">

@@ -4,7 +4,7 @@ import { ContactForm } from "@/components/marketing/contact-form";
 import { MarketingShell, PageIntro } from "@/components/marketing/site-shell";
 
 export const metadata: Metadata = publicMetadata(
-  "Contact BrostCo",
+  "Contact sales and support",
   "Send a message to the BrostCo team about the product, your account, privacy, or security. No account is required.",
   "/contact",
 );
