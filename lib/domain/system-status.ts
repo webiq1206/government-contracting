@@ -84,7 +84,12 @@ export function inboxStatusItem(inbox: {
   };
 }
 
-export function samStatusItem(configured: boolean): SystemStatusItem {
+export function samStatusItem(configured: boolean, rejected=false): SystemStatusItem {
+  if (rejected) return {
+    id:"sam", label:"Opportunity search", kind:"action_required",
+    detail:"SAM.gov rejected the last request. Automatic federal search may be missing notices. Test the key in Integrations and replace it if rejected.",
+    actionLabel:"Check SAM.gov", href:"/settings/integrations"
+  };
   if (!configured) {
     return {
       id: "sam",

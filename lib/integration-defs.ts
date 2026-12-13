@@ -72,7 +72,6 @@ export const INTEGRATION_DEFS: IntegrationDef[] = [
       ],
       links: [
         { label: "Open SAM.gov", url: "https://sam.gov/" },
-        { label: "Account details", url: "https://sam.gov/profile/details" },
       ],
     },
   },

@@ -178,6 +178,16 @@ d("observed Gmail replies become accurate, idempotent platform history",()=>{
    expect(await query("select id from communications where org_id=$1 and direction='inbound'",[f.org])).toHaveLength(2);
   }finally{await replacement.end();}
  });
+ it("advances past unrelated bodyless Sent items without creating a communication",async()=>{
+  const f=await fixture();
+  const unrelated={...f.message,messageId:randomUUID(),threadId:randomUUID(),bodyAvailable:false};
+  s.pages=[{messages:[unrelated],nextPageToken:"next-reviewed-page"}];
+  const result=await reconcileMailboxForOrg(f.org,now);
+  expect(result.ok).toBe(true);
+  const token=await queryOne<{page:string}>("select data->>'mailbox_sync_page' as page from integration_tokens where org_id=$1",[f.org]);
+  expect(token?.page).toBe("next-reviewed-page");
+  expect(await query("select id from communications where org_id=$1 and gmail_message_id=$2",[f.org,unrelated.messageId])).toHaveLength(0);
+ });
  it("counts one held message across both reads and reports the cause without message content",async()=>{
   const f=await fixture();
   const incomplete={...f.message,bodyAvailable:false};

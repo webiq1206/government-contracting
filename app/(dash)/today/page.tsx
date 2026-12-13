@@ -38,7 +38,7 @@ import {
   samStatusItem,
 } from "@/lib/domain/system-status";
 import { gmail } from "@/lib/integrations/gmail";
-import { orgHasKey } from "@/lib/integration-keys";
+import { orgHasKey, samSearchRejected } from "@/lib/integration-keys";
 import type { AutomationRules } from "@/lib/domain/intake";
 import { currency, shortDate, timeAgo } from "@/lib/format";
 import { withGuideQuery } from "@/lib/guide-links";
@@ -510,7 +510,7 @@ export default async function TodayPage(
       );
     }
   }
-  const [data, profile, automation, digest, queueItems, pulse, health, done, inbox, samConfigured] = await Promise.all([
+  const [data, profile, automation, digest, queueItems, pulse, health, done, inbox, samConfigured, samRejected] = await Promise.all([
     actionCenter({ urgentDays: rules.urgent_days }),
     getActiveProfile(),
     getAutomationState(),
@@ -577,7 +577,9 @@ export default async function TodayPage(
       );
       return false;
     }),
+    samSearchRejected().catch(()=>{loadWarnings.push("Could not verify the last SAM.gov response.");return false;}),
   ]);
+  if (samRejected) loadWarnings.push(samStatusItem(samConfigured,true).detail);
 
   /*
    * The filters, read from the URL. Counts are always over the whole queue,
@@ -1427,7 +1429,7 @@ export default async function TodayPage(
                         href: "/agents",
                       },
                   inboxStatusItem(inbox),
-                  samStatusItem(samConfigured),
+                  samStatusItem(samConfigured,samRejected),
                 ]}
               />
 

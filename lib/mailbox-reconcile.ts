@@ -84,11 +84,13 @@ export async function importMailboxSent(orgId:string,generation:string,expectedS
   if(currentOrgId() && currentOrgId()!==orgId)return hold("account mismatch");
   if(!message.messageId || !message.threadId || !message.labels.includes("SENT") || message.labels.includes("DRAFT") ||
       message.labels.includes("TRASH"))return hold("incomplete or excluded Sent record");
-  if(message.bodyAvailable===false)return hold("body unavailable");
   if(!(Array.isArray(expectedSender)?expectedSender:[expectedSender]).some(s=>norm(s)===norm(message.from)))return hold("sender mismatch");
   const at=mailboxSourceAt(message,now);if(!at)return hold("invalid provider date");
   const rows=await threadRows(orgId,message.threadId),bound=bindThread(rows);
   if(!bound)return rows.length ? hold("ambiguous thread"):"unmatched";
+  // Unrelated Gmail threads cannot update any bid. A missing body there
+  // must not stall the entire account. Owned threads still require full text.
+  if(message.bodyAvailable===false)return hold("body unavailable");
   const known=new Set([norm(bound.sub_email),...rows.filter(r=>r.direction==="outbound").map(r=>norm(r.recipient_email))].filter(Boolean));
   const recipient=addresses(message.to).find(a=>known.has(a));
   if(!recipient)return hold("recipient mismatch");
