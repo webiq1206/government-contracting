@@ -48,3 +48,27 @@ describe("read-only Gmail receipt surfaces",()=>{
   expect(s.list).not.toHaveBeenCalled();
  });
 });
+
+describe("Sent mailbox body recovery", () => {
+  const part = (mimeType:string, text:string) => ({mimeType, body:{data:Buffer.from(text).toString("base64url")}});
+  async function receipt(parts: ReturnType<typeof part>[]) {
+    const original = message("a");
+    s.get.mockResolvedValue({data:{...original, snippet:"Never use this as proof", payload:{
+      headers:original.payload.headers, mimeType:"multipart/alternative", parts
+    }}});
+    return (await gmail.fetchSentMailbox(123,org,"quotes@example.test")).messages[0];
+  }
+  it("uses complete HTML when the plain alternative is whitespace", async () => {
+    expect(await receipt([part("text/plain", "  \r\n"),part("Text/HTML; charset=UTF-8","<p>Received</p>")]))
+      .toMatchObject({bodyAvailable:true,body:"Received"});
+  });
+  it("prefers a later usable plain alternative", async () => {
+    expect(await receipt([part("text/html","<b>HTML</b>"),part("text/plain"," "),part("text/plain","Plain")]))
+      .toMatchObject({bodyAvailable:true,body:"Plain"});
+  });
+  it("keeps snippets, forwarded mail and attachments unverified", async () => {
+    const attachment = {...part("text/plain","Attached"), headers:[{name:"Content-Disposition",value:"attachment"}]};
+    const forwarded = {...part("Message/RFC822",""), parts:[part("text/plain","Forwarded")]};
+    expect(await receipt([attachment,forwarded,part("text/plain"," ")])).toMatchObject({bodyAvailable:false});
+  });
+});
