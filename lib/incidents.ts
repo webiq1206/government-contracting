@@ -347,13 +347,15 @@ export async function syncAutomationIncidents(
     }[];
     lastSuccessAt: string | null;
   },
-  nextRunAt?: Date | null
+  nextRunAt?: Date | null,
+  warn?: (message: string) => void
 ): Promise<IncidentRow[]> {
   // Close Ahrefs before recording what health still sees. Otherwise the open
   // Ahrefs row occupies the one-incident slot for provider_auth and a real
   // failure from another provider cannot be recorded.
   if (!config.ahrefs.integrationEnabled) {
     await retireAhrefsIncidents(orgId).catch((error) => {
+      warn?.("Some disabled integration incidents may still appear open.");
       console.error(`[incidents] could not close Ahrefs incidents: ${(error as Error).message}`);
     });
   }
@@ -374,6 +376,7 @@ export async function syncAutomationIncidents(
     }).catch((err) => {
       // A bookkeeping write must never take down the page that reports the
       // outage. The health assessment above it is still true.
+      warn?.("A blocking issue could not be saved. The recovery list may be incomplete.");
       console.error(`[incidents] could not record ${found.cause}: ${(err as Error).message}`);
     });
   }
@@ -381,7 +384,11 @@ export async function syncAutomationIncidents(
   const open = await openIncidents(orgId);
   const { reconcileDraining } = await import("./recovery");
   const reconciled = await Promise.all(
-    open.map((i) => reconcileDraining(i).catch(() => i))
+    open.map((i) => reconcileDraining(i).catch(() => {
+      warn?.("Recovery progress could not be verified. Showing the last saved status.");
+      console.error(`[incidents] recovery check failed for ${i.id}`);
+      return i;
+    }))
   );
   return reconciled.filter((i) => isOpen(i.state));
 }
