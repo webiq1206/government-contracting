@@ -168,7 +168,8 @@ export default async function AgentsPage(
   const openIncidents = await syncAutomationIncidents(
     await currentOrg(),
     live,
-    nextRunLater
+    nextRunLater,
+    (message) => { if (!loadWarnings.includes(message)) loadWarnings.push(message); }
   ).catch(() => {
     loadWarnings.push(
       "Recovery incidents could not be synchronized, so the recovery list may be incomplete."

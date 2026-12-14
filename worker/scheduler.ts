@@ -11,6 +11,17 @@ import { ALWAYS_ON_SCHEDULED } from "../lib/agents/always-on";
 import { config } from "../lib/config";
 import { getPlatformAutomationState } from "../lib/app-settings";
 
+import { schedulerPaused } from "../lib/boot-step";
+
+let lastCheckAt: string | null = null;
+let lastFailureAt: string | null = null;
+let failedTicks = 0;
+let lastFailure: "switch" | "enqueue" | "tick" | null = null;
+
+export function schedulerStatus() {
+  return { lastCheckAt, lastFailureAt, failedTicks, lastFailure };
+}
+
 let timer: NodeJS.Timeout | null = null;
 
 export function startScheduler(): () => void {
@@ -41,7 +52,13 @@ export function startScheduler(): () => void {
     // job resolves its owning organization and checks that account's switch in
     // enqueue and again in the runner. Reading an account-scoped setting here,
     // before there is an account context, used the founding tenant's switch.
-    const { paused } = await getPlatformAutomationState();
+    const paused = await schedulerPaused(() => getPlatformAutomationState({ fresh: true }))
+      .catch((error) => {
+        failed("switch", error);
+        return null;
+      });
+    if (paused === null) return;
+    lastCheckAt = new Date().toISOString();
     if (paused !== wasPaused) {
       console.log(`[scheduler] automation ${paused ? "PAUSED" : "RESUMED"} by operator`);
       wasPaused = paused;
@@ -52,22 +69,38 @@ export function startScheduler(): () => void {
     // Stamp uses the SAME clock the cron matcher uses (local time) so the
     // per-minute dedupe key lines up with the minute the cron actually matched.
     const stamp = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}`;
+    let enqueueFailed = false;
     for (const { agent, cron } of schedule) {
       if (cronMatches(cron, now)) {
         await enqueue(
           agent.name,
           { trigger: "cron" },
           { singletonKey: `${agent.name}:${stamp}` }
-        ).catch((e) => console.error(`[scheduler] enqueue ${agent.name} failed:`, e.message));
+        ).catch((e) => {
+          enqueueFailed = true;
+          console.error(`[scheduler] enqueue ${agent.name} failed:`, e?.message);
+        });
       }
     }
+    if (enqueueFailed) failed("enqueue");
+  }
+
+  function failed(kind: NonNullable<typeof lastFailure>, error?: unknown) {
+    lastFailure = kind;
+    lastFailureAt = new Date().toISOString();
+    failedTicks++;
+    if (error) console.error(`[scheduler] ${kind} failed:`, error);
+  }
+
+  function runTick() {
+    void tick().catch((error) => failed("tick", error));
   }
 
   // Align to the top of the next minute, then run every 60s.
   const msToNextMinute = 60_000 - (Date.now() % 60_000);
   const startTimer = setTimeout(() => {
-    void tick();
-    timer = setInterval(() => void tick(), 60_000);
+    runTick();
+    timer = setInterval(runTick, 60_000);
   }, msToNextMinute);
 
   return () => {

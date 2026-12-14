@@ -27,9 +27,9 @@ import { hydrateIntegrationEnv } from "../lib/integration-settings";
 import { ALL_AGENTS } from "../lib/agents/registry";
 import { runAgent, shouldQueueRetry } from "../lib/agents/runner";
 import { startUsageBilling } from "./usage-billing";
-import { startScheduler } from "./scheduler";
+import { startScheduler, schedulerStatus } from "./scheduler";
 import { closeScraperBrowser } from "../lib/integrations/scrapers";
-import { bootStep, retryForever, withTimeout } from "../lib/boot-step";
+import { bootStep, retryForever, waitForDatabase, withTimeout } from "../lib/boot-step";
 import {
   DEGRADED_PHASE,
   INSTANCE_ID,
@@ -86,35 +86,9 @@ async function main() {
   console.log(`  claude=${config.claude.enabled ? "on" : "off"} sam=${config.sam.enabled ? "on" : "off"} gmail=${config.gmail.configured ? "on" : "off"}`);
   console.log("=".repeat(60));
 
-  // Retry dbHealthy with backoff instead of instant-exit. On cold-start under
-  // `concurrently` (web + worker together), an instant worker exit can kill the
-  // web process before the platform's health check has a chance to succeed, and
-  // the whole deploy fails Promote. Retry for ~60s; the DB is usually reachable
-  // within a few seconds, and this bounds waiting so a real config problem still
-  // surfaces.
   const server = startHealthServer();
   phase = "database";
-  let dbUp = false;
-  for (let attempt = 1; attempt <= 12; attempt++) {
-    if (await dbHealthy()) {
-      dbUp = true;
-      break;
-    }
-    console.warn(`[worker] DATABASE_URL not reachable (attempt ${attempt}/12); retrying in 5s...`);
-    await new Promise((r) => setTimeout(r, 5_000));
-  }
-  if (!dbUp) {
-    // Keep the health server up so the platform's health check can still pass
-    // and the WEB process (running in parallel via concurrently) isn't collateral
-    // damage. The health endpoint reports 503 while the DB is unreachable.
-    console.error(
-      "[worker] DATABASE_URL still unreachable after 60s. Handlers + scheduler disabled; health only."
-    );
-    exitIsIntentional = true;
-    process.on("SIGTERM", () => process.exit(0));
-    process.on("SIGINT", () => process.exit(0));
-    return;
-  }
+  await waitForDatabase(dbHealthy);
   console.log("[worker] database: reachable");
 
   // Beat before anything slow runs, migrations included. A boot that stalls in
@@ -313,7 +287,7 @@ function startHealthServer(): http.Server {
   const port = Number(process.env.WORKER_PORT ?? 3100);
   const server = http.createServer(async (req, res) => {
     if (req.url === "/health" || req.url === "/") {
-      const healthy = await dbHealthy();
+      const healthy = await withTimeout(dbHealthy(), 5_000, "health-db").catch(() => false);
       // The phase is here so a stuck boot can be read from the outside without
       // waiting on the database round-trip the dashboard does.
       const ok = healthy && (phase === READY_PHASE || !config.worker.enabled);
@@ -324,6 +298,7 @@ function startHealthServer(): http.Server {
           service: "brostco-worker",
           queue: config.queue.backend,
           db: healthy,
+          scheduler: schedulerStatus(),
           phase,
           instance: INSTANCE_ID,
         })

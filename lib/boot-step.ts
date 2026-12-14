@@ -134,3 +134,32 @@ export async function retryForever<T>(
     }
   }
 }
+
+
+/** A failed probe must never strand a live worker in health-only mode. */
+export async function waitForDatabase(
+  probe: () => Promise<boolean>,
+  options: Pick<RetryOptions, "sleep" | "log"> = {}
+): Promise<void> {
+  await retryForever("database", async () => {
+    if (!(await withTimeout(probe(), 15_000, "database"))) {
+      throw new Error("Database unreachable");
+    }
+  }, { ...options, baseDelayMs: 5_000, maxDelayMs: 60_000 });
+}
+
+/** Retry only the read. Never repeat a possibly accepted enqueue. */
+export async function schedulerPaused(
+  read: () => Promise<{ paused: boolean }>,
+  options: Pick<RetryOptions, "sleep" | "log"> = {},
+  now: () => number = Date.now
+): Promise<boolean> {
+  const minute = Math.floor(now() / 60_000);
+  const state = await retryForever("scheduler-switch",
+    () => withTimeout(read(), 8_000, "scheduler-switch"),
+    { ...options, maxAttempts: 3, baseDelayMs: 2_000, maxDelayMs: 4_000 });
+  if (Math.floor(now() / 60_000) !== minute) {
+    throw new Error("Schedule minute expired during pause check");
+  }
+  return state.paused;
+}
