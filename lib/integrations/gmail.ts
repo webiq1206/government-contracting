@@ -630,19 +630,23 @@ export function extractBodyText(payload: GmailPart | null | undefined): string {
   while (stack.length) {
     const p = stack.shift()!;
     // An attached binary or forwarded message is not the enclosing reply body.
-    if (p.filename || p.mimeType === "message/rfc822") continue;
-    if (p.mimeType === "text/plain" && p.body?.data) return decodeB64Url(p.body.data, p).trim();
-    if (p.mimeType === "text/html" && p.body?.data && !htmlFallback) {
+    const mime = p.mimeType?.split(";", 1)[0].trim().toLowerCase();
+    const disposition = p.headers?.find(h => h.name?.toLowerCase() === "content-disposition")?.value;
+    if (p.filename || mime === "message/rfc822" || /^\s*attachment\b/i.test(disposition ?? "")) continue;
+    if (mime === "text/plain" && p.body?.data) {
+      // A blank alternative does not rule out a complete HTML body.
+      const text = decodeB64Url(p.body.data, p).trim();
+      if (text) return text;
+    }
+    if (mime === "text/html" && p.body?.data && !htmlFallback) {
       htmlFallback = stripHtml(decodeB64Url(p.body.data, p));
+    }
+    if (p === payload && p.body?.data && (!mime || (mime.startsWith("text/") && mime !== "text/html" && mime !== "text/plain"))) {
+      return decodeB64Url(p.body.data, p).trim();
     }
     if (p.parts) stack.push(...p.parts);
   }
   if (htmlFallback) return htmlFallback;
-  // Single-part message with data on the root payload.
-  if (payload.body?.data && !payload.filename && (!payload.mimeType || /^text\//i.test(payload.mimeType))) {
-    const text = decodeB64Url(payload.body.data, payload);
-    return payload.mimeType === "text/html" ? stripHtml(text) : text.trim();
-  }
   return "";
 }
 
