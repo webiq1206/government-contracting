@@ -1,4 +1,4 @@
-name: BrostCo same-site links and input checks
+name: BrostCo focus visibility comparison
 on:
   push:
     branches: ['audit/dec16-contract-width']
