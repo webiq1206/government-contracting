@@ -1,4 +1,4 @@
-name: BrostCo focus visibility comparison
+name: BrostCo keyboard and extended reflow review
 on:
   push:
     branches: ['audit/dec16-contract-width']
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chrome]
+        engine: [chrome, msedge]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -41,7 +41,7 @@ jobs:
       - run: cp scripts/compare-release.mjs /tmp/compare-release.mjs
       - uses: actions/checkout@v4
         with:
-          ref: ba2af7454101110242205c4d8c1b9c757bf27238
+          ref: 236224758c44f1d439019a657eb9edd353f99b21
           persist-credentials: false
       - run: cp /tmp/compare-release.mjs scripts/compare-release.mjs
       - uses: actions/setup-node@v4
