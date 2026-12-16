@@ -126,6 +126,29 @@ for (const engine of [chromium, firefox, webkit]) {
         issues.push([engine.name(),path,p.url().slice(0,90),String(error).slice(0,300)]);
       }
     }
+    // Keep the list and detail panes side by side on the first desktop
+    // frame. A delayed measurement alone hides a transient full-width list.
+    const contracts = await context.newPage();
+    await contracts.setViewportSize({ width: 640, height: 450 });
+    const response = await contracts.goto(origin + "/contracts", {waitUntil:"networkidle"});
+    assert.equal(response.status(), 200);
+    assert.equal(new URL(contracts.url()).pathname, "/contracts");
+    await contracts.locator(".workspace-queue").waitFor({state:"visible"});
+    await contracts.setViewportSize({ width: 1366, height: 768 });
+    const frames = await contracts.evaluate(async () => {
+      const samples = [];
+      for (let i = 0; i < 6; i++) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const rail = document.querySelector(".workspace-queue");
+        samples.push([document.documentElement.scrollWidth - innerWidth,
+          rail.clientWidth, document.querySelector(".workspace-detail").clientWidth]);
+      }
+      return samples;
+    });
+    console.log("CONTRACT_RESIZE",engine.name(),JSON.stringify(frames));
+    if (frames.some(([over,rail,detail])=>over>1 || rail<1 || rail>400 || detail<300))
+      issues.push([engine.name(),"/contracts","resize",frames]);
+    await contracts.close();
     for (const [from,to] of Object.entries({"/admin":"/admin/accounts","/automation":"/agents","/email-log":"/communications","/opportunities":"/pipeline","/settings":"/settings/profile"})) {
       const aliasPage=await context.newPage();
       aliasPage.on("pageerror",err=>issues.push([engine.name(),from,err.message.slice(0,150)]));

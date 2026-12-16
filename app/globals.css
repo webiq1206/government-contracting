@@ -817,7 +817,9 @@ html:has([data-app-shell]) body {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    /* A positive duration creates transitions on otherwise static widths.
+       Apply the desktop queue width in the same frame as the pane switch. */
+    transition: none !important;
   }
 }
 
