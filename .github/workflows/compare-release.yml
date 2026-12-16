@@ -1,0 +1,67 @@
+name: BrostCo Edge and Chrome route review
+on:
+  push:
+    branches: ['audit/dec16-contract-width']
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chrome]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: brostco_audit
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d brostco_audit"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://unused@production-not-configured.invalid/unused
+      USE_REPLIT_DEV_DB: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGDATABASE: brostco_audit
+      PGUSER: postgres
+      PGPASSWORD: disposable-ci-only
+      AUTH_SECRET: disposable-ui-audit-signing-key-not-for-production
+      BROSTCO_PROCESS_ROLE: web
+      PLATFORM_ADMIN_EMAILS: ui-owner@example.test
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp scripts/compare-release.mjs /tmp/compare-release.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: c04c36c0d6e9c3b12ad92cd4503cb3dbac6f0883
+          persist-credentials: false
+      - run: cp /tmp/compare-release.mjs scripts/compare-release.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --test .github/scripts/ui-evidence.test.mjs
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Prepare disposable records
+        run: |
+          node --import tsx scripts/migrate.ts
+          node --import tsx scripts/seed.ts
+          node --import tsx scripts/ui-audit/seed.ts
+      - run: npm run build
+      - name: Inspect desktop, tablet and mobile
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100 > /tmp/ui-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3100/login > /dev/null; then break; fi
+            sleep 2
+          done
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1" -keyout /tmp/ui-fixture.key -out /tmp/ui-fixture.crt
+          node scripts/compare-release.mjs ${{ matrix.engine }}
