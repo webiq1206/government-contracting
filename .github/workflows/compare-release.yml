@@ -41,7 +41,7 @@ jobs:
       - run: cp scripts/compare-release.mjs /tmp/compare-release.mjs
       - uses: actions/checkout@v4
         with:
-          ref: 236224758c44f1d439019a657eb9edd353f99b21
+          ref: 12d6b88df5c777ec4a976675b079679428536478
           persist-credentials: false
       - run: cp /tmp/compare-release.mjs scripts/compare-release.mjs
       - uses: actions/setup-node@v4

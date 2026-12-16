@@ -85,16 +85,27 @@ for(const {file,route} of routes.sort((a,b)=>a.route.localeCompare(b.route))){
  await p.close().catch(()=>{});
 }
 await privatePage.goto(origin+"/how-it-works",{waitUntil:"networkidle"});
-const links=await privatePage.locator('a:visible').evaluateAll(els=>els.filter(a=>a.textContent.trim()==="Change it"&&a.hash&&a.origin===location.origin).map(a=>a.pathname+a.search+a.hash));
-for(const href of [...new Set(links)]){
+const links=await privatePage.locator('a:visible').evaluateAll(els=>els.filter(a=>a.textContent.trim().startsWith("View ")&&a.pathname.startsWith("/settings/")&&a.origin===location.origin).map(a=>[a.pathname+a.search+a.hash,a.textContent.trim()]));
+const match={"/settings/profile":"View company profile","/settings/rules#archive":"Archive","/settings/rules#lead-time":"Lead time","/settings/rules#calls":"Calls","/settings/rules#outreach":"Outreach","/settings/profile#scoring":"Scoring"};
+const routeList=[...new Set(links.map(([u])=>u))];
+console.log("WORKFLOW_LINKS",JSON.stringify(links));
+const description=await privatePage.locator('body').innerText();
+console.log("DECISION",description.includes("Overdue reviews stay in your queue"), description.includes("so the queue stays clean"));
+assert.ok(description.includes("Overdue reviews stay in your queue")&&!description.includes("so the queue stays clean"));
+for(const href of routeList){
+  const label=links.find(t=>t[0]===href)[1];
   const test=await account.newPage();
-  const r=await test.goto(origin+href,{waitUntil:"networkidle"});
+  await test.goto(origin+"/how-it-works",{waitUntil:"networkidle"});
+  await test.locator('a:visible').filter({hasText:label}).first().click();
+  await test.waitForURL(url=>url.pathname===href.split('#')[0],{waitUntil:"networkidle"});
+  if(href==="/settings/profile")await test.getByText("Legal name",{exact:false}).first().waitFor({state:"visible",timeout:8500}).catch(()=>{});
   const evidence=await test.evaluate(()=>{
     const field=document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    return [location.pathname+location.hash,Array.from(document.querySelectorAll('[aria-selected="true"]')).map(e=>e.innerText.trim().slice(0,58)),!!field?.getClientRects()?.length,Array.from(document.querySelectorAll('[role="tabpanel"],h2,h3')).filter(e=>e.getClientRects().length).map(e=>e.innerText.trim().slice(0,46)).slice(0,14)];
+    return [location.pathname+location.hash,Array.from(document.querySelectorAll('[aria-selected="true"]')).map(e=>e.innerText.trim().slice(0,58)),!!field?.getClientRects()?.length,document.body.innerText.includes("No active profile"),document.body.innerText.includes("Legal name")];
   });
-  console.log("HASH",JSON.stringify([href,links.filter(l=>l===href).length,r.status(),evidence]));
+  console.log("HASH",JSON.stringify([href,links.filter(l=>l[0]===href).length,label,evidence]));
+  if(href==="/settings/profile"?(!evidence[3]&&!evidence[4]):!evidence[1].includes(match[href]))failed++;
   await test.close();
 }
-await browser.close();tls.close();
-console.log("REVIEW",failed);assert.equal(failed,0);
+assert.ok(routeList.length>=4);
+await browser.close();tls.close();console.log("REVIEW",failed);assert.equal(failed,0);
