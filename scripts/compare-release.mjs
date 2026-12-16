@@ -83,7 +83,9 @@ try {
  console.log("PASSED",stage,"one record after duplicate warning");
  stage="tenant controls";
  const denied=await p.goto(origin+"/admin/accounts",{waitUntil:"networkidle"});
- assert(denied.status()===404||denied.status()===403||new URL(p.url()).pathname!=="/admin/accounts");
+ await p.getByRole("heading",{name:"That page or record is unavailable",exact:true}).waitFor();
+ assert.equal(await p.locator("main a[href^='/admin/accounts/']").count(),0);
+ console.log("DENIED",denied.status(),"unavailable view with no account links");
  console.log("PASSED",stage,"no platform admin access");
  stage="sign in again";
  const c=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900}});
