@@ -1,4 +1,4 @@
-name: BrostCo trial lifecycle
+name: BrostCo accessibility and controls
 on:
   push:
     branches: ['audit/dec16-brostco-comparison']
@@ -49,6 +49,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node --test .github/scripts/ui-evidence.test.mjs
+      - run: npm install --no-save --ignore-scripts axe-core@4.10.3
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Prepare disposable records
         run: |
