@@ -2,7 +2,22 @@
 import { chromium, firefox, webkit } from "playwright";
 import { readdirSync } from "node:fs";
 import assert from "node:assert/strict";
-const origin = "http://127.0.0.1:3100";
+import { readFileSync } from "node:fs";
+import https from "node:https";
+import http from "node:http";
+// Exercise production Secure session cookies on WebKit using a disposable loopback TLS endpoint.
+const origin = "https://127.0.0.1:3443";
+const tls = https.createServer({key: readFileSync("/tmp/ui-fixture.key"), cert: readFileSync("/tmp/ui-fixture.crt")}, (req,res)=>{
+  const upstream=http.request({host:"127.0.0.1",port:3100,path:req.url,method:req.method,
+    headers:{...req.headers,"x-forwarded-proto":"https","x-forwarded-host":"127.0.0.1:3443"}}, reply=>{
+    res.writeHead(reply.statusCode,reply.headers);
+    reply.pipe(res);
+  });
+  upstream.on("error",()=>res.writeHead(502).end());
+  req.pipe(upstream);
+});
+await new Promise(resolve=>tls.listen(3443,"127.0.0.1",resolve));
+tls.unref();
 const widths = [[320,568],[360,640],[390,844],[430,932],[768,1024],[844,390],[1024,768],[1280,720],[1440,900],[1920,1080],[2560,1080]];
 const pages = ["/","/signup","/today","/admin/health","/communications/history","/activity","/outreach","/communications"];
 const issues = [];
@@ -15,10 +30,15 @@ for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch();
   console.log("BROWSER",engine.name(),browser.version());
   try {
-    const context = await browser.newContext({ reducedMotion: "reduce" });
-    await context.route("**/*",r => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+    const context = await browser.newContext({ reducedMotion: "reduce", ignoreHTTPSErrors:true });
+    await context.route("**/*",r => {
+      const dest=new URL(r.request().url());
+      if (dest.origin === origin) return r.continue();
+      if (r.request().isNavigationRequest()) console.log("BLOCKED",dest.origin,dest.pathname);
+      return r.abort();
+    });
     const p = await context.newPage();
-    p.setDefaultTimeout(12000);
+    p.setDefaultTimeout(20000);
     p.on("pageerror",err=>issues.push([engine.name(), "pageerror",err.message.slice(0,180)]));
     for (const path of pages) {
       try {
@@ -61,6 +81,19 @@ for (const engine of [chromium, firefox, webkit]) {
             assert.match(await sample.innerText(),/2 of 3/);
           }
         }
+        if(path==="/signup"){
+          await p.setViewportSize({width:390,height:844});
+          await p.getByLabel("Your name",{exact:true}).fill("Test Operator");
+          await p.getByLabel("Company name",{exact:true}).fill("Sample Works");
+          await p.getByRole("button",{name:"Continue",exact:true}).click();
+          await p.getByText("Test Operator · Sample Works",{exact:true}).waitFor();
+          const pw=p.locator("#password");
+          await pw.fill("short");
+          await pw.press("Tab");
+          await p.getByText("Enter a password with at least 10 characters.").waitFor();
+          await p.getByRole("button",{name:"Edit company"}).click();
+          assert.equal(await p.locator('input[name="companyName"]').inputValue(),"Sample Works");
+        }
         if(path==="/today"){
           await p.locator(".focused-today a[href*='waiting_on_others']").click();
           await p.waitForURL("**/today?due=waiting_on_others#queue");
@@ -68,16 +101,20 @@ for (const engine of [chromium, firefox, webkit]) {
         }
         if(path==="/communications/history"){
           await p.getByLabel("Outcome").selectOption("accepted");
+          assert.equal(await p.getByLabel("Outcome").inputValue(),"accepted");
           await p.getByRole("button",{name:"Search",exact:true}).click();
-          await p.waitForURL(/status=accepted/);
+          await p.getByText("Clear search filters",{exact:true}).waitFor();
+          assert.equal(new URL(p.url()).searchParams.get("status"),"accepted");
           await p.getByText("Clear search filters",{exact:true}).click();
-          await p.waitForURL(url=>!url.searchParams.has("status"));
+          await p.waitForURL(url=>!url.searchParams.has("status"),{waitUntil:"commit"});
+          await p.getByText("Clear search filters",{exact:true}).waitFor({state:"detached"});
         }
       } catch(error) {
-        issues.push([engine.name(),path,String(error).slice(0,300)]);
+        issues.push([engine.name(),path,p.url().slice(0,90),String(error).slice(0,300)]);
       }
     }
   } finally {await browser.close();}
 }
+tls.close();
 console.log("REVIEW",JSON.stringify(issues));
 assert.equal(issues.length,0);

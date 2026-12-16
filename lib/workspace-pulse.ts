@@ -18,7 +18,7 @@ export function createPulse() {
     const deadline = setTimeout(() => current.abort(), 12_000);
     let value: string | null = null;
     try {
-      const response = await fetch("/api/today/pulse", { cache: "no-store", signal: current.signal });
+      const response = await fetch("/api/today/pulse", { cache: "no-store", mode: "same-origin", signal: current.signal });
       if (response.ok) {
         const data = await response.json();
         if (typeof data?.fingerprint === "string" && data.fingerprint) value = data.fingerprint;

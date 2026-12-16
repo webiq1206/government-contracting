@@ -5,6 +5,9 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { ANALYTICS_CHOICE_KEY, analyticsAllowed, setGa4Consent, syncGa4Page } from "@/lib/client/ga4";
 
+import { PUBLIC_ROUTES } from "@/lib/domain/public-routes";
+
+const CLARITY_CHOICE = "brostco:public-clarity-consent-v1";
 const CHOICE_KEY = ANALYTICS_CHOICE_KEY;
 const OPEN_PREFERENCES = "brostco:analytics-preferences";
 type Choice = "granted" | "denied" | null;
@@ -23,7 +26,7 @@ export function AnalyticsPreferencesButton({ inheritColor = false }: { inheritCo
   </button>;
 }
 
-/** Consent for Google Analytics. Clarity itself is the site-wide head snippet. */
+/** Start optional replay on public information pages only. */
 export function ClarityAnalytics() {
   const pathname = usePathname();
   const [choice, setChoice] = useState<Choice>(null);
@@ -39,7 +42,7 @@ export function ClarityAnalytics() {
     if (!analyticsAllowed()) return;
     try {
       const saved = localStorage.getItem(CHOICE_KEY);
-      if (saved === "granted" || saved === "denied") setChoice(saved);
+      if (saved === "denied" || (saved === "granted" && localStorage.getItem(CLARITY_CHOICE) === "granted")) setChoice(saved);
     } catch { /* Storage may be disabled; keep the choice in memory. */ }
     setReady(true);
   }, []);
@@ -64,19 +67,30 @@ export function ClarityAnalytics() {
   }, [choice, ready, pathname]);
 
   useEffect(() => {
-    if (!ready || !window.clarity) return;
-    if (choice === "denied") {
-      window.clarity("consentv2", { analytics_Storage: "denied", ad_Storage: "denied" });
-      window.clarity("stop");
+    const eligible = PUBLIC_ROUTES.some(route => route.path === pathname)
+      && !/^\/(?:signup|contact|tools|checkout|login|affiliate|register)(?:\/|$)/.test(pathname)
+      && !window.location?.search && !window.location?.hash;
+    if (!ready || choice !== "granted" || !analyticsAllowed() || !eligible) {
+      if (ready && window.clarity) {
+        window.clarity("consentv2", { analytics_Storage: "denied", ad_Storage: "denied" });
+        window.clarity("stop");
+      }
       return;
     }
-    if (choice === "granted") {
-      window.clarity("consentv2", { analytics_Storage: "granted", ad_Storage: "denied" });
+    if (!window.clarity) {
+      const enqueue: Clarity = (...args) => { (enqueue.q ??= []).push(args); };
+      window.clarity = enqueue;
+      const script = document.createElement("script");
+      script.id = "microsoft-clarity";
+      script.async = true;
+      script.src = "https://www.clarity.ms/tag/ypg5p3oq1h";
+      document.head.appendChild(script);
     }
-  }, [choice, ready]);
+    window.clarity("consentv2", { analytics_Storage: "granted", ad_Storage: "denied" });
+  }, [choice, ready, pathname]);
 
   function choose(value: Exclude<Choice, null>) {
-    try { localStorage.setItem(CHOICE_KEY, value); } catch { /* Session-only choice. */ }
+    try { localStorage.setItem(CLARITY_CHOICE, value); localStorage.setItem(CHOICE_KEY, value); } catch { /* Session-only choice. */ }
     setGa4Consent(value === "granted");
     if (value === "denied" && window.clarity) {
       window.clarity("consentv2", { analytics_Storage: "denied", ad_Storage: "denied" });
@@ -98,7 +112,7 @@ export function ClarityAnalytics() {
     <section aria-label="Optional analytics"
       onKeyDown={event => { if (settings && event.key === "Escape") setSettings(false); }}
       className={`mx-auto max-w-xl rounded-xl border border-border-strong bg-surface p-4 text-sm text-foreground ${settings ? "fixed bottom-3 left-3 right-3 z-50 max-h-[90dvh] overflow-y-auto shadow-lg" : "my-4"}`}>
-      <p>Allow Google Analytics to measure website visits and signups? Microsoft Clarity is included on every page, with page text and forms masked. Optional analytics uses cookies. <a className="underline" href="/privacy">Privacy details</a></p>
+      <p>Allow Google Analytics to measure visits and signups and Microsoft Clarity to record masked sessions on public information pages? Both use optional cookies. <a className="underline" href="/privacy">Privacy details</a></p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button ref={decline} type="button" className="min-h-11 rounded border border-border-strong bg-surface px-4 py-2 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => choose("denied")}>Decline</button>
         <button type="button" className="min-h-11 rounded bg-accent px-4 py-2 text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => choose("granted")}>Allow analytics</button>

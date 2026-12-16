@@ -63,4 +63,5 @@ jobs:
             if curl -fsS http://127.0.0.1:3100/login > /dev/null; then break; fi
             sleep 2
           done
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1" -keyout /tmp/ui-fixture.key -out /tmp/ui-fixture.crt
           timeout 900s node scripts/ui-audit/viewport-review.mjs

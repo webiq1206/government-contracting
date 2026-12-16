@@ -3,8 +3,8 @@ import { parseHTML } from "linkedom";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { ClarityAnalytics, AnalyticsPreferencesButton } from "@/components/marketing/clarity-analytics";
-const mock = vi.hoisted(() => ({ allowed: vi.fn(() => true), consent: vi.fn(), page: vi.fn() }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/today" }));
+const mock = vi.hoisted(() => ({ path: "/today", allowed: vi.fn(() => true), consent: vi.fn(), page: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => mock.path }));
 vi.mock("@/lib/client/ga4", () => ({ ANALYTICS_CHOICE_KEY: "test-choice", analyticsAllowed: mock.allowed,
   setGa4Consent: mock.consent, syncGa4Page: mock.page }));
 let root: Root;
@@ -13,6 +13,7 @@ beforeEach(() => {
   vi.stubGlobal("window", window); vi.stubGlobal("document", window.document);
   vi.stubGlobal("Event", window.Event); vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("localStorage", { getItem: () => "denied", setItem: vi.fn() });
+  mock.path = "/today";
   mock.allowed.mockReturnValue(true); mock.consent.mockClear(); mock.page.mockClear();
   root = createRoot(document.querySelector("main")!);
 });
@@ -49,4 +50,23 @@ it("keeps the initial notice beside the content and away from the primary action
   expect(slot).not.toBeNull();
   expect(slot?.className).not.toContain("fixed");
   expect(mock.consent).not.toHaveBeenCalledWith(true);
+});
+
+it("requests fresh permission for replay after a prior Google-only choice", async () => {
+  mock.path = "/";
+  vi.stubGlobal("localStorage", { getItem: (key: string) => key==="test-choice" ? "granted" : null, setItem: vi.fn() });
+  await act(async () => root.render(<ClarityAnalytics />));
+  expect(document.querySelector("script")).toBeNull();
+  const allow = [...document.querySelectorAll("button")].find(b => b.textContent === "Allow analytics")!;
+  await act(async () => allow.dispatchEvent(new window.Event("click", { bubbles: true })));
+  expect(document.querySelectorAll("script#microsoft-clarity")).toHaveLength(1);
+  mock.path = "/today";
+  await act(async () => root.render(<ClarityAnalytics />));
+  expect(window.clarity?.q).toContainEqual(["stop"]);
+});
+it.each(["/signup", "/today", "/login", "/contact", "/tools/capability-statement", "/admin/health"])("excludes replay on %s even after consent", async path => {
+  mock.path = path;
+  vi.stubGlobal("localStorage", { getItem: () => "granted", setItem: vi.fn() });
+  await act(async () => root.render(<ClarityAnalytics />));
+  expect(document.querySelector("script")).toBeNull();
 });

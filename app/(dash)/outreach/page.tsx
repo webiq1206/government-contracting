@@ -55,12 +55,12 @@ export default async function OutreachPage({ searchParams }: {
         </div>
       </header>
 
-      <form data-clarity-mask="true" action="/outreach" className="card flex flex-wrap items-end gap-3">
+      <form data-clarity-mask="true" action="/outreach" className="mail-filters card flex flex-wrap items-end gap-3">
         {opts.project && <input type="hidden" name="project" value={opts.project} />}
         <input type="hidden" name="asOf" value={data.asOf} />
         <div className="w-full text-sm sm:min-w-64 sm:flex-1">
-          <label htmlFor="outreach-search">Search outreach</label>
-          <input id="outreach-search" className="input mt-1 w-full" type="search" name="q" defaultValue={opts.q} maxLength={300} placeholder="Supplier, saved address, solicitation or message" />
+          <label htmlFor="outreach-search">Search suppliers, addresses, projects or messages</label>
+          <input id="outreach-search" className="input mt-1 w-full" type="search" name="q" defaultValue={opts.q} maxLength={300} placeholder="Supplier or project" />
         </div>
         <div className="text-sm">
           <label htmlFor="outreach-period">Recorded period</label>

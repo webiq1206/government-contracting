@@ -72,3 +72,9 @@ nav[aria-label="Quick navigation"] a[aria-current=page]{background:rgb(var(--acc
  .focused-today [data-upcoming-task]{align-items:baseline;gap:8px}
  .focused-today [data-upcoming-task]>span:first-child{flex-basis:100%}
 }
+
+.mail-filters :is(.input,.btn-primary,.btn-ghost){min-height:48px}
+@media(max-width:639px){
+ .mail-filters>:is(label,div),.mail-filters .input{width:100%;min-width:0}
+ .mail-filters>:is(.btn-primary,.btn-ghost){flex:1 1 auto;justify-content:center}
+}

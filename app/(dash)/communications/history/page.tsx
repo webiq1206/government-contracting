@@ -23,7 +23,7 @@ export default async function CommunicationsHistory({ searchParams }: {
   function href(changes: LedgerOptions) {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries({ ...opts, ...changes })) if (value) params.set(key, value);
-    return `/communications/history?${params}`;
+    return params.size ? `/communications/history?${params}` : "/communications/history";
   }
   return <div className="page-shell scroll-thin overflow-y-auto p-5">
     <div className="mx-auto w-full max-w-4xl space-y-5">
@@ -35,7 +35,7 @@ export default async function CommunicationsHistory({ searchParams }: {
         {opts.sub && <Link href={`/subs/${encodeURIComponent(opts.sub)}`} className="mr-4 text-sm text-accent">Contact record</Link>}
         {opts.project && <Link href={`/opportunity/${encodeURIComponent(opts.project)}`} className="text-sm text-accent">Project record</Link>}
       </header>
-      <form data-clarity-mask="true" className="flex flex-wrap items-end gap-3" action="/communications/history">
+      <form data-clarity-mask="true" className="mail-filters flex flex-wrap items-end gap-3" action="/communications/history">
         {["sub", "project", "thread"].map(key => opts[key as keyof LedgerOptions] && <input key={key} type="hidden" name={key} value={opts[key as keyof LedgerOptions]} />)}
         <label className="min-w-0 w-full flex-none text-sm sm:w-auto sm:flex-1">Search messages
           <input className="input mt-1 w-full" name="q" type="search" defaultValue={opts.q} placeholder="Company, email or project" maxLength={300} />
@@ -46,7 +46,7 @@ export default async function CommunicationsHistory({ searchParams }: {
           </select>
         </label>
         <button className="btn-primary" type="submit">Search</button>
-        {(opts.q || (opts.status && opts.status !== "all") || opts.before) && <Link href={href({ q: undefined, status: undefined, before: undefined })} className="btn-ghost">Clear search filters</Link>}
+        {(opts.q || (opts.status && opts.status !== "all") || opts.before) && <a href={href({ q: undefined, status: undefined, before: undefined })} className="btn-ghost">Clear search filters</a>}
         {(opts.sub || opts.project || opts.thread) && <Link href="/communications/history" className="btn-ghost">View all account history</Link>}
       </form>
       {rows.length === 0 && <p className="card" role="status">No stored records match these filters.</p>}
