@@ -1,54 +1,99 @@
-import { chromium } from "playwright";
-import { readdirSync,readFileSync } from "node:fs";
+// Run on the isolated browser fixture server only. The captures never use real accounts.
+import { chromium, firefox, webkit } from "playwright";
+import { readdirSync } from "node:fs";
 import assert from "node:assert/strict";
-const base = "http://127.0.0.1:3100";
-const browser = await chromium.launch();
-console.log("CHROMIUM",browser.version());
-const routes=["/","/signup","/today","/communications","/outreach","/communications/history","/admin/health","/activity"];
-for(const [width,height] of [[390,844],[1440,900]]){
- const ctx=await browser.newContext({viewport:{width,height},reducedMotion:"reduce"});
- await ctx.route("**/*",r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
- const page=await ctx.newPage();
- await page.addInitScript(()=>{
-   window.measurements={lcp:0,cls:0};
-   new PerformanceObserver(list=>{for(const e of list.getEntries())window.measurements.lcp=e.startTime}).observe({type:"largest-contentful-paint",buffered:true});
-   new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.measurements.cls+=e.value}).observe({type:"layout-shift",buffered:true});
- });
- for(const path of routes){
-   if(path==="/today"){
-     await page.goto(base+"/login");
-     await page.getByLabel("Email",{exact:true}).fill("ui-owner@example.test");
-     await page.getByLabel("Password",{exact:true}).fill("DisposableUiAudit123!");
-     await page.getByRole("button",{name:"Sign in",exact:true}).click();
-     await page.waitForURL("**/today",{waitUntil:"domcontentloaded"});
-   }
-   for(let i=0;i<11;i++){
-    const res=await page.goto(base+path,{waitUntil:"networkidle"});
-    assert.equal(res.status(),200);
-    assert.equal(new URL(page.url()).pathname,path);
-    const data=await page.evaluate(()=>{
-      const nav=performance.getEntriesByType("navigation")[0];
-      const resources=performance.getEntriesByType("resource");
-      const box=document.querySelector(".bid-stage .bco-button")?.getBoundingClientRect();
-      return [nav.responseStart, nav.domContentLoadedEventEnd,window.measurements.lcp,window.measurements.cls*1000,
-        resources.reduce((sum,x)=>sum+x.transferSize,nav.transferSize),resources.length,
-        resources.filter(x=>x.name.includes("/api/today/pulse")).length,box?.bottom??0].map(Math.round);
-    });
-    if(i>0)console.log("TIME",JSON.stringify([width,path,i,...data]));
-    if(i===1&&["/","/today","/communications","/outreach"].includes(path)){
-      const b64=(await page.screenshot({type:"jpeg",quality:55,animations:"disabled"})).toString("base64");
-      for(let j=0;j<b64.length;j+=10000) console.log("VIEW",path,width,j,b64.slice(j,j+10000));
-    }
-   }
- }
- await ctx.close();
-}
-await browser.close();
-const lib=readdirSync("lib",{recursive:true}).filter(p=>/\.tsx?$/.test(p));
-const specs=readdirSync("tests",{recursive:true}).filter(p=>/\.test\.tsx?$/.test(p)).map(p=>[p,readFileSync("tests/"+p,"utf8")]);
-for (const f of lib) {
- const file=readFileSync("lib/"+f,"utf8");
- const key="lib/"+f.replace(/\.tsx?$/,"");
- const count=re=>[...file.matchAll(re)].length;
- console.log("MODULE", JSON.stringify([f,file.split("\n").length,count(/\bexport /g),count(/\b(?:query|transaction|execute)\s*[<(]/g),count(/\b(?:fetch|guardedFetch)\(/g),specs.filter(([,s])=>s.includes(key)).length]));
-}
+import { readFileSync } from "node:fs";
+import https from "node:https";
+import http from "node:http";
+// Exercise production Secure session cookies on WebKit using a disposable loopback TLS endpoint.
+const origin = "https://127.0.0.1:3443";
+const tls = https.createServer({key: readFileSync("/tmp/ui-fixture.key"), cert: readFileSync("/tmp/ui-fixture.crt")}, (req,res)=>{
+  const upstream=http.request({host:"127.0.0.1",port:3100,path:req.url,method:req.method,
+    headers:{...req.headers,"x-forwarded-proto":"https","x-forwarded-host":"127.0.0.1:3443"}}, reply=>{
+    res.writeHead(reply.statusCode,reply.headers);
+    reply.pipe(res);
+  });
+  upstream.on("error",()=>res.writeHead(502).end());
+  req.pipe(upstream);
+});
+await new Promise(resolve=>tls.listen(3443,"127.0.0.1",resolve));
+tls.unref();
+import { randomUUID } from "node:crypto";
+const engine=process.argv[2];
+const browser=await ({chromium,firefox,webkit})[engine].launch();
+const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce",ignoreHTTPSErrors:true});
+const pages=[];
+await ctx.route("**/*",r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+const p=await ctx.newPage();
+p.setDefaultTimeout(15000);
+const go=async path=>{await p.goto(origin+path,{waitUntil:"networkidle"});assert.equal(new URL(p.url()).pathname,path)};
+const post=path=>p.waitForResponse(res=>res.request().method()==="POST"&&new URL(res.url()).pathname===path);
+const field=(s)=>p.getByLabel(s,{exact:true});
+const click=(name)=>p.getByRole("button",{name}).click();
+let stage="start";
+let created=0;
+p.on("response",r=>{if(r.request().method()==="POST" && new URL(r.url()).pathname==="/api/opportunities" && r.ok())created++});
+try {
+ const email="lifecycle-"+engine+"@example.test";
+ const password=randomUUID();
+ const title="Test irrigation maintenance at sample facility";
+ stage="registration";
+ await go("/signup");
+ await field("Your name").fill("Fixture Operator");
+ await field("Company name").fill("Example QA");
+ await click("Continue");
+ await field("Work email").fill(email);
+ await p.locator("#password").fill(password);
+ const [r]=await Promise.all([post("/api/auth/signup"),click(/Start .*free trial/i)]);
+ assert(r.ok());
+ await p.waitForURL("**/today",{waitUntil:"networkidle"});
+ console.log("PASSED",stage,"new trial and Today");
+ stage="initial profile";
+ await go("/settings/profile");
+ await field("Legal name").fill("Example QA LLC");
+ await p.locator("summary").filter({hasText:"Service areas"}).click();
+ const regions=field("Search states and regions");
+ await regions.fill("Idaho");
+ await regions.press("Enter");
+ const [saved]=await Promise.all([post("/api/profile"),click("Save profile")]);
+ assert(saved.ok());
+ assert((await saved.json()).ok);
+ await go("/settings/profile");
+ assert.equal(await field("Legal name").inputValue(),"Example QA LLC");
+ const profile=await (await ctx.request.get(origin+"/api/profile")).json();
+ console.log("SAVED PROFILE",Object.keys(profile.profile??{}));
+ assert(JSON.stringify(profile.profile).includes("service_areas")&&/Idaho|\bID\b/i.test(JSON.stringify(profile.profile).split("service_areas")[1].slice(0,65)));
+ console.log("PASSED",stage,"company and service area persisted");
+ stage="manual import";
+ const populate=async()=>{await go("/opportunity/new");await p.locator("#f-title").fill(title);await p.locator("#f-solicitation_number").fill("QA-20261216-B");await p.locator("#f-location_text").fill("Boise, ID")};
+ await populate();
+ const [added]=await Promise.all([post("/api/opportunities"),click("Add to opportunities")]);
+ const result=await added.json();
+ assert(added.ok()&&result.id);
+ await p.waitForURL(u=>u.pathname==="/opportunity/"+result.id,{waitUntil:"networkidle"});
+ assert((await p.locator("body").innerText()).includes(title));
+ console.log("PASSED",stage,"saved, opened and read");
+ stage="duplicate prevention";
+ await populate();
+ await click("Add to opportunities");
+ await p.getByText("It is different. Add it anyway.",{exact:true}).waitFor();
+ assert.equal(created,1);
+ console.log("PASSED",stage,"one record after duplicate warning");
+ stage="tenant controls";
+ const denied=await p.goto(origin+"/admin/accounts",{waitUntil:"networkidle"});
+ assert(denied.status()===404||denied.status()===403||new URL(p.url()).pathname!=="/admin/accounts");
+ console.log("PASSED",stage,"no platform admin access");
+ stage="sign in again";
+ const c=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900}});
+ await c.route("**/*",r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+ const page=await c.newPage();
+ await page.goto(origin+"/login",{waitUntil:"networkidle"});
+ await page.getByLabel("Email",{exact:true}).fill(email);
+ await page.getByLabel("Password",{exact:true}).fill(password);
+ await page.getByRole("button",{name:"Sign in",exact:true}).click();
+ await page.waitForURL("**/today",{waitUntil:"networkidle"});
+ await page.goto(origin+"/opportunity/"+result.id,{waitUntil:"networkidle"});
+ assert((await page.locator("body").innerText()).includes(title));
+ console.log("PASSED",stage,"same opportunity retained in a new session");
+} catch(e){console.log("FAILED",stage,e.name,e.message.split("\n")[0].slice(0,140),new URL(p.url()).pathname);process.exitCode=1}
+finally {await browser.close();tls.close()}
