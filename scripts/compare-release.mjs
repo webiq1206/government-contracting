@@ -3,6 +3,7 @@ import { readdirSync,readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const base = "http://127.0.0.1:3100";
 const browser = await chromium.launch();
+console.log("CHROMIUM",browser.version());
 const routes=["/","/signup","/today","/communications","/outreach","/communications/history","/admin/health","/activity"];
 for(const [width,height] of [[390,844],[1440,900]]){
  const ctx=await browser.newContext({viewport:{width,height},reducedMotion:"reduce"});
