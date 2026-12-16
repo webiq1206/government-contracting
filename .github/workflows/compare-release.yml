@@ -1,4 +1,4 @@
-name: BrostCo Edge and Chrome route review
+name: BrostCo keyboard and extended reflow review
 on:
   push:
     branches: ['audit/dec16-contract-width']
