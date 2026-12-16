@@ -1,7 +1,7 @@
 // Public, read-only smoke test. No cookies or secrets from users. Do not send events.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
-const phase="after";
+const phase="final";
 const origin="https://brostco.com";
 const paths=["/","/about","/ai","/compare","/contact","/contract-opportunities","/contract-opportunities/cleaning","/contract-opportunities/construction","/contract-opportunities/it-services","/demo","/get-started","/platform","/pricing-guide","/privacy","/resources","/resources/boise-government-bids","/resources/government-bid-no-bid-checklist","/resources/idaho-government-construction-bids","/resources/idaho-government-contracts","/resources/idaho-janitorial-government-contracts","/resources/idaho-procurement-sources","/resources/proposal-compliance-matrix","/resources/sam-gov-opportunity-search","/resources/subcontractor-quote-request-checklist","/security","/signup","/sitemap","/subcontractors","/terms","/tools","/tools/bid-no-bid","/tools/capability-statement","/tools/compliance-matrix","/login","/forgot-password","/reset-password","/invite"];
 const browser=await chromium.launch();
