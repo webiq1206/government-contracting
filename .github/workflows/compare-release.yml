@@ -1,4 +1,4 @@
-name: BrostCo local route and disclosure sweep
+name: BrostCo Edge and Chrome route review
 on:
   push:
     branches: ['audit/dec16-brostco-comparison']
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [0, 1, 2]
+        engine: [chrome, msedge]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -41,7 +41,7 @@ jobs:
       - run: cp scripts/compare-release.mjs /tmp/compare-release.mjs
       - uses: actions/checkout@v4
         with:
-          ref: 39166a5172c4ece849e25a7a60fa4fb66b32ce15
+          ref: c04c36c0d6e9c3b12ad92cd4503cb3dbac6f0883
           persist-credentials: false
       - run: cp /tmp/compare-release.mjs scripts/compare-release.mjs
       - uses: actions/setup-node@v4
@@ -49,8 +49,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node --test .github/scripts/ui-evidence.test.mjs
-      - run: npm install --no-save --ignore-scripts axe-core@4.10.3
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Prepare disposable records
         run: |
           node --import tsx scripts/migrate.ts

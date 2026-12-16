@@ -28,7 +28,7 @@ function resolve(route) {
   return route.replace('/opportunity/[id]',`/opportunity/${ids.opportunity}`).replace('/subs/[id]',`/subs/${ids.sub}`).replace('/contracts/[id]',`/contracts/${ids.contract}`).replace('/admin/accounts/[id]',`/admin/accounts/${ids.org}`).replace('[token]',ids.vendorToken);
 }
 
-const engine="chromium", browser=await ({webkit,chromium,firefox})[engine].launch();
+const engine=process.argv[2], browser=await chromium.launch({channel:engine});
 console.log("ENGINE",engine,browser.version());
 const settings={ignoreHTTPSErrors:true,viewport:{width:390,height:844},reducedMotion:"reduce"};
 const account=await browser.newContext(settings),guest=await browser.newContext(settings);
@@ -40,73 +40,25 @@ await privatePage.getByLabel("Password",{exact:true}).fill("DisposableUiAudit123
 await privatePage.getByRole("button",{name:"Sign in",exact:true}).click();
 await privatePage.waitForURL("**/today",{waitUntil:"networkidle"});
 
-const slice=Number(process.argv[2]);
-const all=routes.sort((a,b)=>a.route.localeCompare(b.route)).filter((_,i)=>i%3===slice);
-const known=new Set(routes.filter(r=>!r.route.includes("[")).map(r=>r.route));
-const checked=new Map();
-const actions = /^(Open menu|Search everything|Open navigation|Page help|More actions for .+|Filters|Show password|Details|Show all fields|Switch to dark theme|Switch to light theme|Version history.*|View details|Quick look|Open filters|Clear filters|Close)$/i;
-for(const {file,route} of all){
- const user=file.includes("(dash)")||file.includes("(account)");
- const which=user?account:guest;
- const p=await which.newPage();
- p.setDefaultTimeout(1400);
- let checks=[],links=[],missing=[],count=0;
+
+let failed=0;
+for(const {file,route} of routes.sort((a,b)=>a.route.localeCompare(b.route))){
+ const p=await (file.includes("(dash)")||file.includes("(account)")?account:guest).newPage();
+ const errors=[];p.on('pageerror',e=>errors.push(e.name));
+ const gaps=[];
  try{
-  await p.goto(origin+resolve(route),{waitUntil:"networkidle",timeout:30000});
-  const targets=await p.evaluate(()=>[...document.querySelectorAll('a[href]')].filter(el=>el.getClientRects().length&&!el.closest('[inert]')).map(el=>[el.href,el.hash]));
-  for(const [href,hash] of targets){
-    const u=new URL(href);
-    if(u.origin!==origin||!known.has(u.pathname)||["/setup","/billing/success","/invite"].includes(u.pathname))continue;
-    const key=String(user)+u.pathname;
-    if(!checked.has(key)){
-      try{
-        const r=await which.request.get(origin+u.pathname,{maxRedirects:0,timeout:6000});
-        checked.set(key,r.status());
-        await r.dispose();
-      }catch{checked.set(key,0)}
-    }
-    const code=checked.get(key);
-    count++;
-    if(code<200||code>=400)missing.push([u.pathname,code]);
-    if(hash&&hash!=="#"&&u.pathname===new URL(p.url()).pathname){
-      const ok=await p.evaluate(k=>!!document.getElementById(k),decodeURIComponent(hash.slice(1)));
-      if(!ok)links.push(hash.slice(0,65));
-    }
+  const r=await p.goto(origin+resolve(route),{waitUntil:"networkidle",timeout:30000});
+  for(const [width,height] of [[360,740],[640,450],[1366,768]]){
+    await p.setViewportSize({width,height});
+    const x=await p.evaluate(async()=>{await new Promise(a=>requestAnimationFrame(()=>requestAnimationFrame(a)));return document.documentElement.scrollWidth-window.innerWidth;});
+    if(x>1)gaps.push([width,x]);
   }
-  const els=await p.locator("summary,button,select").elementHandles();
-  for(const el of els){
-    try{
-      if(!(await el.isVisible())||!(await el.isEnabled()))continue;
-      const [tag,n]=await el.evaluate(e=>[e.tagName,(e.getAttribute("aria-label")||e.innerText||e.title||e.id||"").replace(/\s+/g," ").trim().slice(0,76)]);
-      if(tag==="SUMMARY"){
-        const get=()=>el.evaluate(e=>e.parentElement?.open);
-        const was=await get();
-        if(typeof was!=="boolean")continue;
-        try{
-          await el.click({timeout:1100});const opened=await get();
-          await el.click({timeout:1100});const restored=await get();
-          checks.push([tag,n,was!==opened&&was===restored?"Toggled and restored":"Check state"]);
-        } catch{checks.push([tag,n,"Check click"])}
-      }
-      if(tag==="SELECT"){
-        const nChoices=await el.evaluate(e=>e.options.length);
-        checks.push([tag,n||await el.getAttribute("name")||"Choice",nChoices>0?"Options present":"No options"]);
-      }
-      if(tag==="BUTTON"&&actions.test(n)){
-        const measure=()=>p.evaluate(()=>[document.body.innerText.length,document.querySelectorAll("[open],[aria-expanded=true],[role=dialog],[aria-pressed=true]").length,document.querySelectorAll('input[type=password]').length,document.documentElement.className,document.activeElement?.tagName].join("/"));
-        try{
-          const was=await measure();
-          await el.click({timeout:1300});
-          await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-          const now=await measure();
-          checks.push([tag,n,was!==now?"UI changed":"No measured change"]);
-          if(/^(Show password|Switch to dark|Switch to light|Details|Version history)/.test(n))await el.click({timeout:1000});else await p.keyboard.press("Escape");
-        }catch{checks.push([tag,n,"Check click"])}
-      }
-    }catch{}
-  }
- } catch(e){console.log("INTERRUPTED",route,e.name)}
- console.log("AUDIT",JSON.stringify([route,count,missing,[...new Set(links)],checks]));
+  const bad=r.status()>=400||errors.length||gaps.length||!await p.locator("body").innerText();
+  if(bad)failed++;
+  console.log("BRAND",JSON.stringify([route,r.status(),gaps,errors,!!bad]));
+ }catch(e){console.log("INTERRUPTED",route,e.name);failed++}
  await p.close().catch(()=>{});
 }
 await browser.close();tls.close();
+console.log("REVIEW",failed);
+assert.equal(failed,0);
