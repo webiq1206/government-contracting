@@ -43,16 +43,26 @@ await privatePage.waitForURL("**/today",{waitUntil:"networkidle"});
 
 let failed=0;
 for(const {file,route} of routes.sort((a,b)=>a.route.localeCompare(b.route))){
- if(route!=="/contracts")continue;const p=await (file.includes("(dash)")||file.includes("(account)")?account:guest).newPage();
+ const p=await (file.includes("(dash)")||file.includes("(account)")?account:guest).newPage();
  const errors=[];p.on('pageerror',e=>errors.push(e.name));
  const gaps=[];
  try{
   const r=await p.goto(origin+resolve(route),{waitUntil:"networkidle",timeout:30000});
-  for(const [width,height] of [[360,740],[640,450],[1366,768],[1280,720],[1152,864],[1536,900],[1366,768]]){
+  for(const [width,height] of [[360,740],[640,450],[1366,768]]){
     await p.setViewportSize({width,height});
     const x=await p.evaluate(async()=>{await new Promise(a=>requestAnimationFrame(()=>requestAnimationFrame(a)));return document.documentElement.scrollWidth-window.innerWidth;});
-    await p.waitForTimeout(650);
-    const details=await p.evaluate(()=>[document.documentElement.scrollWidth-window.innerWidth,[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().right>innerWidth+2&&el.clientWidth>0).slice(0,15).map(el=>[el.tagName,el.className?.toString().slice(0,140),el.getBoundingClientRect().x,el.clientWidth,el.scrollWidth,el.textContent.slice(0,38)]),[...document.querySelectorAll('body *')].filter(el=>el.scrollWidth>el.clientWidth+1&&el.clientWidth>0).slice(0,15).map(el=>[el.tagName,el.className?.toString().slice(0,75),el.clientWidth,el.scrollWidth,getComputedStyle(el).overflowX])]);console.log("DETAIL",JSON.stringify([width,x,details]));
+    if(x>1){
+      const out=await p.evaluate(()=>[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>innerWidth+2&&e.clientWidth>0).slice(0,8).map(el=>[el.tagName,el.className.toString().slice(0,96),el.getBoundingClientRect().x,el.clientWidth,el.scrollWidth]));
+      await p.waitForTimeout(650);
+      const settled=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+      console.log("RESIZE",JSON.stringify([route,width,x,settled,out]));
+      if(settled>1)gaps.push([width,settled]);
+    }
+    if(route==="/contracts" && width===1366){
+      await p.reload({waitUntil:"networkidle"});
+      const cold=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+      console.log("DIRECT",route,width,cold);if(cold>1)gaps.push([width,cold]);
+    }
   }
   const bad=r.status()>=400||errors.length||gaps.length||!await p.locator("body").innerText();
   if(bad)failed++;
