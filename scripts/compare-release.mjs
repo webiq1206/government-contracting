@@ -1,64 +1,83 @@
-// Run on the isolated browser fixture server only. The captures never use real accounts.
-import { chromium, firefox, webkit } from "playwright";
-import { readdirSync } from "node:fs";
+// Public, read-only smoke test. No cookies or secrets from users. Do not send events.
+import {chromium} from "playwright";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import https from "node:https";
-import http from "node:http";
-// Exercise production Secure session cookies on WebKit using a disposable loopback TLS endpoint.
-const origin = "https://127.0.0.1:3443";
-const tls = https.createServer({key: readFileSync("/tmp/ui-fixture.key"), cert: readFileSync("/tmp/ui-fixture.crt")}, (req,res)=>{
-  const upstream=http.request({host:"127.0.0.1",port:3100,path:req.url,method:req.method,
-    headers:{...req.headers,"x-forwarded-proto":"https","x-forwarded-host":"127.0.0.1:3443"}}, reply=>{
-    res.writeHead(reply.statusCode,reply.headers);
-    reply.pipe(res);
-  });
-  upstream.on("error",()=>res.writeHead(502).end());
-  req.pipe(upstream);
+const phase="after";
+const origin="https://brostco.com";
+const paths=["/","/about","/ai","/compare","/contact","/contract-opportunities","/contract-opportunities/cleaning","/contract-opportunities/construction","/contract-opportunities/it-services","/demo","/get-started","/platform","/pricing-guide","/privacy","/resources","/resources/boise-government-bids","/resources/government-bid-no-bid-checklist","/resources/idaho-government-construction-bids","/resources/idaho-government-contracts","/resources/idaho-janitorial-government-contracts","/resources/idaho-procurement-sources","/resources/proposal-compliance-matrix","/resources/sam-gov-opportunity-search","/resources/subcontractor-quote-request-checklist","/security","/signup","/sitemap","/subcontractors","/terms","/tools","/tools/bid-no-bid","/tools/capability-statement","/tools/compliance-matrix","/login","/forgot-password","/reset-password","/invite"];
+const browser=await chromium.launch();
+const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+const p=await context.newPage();
+p.setDefaultTimeout(15000);
+let clarity=0,ga=0,errors=0,bad=0;
+await context.route("**/*",async r=>{
+ const u=new URL(r.request().url());
+ if(u.hostname.endsWith(".clarity.ms"))clarity++;
+ if(u.hostname.includes("googletagmanager"))ga++;
+ if(u.origin===origin && ["GET","HEAD"].includes(r.request().method()) && r.request().resourceType()!=="media")return r.continue();
+ return r.abort();
 });
-await new Promise(resolve=>tls.listen(3443,"127.0.0.1",resolve));
-tls.unref();
-import { join } from "node:path";
-const ids=JSON.parse(readFileSync('/tmp/ui-fixtures.json','utf8'));
-function walk(dir) {return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(dir,e.name)):e.name==='page.tsx'?[join(dir,e.name)]:[]);}
-const routes=walk('app').map(file=>({file,route:'/'+file.split('/').slice(1,-1).filter(s=>!s.startsWith('(')).join('/')})).filter(x=>!x.route.startsWith('/theme-qa'));
-function resolve(route) {
-  if (route === '/outreach/[id]') return `/outreach/${ids.evidenceMail}`;
-  if (route === '/communications/compose') return `/communications/compose?sub=${ids.sub}&project=${ids.opportunity}&trade=Electrical`;
-  return route.replace('/opportunity/[id]',`/opportunity/${ids.opportunity}`).replace('/subs/[id]',`/subs/${ids.sub}`).replace('/contracts/[id]',`/contracts/${ids.contract}`).replace('/admin/accounts/[id]',`/admin/accounts/${ids.org}`).replace('[token]',ids.vendorToken);
+p.on("pageerror",()=>errors++);
+console.log("SMOKE",phase,browser.version(),paths.length);
+for(const path of paths) {
+  assert(path.startsWith("/") && !path.startsWith("//"));
+  try {
+    clarity=ga=errors=0;
+    const res=await p.goto(origin+path,{waitUntil:"networkidle",timeout:35000});
+    const data=await p.evaluate(()=>{
+      const n=performance.getEntriesByType("navigation")[0];
+      const a=Array.from(document.querySelectorAll("a[href]"));
+      const g=document.querySelector(".bid-stage .bco-button")?.getBoundingClientRect();
+      return [location.pathname,document.title,document.querySelectorAll("h1").length,
+        document.querySelector("link[rel=canonical]")?.href||"",document.querySelector("meta[name=robots]")?.content||"",
+        a.length,document.querySelectorAll("img:not([alt])").length,
+        document.documentElement.scrollWidth-innerWidth,Math.round(n.responseStart),Math.round(n.domContentLoadedEventEnd),
+        Math.round(g?.bottom||0), document.body.innerText.includes("BrostCo reads solicitations"),document.querySelectorAll('script[src*="clarity.ms/tag/"]').length,
+        document.querySelectorAll("script[type='application/ld+json']").length];
+    });
+    let overflow=[];
+    for(const [width,height] of [[320,568],[820,1180],[1440,900],[844,390],[2560,1080]]) {
+      await p.setViewportSize({width,height});
+      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))overflow.push(width);
+    }
+    console.log("LIVE",JSON.stringify([path,res.status(),...data,clarity,ga,errors,overflow]));
+    if(res.status()>=400 || errors || data[7]>1 || overflow.length)bad++;
+    if([403,429].includes(res.status()))break;
+    await p.setViewportSize({width:390,height:844});
+  } catch(e) { bad++;console.log("INTERRUPTED",path,e.name); }
 }
-
-const engine=process.argv[2], browser=await chromium.launch({channel:engine});
-console.log("ENGINE",engine,browser.version());
-const settings={ignoreHTTPSErrors:true,viewport:{width:390,height:844},reducedMotion:"reduce"};
-const account=await browser.newContext(settings),guest=await browser.newContext(settings);
-for (const c of [account,guest]) await c.route("**/*",r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-const privatePage=await account.newPage(),publicPage=await guest.newPage();
-await privatePage.goto(origin+"/login",{waitUntil:"networkidle"});
-await privatePage.getByLabel("Email",{exact:true}).fill("ui-owner@example.test");
-await privatePage.getByLabel("Password",{exact:true}).fill("DisposableUiAudit123!");
-await privatePage.getByRole("button",{name:"Sign in",exact:true}).click();
-await privatePage.waitForURL("**/today",{waitUntil:"networkidle"});
-
-
-let failed=0;
-for(const {file,route} of routes.sort((a,b)=>a.route.localeCompare(b.route))){
- const p=await (file.includes("(dash)")||file.includes("(account)")?account:guest).newPage();
- const errors=[];p.on('pageerror',e=>errors.push(e.name));
- const gaps=[];
- try{
-  const r=await p.goto(origin+resolve(route),{waitUntil:"networkidle",timeout:30000});
-  for(const [width,height] of [[360,740],[640,450],[1366,768]]){
-    await p.setViewportSize({width,height});
-    const x=await p.evaluate(async()=>{await new Promise(a=>requestAnimationFrame(()=>requestAnimationFrame(a)));return document.documentElement.scrollWidth-window.innerWidth;});
-    if(x>1)gaps.push([width,x]);
-  }
-  const bad=r.status()>=400||errors.length||gaps.length||!await p.locator("body").innerText();
-  if(bad)failed++;
-  console.log("BRAND",JSON.stringify([route,r.status(),gaps,errors,!!bad]));
- }catch(e){console.log("INTERRUPTED",route,e.name);failed++}
- await p.close().catch(()=>{});
+for(const path of ["/today","/admin/health","/communications/history","/settings/integrations"]){
+  const res=await p.goto(origin+path,{waitUntil:"domcontentloaded"});
+  const target=new URL(p.url());
+  console.log("ACCESS",path,res.status(),target.pathname,target.searchParams.get("next")===path);
+  if(target.pathname!=="/login")bad++;
 }
-await browser.close();tls.close();
-console.log("REVIEW",failed);
-assert.equal(failed,0);
+await p.goto(origin+"/",{waitUntil:"networkidle"});
+const newCopy=await p.getByText("BrostCo reads solicitations",{exact:false}).first().isVisible();
+console.log("NEW_COPY",newCopy);
+if(!newCopy)bad++;
+const panel=p.locator('[aria-label="Optional analytics"]');
+await panel.getByRole("button",{name:"Decline",exact:true}).click();
+await p.reload({waitUntil:"networkidle"});
+assert.equal(await p.locator('script[src*="clarity.ms/tag/"]').count(),0);
+console.log("PRIVACY declined and reloaded");
+await p.getByRole("button",{name:"Analytics preferences",exact:true}).first().click();
+await panel.getByRole("button",{name:"Allow analytics",exact:true}).click();
+await p.locator("script#microsoft-clarity").waitFor({state:"attached"});
+assert.equal(await p.locator("script#microsoft-clarity").count(),1);
+console.log("PRIVACY single grant");
+for(const path of ["/signup","/contact","/login","/tools/capability-statement","/today"]){
+ await p.goto(origin+path,{waitUntil:"networkidle"});
+ assert.equal(await p.locator('script[src*="clarity.ms/tag/"]').count(),0);
+ console.log("PRIVACY excluded",path);
+}
+await p.goto(origin+"/",{waitUntil:"networkidle"});
+const b=await p.getByRole("button",{name:"Analytics preferences",exact:true}).first();
+await b.click();
+await panel.getByRole("button",{name:"Decline",exact:true}).click();
+await p.waitForLoadState("networkidle");
+await p.locator('script[src*="clarity.ms/tag/"]').waitFor({state:"detached"});
+console.log("PRIVACY withdrawal");
+await browser.close();
+console.log("LIVE_FAILURES",bad);
+assert.equal(bad,0);
