@@ -209,7 +209,7 @@ export async function subcontractorMetrics(from: Date | null, to: Date | null): 
           and ($3::timestamptz is null or c.created_at <  $3::timestamptz)
      )
      select count(*)::int as sends,
-            count(*) filter (where delivery_state <> 'bounced' and (delivery_state = 'delivered' or opened_at is not null or clicked_at is not null or replied_at is not null))::int as confirmed,
+            count(*) filter (where delivery_state in ('sent','delivered') and (opened_at is not null or clicked_at is not null or replied_at is not null))::int as confirmed,
             count(*) filter (where delivery_state = 'bounced')::int as refused,
             count(*) filter (where replied_at is not null)::int as replied
        from sent`,
@@ -246,23 +246,15 @@ export async function subcontractorMetrics(from: Date | null, to: Date | null): 
   return [
     metric(
       "sub_confirmed_delivery_rate",
-      "Confirmed as reaching somebody",
+      "Email activity recorded",
       "percent",
       share(n(r?.confirmed), sends),
       "Nothing was sent in this period.",
       {
-        formula: "Outbound emails with positive evidence of arrival (opened, clicked, or replied to), over all outbound emails.",
+        formula: "Sends with an open, click or reply signal, divided by all recorded sends to subcontractors.",
         sources: ["Communications"],
-        /*
-         * The honest framing, and the reason there is no single "delivery
-         * rate" here. Handing a message to the provider without error is not
-         * evidence anybody received it, and the rest of this product refuses
-         * to claim otherwise. Reporting one number would either overstate by
-         * counting sent as delivered, or understate by treating every quiet
-         * send as a failure.
-         */
         inclusion:
-          "A send that left without error is not counted here: that is not evidence anyone received it. A delivery event, open, click or reply counts unless the message bounced.",
+          "The numerator excludes bounced and deferred messages. Scanners can trigger activity. Delivery and readership remain unverified.",
       },
       { have: n(r?.confirmed), need: sends }
     ),

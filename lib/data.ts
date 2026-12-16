@@ -1889,7 +1889,7 @@ export async function templateSendStats(): Promise<Record<string, TemplateCounts
        end as slug,
        count(*)::int as sent,
        count(*) filter (where c.delivery_state = 'delivered')::int as delivered,
-       count(*) filter (where c.opened_at is not null)::int as opened,
+       count(*) filter (where c.delivery_state <> 'bounced' and c.opened_at is not null)::int as opened,
        count(*) filter (where c.replied_at is not null)::int as replied,
        count(*) filter (where c.delivery_state = 'bounced')::int as bounced,
        max(c.created_at) as last_sent_at

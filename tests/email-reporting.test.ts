@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   bouncedEmailSql,
-  deliveredEmailSql,
+  messageActivitySql,
   failedEmailSql,
   neverSentEmailSql,
   sentEmailSql,
@@ -30,10 +30,11 @@ describe("email reporting predicates", () => {
     expect(squash(bouncedEmailSql())).toContain("delivery_state = 'bounced'");
   });
 
-  it("treats a provider handoff as a send, and engagement as delivery", () => {
+  it("treats a provider handoff as a send, and engagement as activity", () => {
     expect(squash(sentEmailSql())).toContain("in ('sent', 'delivered', 'bounced', 'deferred')");
-    expect(squash(deliveredEmailSql())).toContain("opened_at is not null");
-    expect(squash(deliveredEmailSql())).toContain("replied_at is not null");
+    expect(squash(messageActivitySql())).not.toContain("delivery_state = 'delivered'");
+    expect(squash(messageActivitySql())).toContain("opened_at is not null");
+    expect(squash(messageActivitySql())).toContain("replied_at is not null");
   });
 
   it("is an OR of two predicates, so callers must wrap it", () => {

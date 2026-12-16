@@ -56,7 +56,7 @@ describe("opportunity communication evidence", () => {
   it("requires recorded delivery evidence instead of inferring it from a send", () => {
     const sent = { ...row, provider: "gmail", delivery_state: "sent" };
     expect(renderToStaticMarkup(<OpportunityMessageHistory messages={[sent]} />)).toContain("Sent, no confirmation yet");
-    expect(renderToStaticMarkup(<OpportunityMessageHistory messages={[{ ...sent, delivery_state: "delivered" }]} />)).toContain("Delivery confirmation recorded.");
+    expect(renderToStaticMarkup(<OpportunityMessageHistory messages={[{ ...sent, delivery_state: "delivered" }]} />)).toContain("Historical label only. No delivery confirmation recorded.");
   });
   it("keeps empty and missing evidence explicit and uses native keyboard disclosures", () => {
     expect(renderToStaticMarkup(<OpportunityMessageHistory messages={[]} />)).toContain("No message or call details were loaded");

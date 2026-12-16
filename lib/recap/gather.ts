@@ -18,7 +18,7 @@ import { BID_OPPORTUNITY_SQL, BID_OPPORTUNITY_O_SQL } from "../domain/opportunit
 import { query, queryOne } from "../db";
 import { currentProviderFacts } from "../ai/provider-facts";
 import type { ProviderStatusFact } from "../domain/provider-status-line";
-import { failedEmailSql, sentEmailSql } from "../domain/email-reporting";
+import { failedEmailSql, sentEmailSql, messageActivitySql } from "../domain/email-reporting";
 import { clipText } from "../domain/clip";
 import { TRIAGE_WHERE_SQL, WORKABLE_CALL_CARD_SQL } from "../data";
 import type {
@@ -101,8 +101,8 @@ export async function gatherRecapFacts(input: GatherInput): Promise<RecapFacts> 
       `select
          count(*) filter (where ${sentEmailSql()})::int as sent,
          count(*) filter (
-           where c.direction = 'outbound' and c.channel = 'email' and c.delivery_state = 'delivered'
-         )::int as delivered,
+           where ${messageActivitySql()}
+         )::int as activity,
          count(*) filter (where ${FAILED_SEND_SQL})::int as failed,
          count(*) filter (where c.direction = 'inbound' and c.channel = 'email')::int as replies,
          count(*) filter (where c.channel = 'note')::int as notes
@@ -493,7 +493,8 @@ export async function gatherRecapFacts(input: GatherInput): Promise<RecapFacts> 
     opportunitiesDiscovered: num(opportunityCounts?.discovered),
     decisionsMade: num(exactCounts?.decisions),
     outreachSent: num(comms?.sent),
-    outreachDelivered: num(comms?.delivered),
+    outreachDelivered: 0, // Legacy key. Historical labels are not receipts.
+    outreachActivity: num(comms?.activity),
     outreachFailed: num(comms?.failed),
     repliesReceived: num(comms?.replies),
     repliesNeedingReview: num(exactCounts?.replies_needing_review),

@@ -647,9 +647,9 @@ function Deliverability({ rates }: { rates: ReturnType<typeof deliverability> })
       </div>
       <dl className="space-y-3">
         <Rate
-          label="Delivery or activity recorded"
+          label="Email activity recorded"
           value={formatRate(rates.deliveryRate)}
-          note="Delivery or engagement evidence was recorded. Unconfirmed sends are not necessarily failures."
+          note="Open, click or reply signals. Scanners can trigger activity. Delivery and readership remain unverified."
         />
         <Rate
           label="Answered"

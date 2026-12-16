@@ -415,6 +415,7 @@ export interface RecapTotals {
   decisionsMade: number;
   outreachSent: number;
   outreachDelivered: number;
+  outreachActivity?: number;
   outreachFailed: number;
   repliesReceived: number;
   repliesNeedingReview: number;

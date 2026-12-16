@@ -35,15 +35,15 @@ export function OpportunityMessageHistory({ messages }: { messages: OppSubCommRo
               <p className="mt-2 whitespace-pre-wrap">{message.body || "Message text was not saved."}</p>
               {message.channel === "email" && <>
                 <p className="mt-2 text-slate-600">
-                  {message.delivery_state === "delivered" && message.provider
-                    ? "Delivery confirmation recorded."
-                    : "No delivery confirmation recorded."}
+                  {message.direction === "outbound" && (message.delivery_state === "delivered"
+                    ? "Historical label only. No delivery confirmation recorded."
+                    : "No delivery confirmation recorded.")}
                 </p>
                 {message.replied_at && <p className="mt-1">Reply recorded: {exactTime(message.replied_at)}</p>}
                 {message.follow_up_at && <p className="mt-1">Saved follow-up time: {exactTime(message.follow_up_at)}. This does not confirm that a follow-up was sent.</p>}
                 <details className="mt-2">
                   <summary className="min-h-11 cursor-pointer py-3 text-slate-600">Message evidence</summary>
-                  <p className="mt-1">Recorded delivery status: {message.delivery_state || "Unknown"}</p>
+                  <p className="mt-1">Saved status: {message.delivery_state === "delivered" ? "Historical delivery label, unverified" : message.delivery_state || "Unknown"}</p>
                   <p>Mail service: {message.provider || "Not recorded"}</p>
                   <p>Mail service message ID: {message.gmail_message_id || "Not recorded"}</p>
                   {message.opened_at && <p>Open signal: {exactTime(message.opened_at)}. Automated mail scanners can create this signal.</p>}

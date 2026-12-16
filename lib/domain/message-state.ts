@@ -49,7 +49,7 @@ export const MESSAGE_STATE_LABEL: Record<MessageState, string> = {
   replied: "They replied",
   clicked: "Link activity recorded",
   opened: "Open activity recorded",
-  delivered: "Delivered",
+  delivered: "Historical delivery label",
   sent: "Sent, no confirmation yet",
   delayed: "Delayed, still trying",
   bounced: "Delivery rejected",
@@ -65,11 +65,11 @@ export const MESSAGE_STATE_MEANING: Record<MessageState, string> = {
   attempting: "A provider attempt was recorded. Do not resend without checking Gmail Sent.",
   unknown: "The provider outcome could not be confirmed. Check Gmail Sent; this request will not be replayed.",
   received: "They wrote to you.",
-  replied: "They answered this message.",
+  replied: "A reply was recorded. Review the message before counting it as a quote.",
   clicked: "A link request was recorded. Automated security checks can cause this; it does not prove a person read the email.",
   opened: "An open event was recorded. Image proxies and automated checks can cause this; it does not prove a person read the email.",
-  delivered: "Their server accepted it. Whether anyone read it is unknown.",
-  sent: "It left here. Their server has not confirmed either way yet.",
+  delivered: "Older tracking events could set this label. No separate recipient server receipt is available.",
+  sent: "A send was recorded. Check the provider record for the handoff. Recipient server acceptance is unknown.",
   delayed: "Their server is not accepting it yet. Delivery is still being retried.",
   bounced: "A permanent delivery rejection was recorded. Review the saved reason; it does not always mean the address is invalid.",
   blocked: "Their server refused it on policy grounds. The address may be fine.",
@@ -145,7 +145,7 @@ export function messageState(m: MessageRow): MessageState {
   if (ds === "held") return "held";
   if (ds === "bounced") return looksBlocked(m.delivery_detail) ? "blocked" : "bounced";
   if (ds === "deferred") return "delayed";
-  if (m.provider === null) return "unknown";
+  if (m.provider === null || m.provider === "" || !["sent", "delivered"].includes(ds)) return "unknown";
 
   if (m.replied_at) return "replied";
   if (m.clicked_at) return "clicked";

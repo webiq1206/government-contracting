@@ -453,14 +453,14 @@ export function deliverability(messages: CentreMessage[]): Deliverability {
     };
   }
 
-  const arrived = outbound.filter((m) => ["delivered", "opened", "clicked", "replied"].includes(m.state)).length;
+  const activity = outbound.filter((m) => ["opened", "clicked", "replied"].includes(m.state)).length;
   const bounced = outbound.filter((m) => m.state === "bounced").length;
   const blocked = outbound.filter((m) => m.state === "blocked").length;
   const replied = messages.filter((m) => isGenuineReply(m)).length;
 
   return {
     sent,
-    deliveryRate: arrived / sent,
+    deliveryRate: activity / sent,
     responseRate: Math.min(1, replied / sent),
     bounceRate: bounced / sent,
     blocked,

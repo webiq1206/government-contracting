@@ -873,12 +873,9 @@ async function captureReplyInOrg(input: CaptureReplyInput): Promise<CaptureReply
 
   await query(`update communications set subcontractor_id=$3, meta=meta || $4::jsonb
     where id=$1 and org_id=$2`, [inbound.id, orgId, subId, JSON.stringify(meta)]);
-  // A reply is the strongest proof of delivery there is, so the stored state
-  // follows the evidence. Nothing else ever wrote `delivered`, which left the
-  // "confirmed delivered" count at zero on every surface that showed it.
+  // Keep response and transport evidence independent, including for historical sends.
   await query(`update communications
-                  set replied_at = now(),
-                      delivery_state = case when delivery_state = 'sent' then 'delivered' else delivery_state end
+                  set replied_at = now()
                 where id::text=$1 and org_id=$2 and opportunity_id=$3`,
     [comm.id, orgId, comm.opportunity_id]);
 

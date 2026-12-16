@@ -9,15 +9,14 @@
  *
  * The states below are deliberately arranged around one rule: NEVER claim a
  * message reached somebody without evidence. A successful send is `sent` and
- * stays `sent`. Only a signal that could not exist unless a human received it
- * (an open, a click, a reply) promotes a message to `delivered`, and only a
- * bounce demotes it. Everything else stays honestly unknown.
+ * stays `sent`. Neither tracking requests nor replies are delivery receipts.
+ * Old delivered values can originate from these signals. Keep their provenance explicit.
  */
 
 export type DeliveryState =
   /** Handed to the provider without error. NOT proof anyone received it. */
   | "sent"
-  /** Positive evidence it arrived: opened, clicked, or replied to. */
+  /** Legacy state that could be written by tracking requests. */
   | "delivered"
   /** Delivery refused or unresolved; further sends require review. Not proof the mailbox does not exist. */
   | "bounced"
@@ -33,7 +32,8 @@ export type DeliveryState =
    * and nobody is waiting to send it, so it is neither a failure nor a
    * draft, and a day of these is not a day of mail that vanished.
    */
-  | "held";
+  | "held"
+  | "queued" | "attempting" | "unknown";
 
 /** A bounce notice parsed out of a delivery-status report. */
 export interface BounceReport {
@@ -225,13 +225,12 @@ export function deliveryStateFor(comm: {
     stored === "failed" ||
     stored === "deferred" ||
     stored === "draft" ||
-    stored === "held"
+    stored === "held" || stored === "queued" || stored === "attempting" || stored === "unknown"
   ) {
     return stored;
   }
-  if (comm.replied_at || comm.clicked_at || comm.opened_at) return "delivered";
   if (stored === "delivered") return "delivered";
-  return "sent";
+  return stored === "sent" ? "sent" : "unknown";
 }
 
 /** Plain-English label + whether it needs attention, for the UI. */
@@ -241,10 +240,15 @@ export function describeDeliveryState(state: DeliveryState): {
   attention: boolean;
 } {
   switch (state) {
+    case "queued":
+      return {label:"Queued", detail:"Waiting for a provider attempt.", attention:false};
+    case "attempting":
+    case "unknown":
+      return {label:"Outcome unconfirmed", detail:"Check the sending mailbox before retrying.", attention:true};
     case "delivered":
       return {
-        label: "Delivered",
-        detail: "They opened, clicked or replied, so this reached them.",
+        label: "Historical delivery label",
+        detail: "This label could come from tracking activity. Recipient server acceptance is unverified.",
         attention: false,
       };
     case "bounced":
