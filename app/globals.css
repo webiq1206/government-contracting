@@ -720,6 +720,12 @@ html:has([data-app-shell]) body {
   outline-offset: 2px;
 }
 
+/* Tab navigation must clear the marketing header and the mobile bid bar.
+   Limit the inset in short landscape views. Touch scrolling stays native. */
+:is(a, button, summary, [tabindex]):focus-visible {
+  scroll-margin-block: min(108px, 25dvh) min(90px, 25dvh);
+}
+
 /* A wide tablet is still operated by touch even when its layout has crossed
    the desktop breakpoint. Restore the declared touch floor after responsive
    desktop utilities compact controls. */

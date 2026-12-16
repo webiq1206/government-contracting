@@ -8,6 +8,7 @@ import {
   searchKnowledge,
   searchTerms,
   settingNotes,
+  settingLinkLabel,
   stepSkipped,
   stepStatus,
   stepViews,
@@ -294,6 +295,36 @@ describe("the settings a step is actually using", () => {
       ctx({ thresholds: { pursueMin: null, reviewMin: null, autoDismissHours: null } })
     );
     expect(notes[0].text).toContain("not recorded");
+  });
+
+  it("distinguishes overdue reviews from automatic dismissal", () => {
+    const [timer, bands] = settingNotes(step("decided"), ctx());
+    expect(timer.href).toBe("/settings/rules#archive");
+    expect(timer.text).toContain("72 hours");
+    expect(timer.text).toContain("stay in your queue");
+    expect(bands.href).toBe("/settings/profile#scoring");
+    expect(settingLinkLabel(bands.href)).toBe("View scoring settings");
+    const [enabled] = settingNotes(step("decided"), ctx({
+      rules: { ...DEFAULT_RULES, auto_dismiss_review: true },
+    }));
+    expect(enabled.text).toContain("after a warning");
+  });
+
+  it("directs an incomplete profile to setup without inventing a review window", () => {
+    const [timer, bands] = settingNotes(step("decided"), ctx({
+      thresholds: { pursueMin: null, reviewMin: null, autoDismissHours: null },
+    }));
+    expect(bands.href).toBe("/settings/profile");
+    expect(settingLinkLabel(bands.href)).toBe("View company profile");
+    expect(timer.text).not.toContain("hours");
+  });
+
+  it("does not promise calls when both follow-up channels are off", () => {
+    const notes = settingNotes(step("emailed"), ctx({
+      rules: { ...DEFAULT_RULES, followup_max: 0, calls_enabled: false },
+    }));
+    expect(notes[0].text).toContain("both off");
+    expect(notes[0].text).not.toContain("lead to a call");
   });
 
   it("gives every note somewhere to change the setting", () => {

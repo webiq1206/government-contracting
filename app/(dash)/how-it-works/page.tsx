@@ -25,6 +25,7 @@ import {
   searchKnowledge,
   stepSkipped,
   stepViews,
+  settingLinkLabel,
   type Article,
   type Evidence,
   type EvidenceKey,
@@ -561,7 +562,7 @@ function StepRow({
           <p key={note.text} className="mt-1.5 text-sm leading-relaxed text-foreground">
             {note.text}{" "}
             <Link href={note.href} className="font-medium text-accent hover:underline">
-              Change it
+              {settingLinkLabel(note.href)}
             </Link>
           </p>
         ))}

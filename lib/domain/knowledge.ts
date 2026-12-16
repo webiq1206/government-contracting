@@ -283,7 +283,7 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
     phase: "find",
     name: "Decide: pursue or pass",
     owner: "you",
-    what: "Borderline opportunities need your judgment. Decide from Today or the Review Queue, or open the opportunity to read the Bid Brief first. If you do nothing before the timer ends, Brost Co auto-dismisses it so the queue stays clean.",
+    what: "Decide from Today or the Review Queue, or open the opportunity to read the Bid Brief. Your archive rules determine what happens if the review window passes.",
     next: "Pursue starts analysis, pricing research, and subcontractor sourcing automatically.",
     trigger: { kind: "person", verb: "an opportunity scores in your review band" },
     input: "The score breakdown, the deadline, and the brief.",
@@ -647,6 +647,18 @@ export interface StepStatus {
   detail: string;
 }
 
+export function settingLinkLabel(href: string): string {
+  switch (href) {
+    case "/settings/profile": return "View company profile";
+    case "/settings/profile#scoring": return "View scoring settings";
+    case "/settings/rules#archive": return "View archive rules";
+    case "/settings/rules#lead-time": return "View lead time";
+    case "/settings/rules#outreach": return "View outreach rules";
+    case "/settings/rules#calls": return "View call rules";
+    default: return "View settings";
+  }
+}
+
 export interface SettingNote {
   text: string;
   href: string;
@@ -789,9 +801,9 @@ export function triggerText(
 }
 
 const SETTING_HREF: Record<SettingKey, string> = {
-  thresholds: "/settings/profile#thresholds",
-  review_timer: "/settings/profile#thresholds",
-  lead_time: "/settings/rules",
+  thresholds: "/settings/profile#scoring",
+  review_timer: "/settings/rules#archive",
+  lead_time: "/settings/rules#lead-time",
   followup: "/settings/rules#outreach",
   batch: "/settings/rules#outreach",
   call_hours: "/settings/rules#calls",
@@ -820,22 +832,24 @@ export function settingNotes(step: WorkflowStep, ctx: KnowledgeContext): Setting
         const pursue = ctx.thresholds.pursueMin;
         const review = ctx.thresholds.reviewMin;
         out.push({
-          href,
+          href: pursue == null || review == null ? "/settings/profile" : href,
           text:
             pursue == null || review == null
-              ? "Your pursue and review score thresholds are not recorded on this account, so the tier an opportunity lands in cannot be explained here."
+              ? "The score thresholds are not recorded here. Check the company profile before relying on automatic decisions."
               : `Your thresholds: ${pursue} and above is pursued automatically, ${review} to ${pursue - 1} waits for your decision, below ${review} is set aside.`,
         });
         break;
       }
       case "review_timer": {
         const h = ctx.thresholds.autoDismissHours;
+        const windowText = h != null && Number.isFinite(h) && h > 0
+          ? `The review window is ${hours(h)}. `
+          : "";
         out.push({
           href,
-          text:
-            h == null
-              ? "How long a borderline opportunity waits for your decision is not recorded on this account."
-              : `Your timer: a borderline opportunity waits ${hours(h)} for your decision before it is auto-dismissed.`,
+          text: windowText + (r.auto_dismiss_review
+            ? "Automatic dismissal is on. Overdue reviews can be archived after a warning."
+            : "Automatic dismissal is off. Overdue reviews stay in your queue for a decision."),
         });
         break;
       }
@@ -853,7 +867,7 @@ export function settingNotes(step: WorkflowStep, ctx: KnowledgeContext): Setting
           href,
           text:
             r.followup_max === 0
-              ? `Your follow-up rule: no follow-up is sent. One email goes out and a silent subcontractor is left for a call.`
+              ? (r.calls_enabled ? "After the initial email, no follow-up is sent by email. An unanswered request can still lead to a call." : "Email follow-ups and calls are both off.")
               : `Your follow-up rule: ${hours(r.followup_hours)} after the first email, and at most ${r.followup_max} follow-up${r.followup_max === 1 ? "" : "s"} per subcontractor per opportunity.`,
         });
         break;

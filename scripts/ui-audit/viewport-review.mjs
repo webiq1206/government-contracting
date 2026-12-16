@@ -149,6 +149,51 @@ for (const engine of [chromium, firefox, webkit]) {
     if (frames.some(([over,rail,detail])=>over>1 || rail<1 || rail>400 || detail<300))
       issues.push([engine.name(),"/contracts","resize",frames]);
     await contracts.close();
+    // Use real Tab actions so native scroll and the sticky header or bottom
+    // navigation settle before checking focus. Do not activate any controls.
+    const demoIds = JSON.parse(readFileSync("/tmp/ui-fixtures.json", "utf8"));
+    for (const [url, width, height] of [
+      ["/sitemap",1440,900],
+      ["/opportunity/"+demoIds.opportunity,390,844],
+    ]) {
+      const view = await context.newPage();
+      await view.setViewportSize({width,height});
+      const result = await view.goto(origin+url, {waitUntil:"networkidle"});
+      assert.equal(result.status(),200);
+      assert.equal(new URL(view.url()).pathname,url);
+      const seen = new Set();
+      const obscured = [];
+      for (let i=0; i<110; i++) {
+        await view.keyboard.press("Tab");
+        const check = await view.evaluate(async () => {
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+          const target = document.activeElement;
+          if (!target || target===document.body) return null;
+          const rect = target.getBoundingClientRect();
+          const x = rect.left + rect.width/2, y = rect.top + rect.height/2;
+          const cover = document.elementFromPoint(x,y);
+          let hidden = false;
+          if (cover && !target.contains(cover) && !cover.contains(target)) {
+            for(let node = cover; node && !node.contains(target); node=node.parentElement) {
+              if (["fixed","sticky"].includes(getComputedStyle(node).position)) {
+                hidden = true;
+                break;
+              }
+            }
+          }
+          return [Array.from(document.querySelectorAll("*")).indexOf(target), hidden,
+            target.tagName, Math.round(y)];
+        });
+        if(!check || seen.has(check[0])) break;
+        seen.add(check[0]);
+        if(check[1])obscured.push(check.slice(2));
+      }
+      const key = width===390 ? "opportunity" : "sitemap";
+      console.log("FOCUS_CHECK",engine.name(),key,seen.size,JSON.stringify(obscured));
+      if (seen.size<2 || obscured.length) issues.push([engine.name(),key,"focus",seen.size,obscured]);
+      await view.close();
+    }
+
     for (const [from,to] of Object.entries({"/admin":"/admin/accounts","/automation":"/agents","/email-log":"/communications","/opportunities":"/pipeline","/settings":"/settings/profile"})) {
       const aliasPage=await context.newPage();
       aliasPage.on("pageerror",err=>issues.push([engine.name(),from,err.message.slice(0,150)]));
