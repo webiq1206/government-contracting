@@ -1,7 +1,7 @@
 // Public, read-only smoke test. No cookies or secrets from users. Do not send events.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
-const phase="css";
+const phase="tab";
 const origin="https://brostco.com";
 const paths=["/","/about","/ai","/compare","/contact","/contract-opportunities","/contract-opportunities/cleaning","/contract-opportunities/construction","/contract-opportunities/it-services","/demo","/get-started","/platform","/pricing-guide","/privacy","/resources","/resources/boise-government-bids","/resources/government-bid-no-bid-checklist","/resources/idaho-government-construction-bids","/resources/idaho-government-contracts","/resources/idaho-janitorial-government-contracts","/resources/idaho-procurement-sources","/resources/proposal-compliance-matrix","/resources/sam-gov-opportunity-search","/resources/subcontractor-quote-request-checklist","/security","/signup","/sitemap","/subcontractors","/terms","/tools","/tools/bid-no-bid","/tools/capability-statement","/tools/compliance-matrix","/login","/forgot-password","/reset-password","/invite"];
 const browser=await chromium.launch();
@@ -78,6 +78,29 @@ await panel.getByRole("button",{name:"Decline",exact:true}).click();
 await p.waitForLoadState("networkidle");
 await p.locator('script[src*="clarity.ms/tag/"]').waitFor({state:"detached"});
 console.log("PRIVACY withdrawal");
+await p.setViewportSize({width:1440,height:900});
+await p.goto(origin+"/sitemap",{waitUntil:"networkidle"});
+const seen=new Set();
+let found=false,blocked=0,styled=0;
+for(let i=0;i<115;i++){
+ await p.keyboard.press("Tab");
+ const result=await p.evaluate(async()=>{
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   const e=document.activeElement;
+   if(!e||e===document.body)return null;
+   const rect=e.getBoundingClientRect();
+   const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+   const style=getComputedStyle(e);
+   return [Array.from(document.querySelectorAll('*')).indexOf(e),e.innerText?.includes("Getting started"),!!hit&&!hit.contains(e)&&!e.contains(hit),style.scrollMarginTop,style.scrollMarginBottom];
+ });
+ if(!result||seen.has(result[0]))break;
+ seen.add(result[0]);
+ if(result[1])found=true;
+ if(result[2])blocked++;
+ if(result[3]==="108px"&&result[4]==="90px")styled++;
+}
+console.log("PRIVACY Sitemap keyboard",seen.size,found,blocked,styled);
+if(!found||blocked>0||styled===0)bad++;
 await browser.close();
 console.log("LIVE_FAILURES",bad);
 assert.equal(bad,0);
