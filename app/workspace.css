@@ -59,3 +59,16 @@ nav[aria-label="Quick navigation"] a[aria-current=page]{background:rgb(var(--acc
  .auth-split .auth-form{padding:24px;background:rgb(var(--surface));box-shadow:var(--lift);border-radius:16px;border:1px solid rgb(var(--border))}
  .auth-split .auth-hero-story{border-left:3px solid #a2efdb;padding-left:24px}
 }
+
+/* Shared layout for workspace priorities on narrow screens and at high zoom. */
+.focused-today :is(h2,p,a,dd){overflow-wrap:anywhere}
+.focused-today [data-upcoming-task]>span:first-child{flex:1 1 14rem}
+.focused-today [data-next-task]>.btn-primary{white-space:normal;max-width:100%;text-align:center}
+.focused-today .day-priority dd{font-size:1rem}
+.focused-today :is(a,button):focus-visible{outline:2px solid rgb(var(--accent));outline-offset:4px}
+@media(max-width:639px){
+ .focused-today .day-priority>section,.focused-today [data-next-task]{padding:16px}
+ .focused-today [data-next-task]>.btn-primary{width:100%;min-height:48px}
+ .focused-today [data-upcoming-task]{align-items:baseline;gap:8px}
+ .focused-today [data-upcoming-task]>span:first-child{flex-basis:100%}
+}

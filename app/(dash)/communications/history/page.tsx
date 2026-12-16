@@ -30,7 +30,7 @@ export default async function CommunicationsHistory({ searchParams }: {
       <header className="space-y-2">
         <Link href="/communications" className="inline-flex min-h-11 items-center text-sm text-accent">Back to inbox</Link>
         <h1 className="text-2xl font-semibold">Communication history</h1>
-        <p className="text-sm text-muted-foreground">Search by subcontractor, project or message. Sent records include historical sends and bounces. Provider accepted requires a handoff time and a message ID. Legacy delivery labels can come from tracking activity. Inbox placement and readership are unconfirmed.</p>
+        <p className="text-sm text-muted-foreground">Search by subcontractor, project or message. Sent records include historical sends. Check Failed or refused for bounces. Provider accepted requires a handoff time and a message ID. Legacy delivery labels can come from tracking activity. Inbox placement and readership are unconfirmed.</p>
         <Link className="inline-flex min-h-11 items-center text-sm font-medium text-accent" href={opts.project ? `/outreach?project=${encodeURIComponent(opts.project)}` : "/outreach"}>Review outreach by solicitation</Link>
         {opts.sub && <Link href={`/subs/${encodeURIComponent(opts.sub)}`} className="mr-4 text-sm text-accent">Contact record</Link>}
         {opts.project && <Link href={`/opportunity/${encodeURIComponent(opts.project)}`} className="text-sm text-accent">Project record</Link>}

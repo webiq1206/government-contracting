@@ -8,6 +8,7 @@ import { GuideScoreDetails } from "@/components/guide-score-details";
  * pulse sync, optional Claude narration/Q&A, and deep-link arrival context.
  */
 
+import { subscribeWorkspacePulse } from "@/lib/workspace-pulse";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -53,7 +54,7 @@ export function GuideWizard() {
   const askRequest = useRef<AbortController | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusTo = useRef<HTMLElement | null>(null);
-  const fingerprintRef = useRef<string | null>(null);
+  const guideRequest = useRef<AbortController | null>(null);
   const keepStepRef = useRef(false);
   const pendingStepRef = useRef<string | null>(null);
   const openedFromUrl = useRef(false);
@@ -73,10 +74,14 @@ export function GuideWizard() {
 
   const load = useCallback(
     async (opts?: { silent?: boolean; keepStep?: boolean }) => {
+      guideRequest.current?.abort();
+      const request = new AbortController();
+      guideRequest.current = request;
       if (!opts?.silent) setLoading(true);
       setError(null);
       try {
         const res = await fetch(`/api/guide?path=${encodeURIComponent(pathname)}`, {
+          signal: request.signal,
           cache: "no-store",
         });
         const data = (await res.json().catch(() => ({}))) as {
@@ -85,7 +90,9 @@ export function GuideWizard() {
           fingerprint?: string;
           error?: string;
         };
+        if (request.signal.aborted) return;
         if (!res.ok) {
+          setLiveNote(null);
           setError(data.error ?? "Could not load guidance.");
           if (!opts?.silent) {
             setGuide(null);
@@ -97,9 +104,6 @@ export function GuideWizard() {
         setGuide(g);
         setAdapters(data.adapters ?? {});
         if (g) setBadge(g.badgeCount);
-        if (typeof data.fingerprint === "string") {
-          fingerprintRef.current = data.fingerprint;
-        }
         if (!opts?.keepStep && !keepStepRef.current) {
           if (g) applyStepFocus(g, pendingStepRef.current);
           pendingStepRef.current = null;
@@ -109,13 +113,15 @@ export function GuideWizard() {
         setNarration(null);
         setNarrateError(null);
       } catch {
+        if (request.signal.aborted) return;
+        setLiveNote(null);
         setError("Could not load guidance.");
         if (!opts?.silent) {
           setGuide(null);
           setAdapters({});
         }
       } finally {
-        if (!opts?.silent) setLoading(false);
+        if (!request.signal.aborted) { guideRequest.current = null; setLoading(false); }
       }
     },
     [pathname, applyStepFocus]
@@ -134,7 +140,6 @@ export function GuideWizard() {
         const data = (await res.json()) as { badgeCount?: number; fingerprint?: string };
         if (cancelled) return;
         setBadge(Number(data.badgeCount ?? 0));
-        if (typeof data.fingerprint === "string") fingerprintRef.current = data.fingerprint;
       } catch {
         /* ignore */
       }
@@ -190,53 +195,35 @@ export function GuideWizard() {
       setGuide(null);
       setAdapters({});
       setLiveNote(null);
-      fingerprintRef.current = null;
+      guideRequest.current?.abort();
     }
-    return () => { askRequest.current?.abort(); askRequest.current = null; };
+    return () => { guideRequest.current?.abort(); askRequest.current?.abort(); askRequest.current = null; };
   }, [pathname, open]);
 
   useEffect(() => {
     if (!open) return;
-    let stopped = false;
-
-    async function pulse(): Promise<string | null> {
-      try {
-        const res = await fetch("/api/today/pulse", { cache: "no-store" });
-        if (!res.ok) return null;
-        const data = (await res.json()) as { fingerprint?: string };
-        return data.fingerprint ?? null;
-      } catch {
-        return null;
-      }
-    }
-
-    async function tick() {
-      const fp = await pulse();
-      if (stopped || fp == null) return;
-      if (fingerprintRef.current == null) {
-        fingerprintRef.current = fp;
+    // Guide bundles (particularly contract guides) use a different fingerprint
+    // format. Compare only consecutive samples from the same endpoint.
+    let prior: string | undefined;
+    let disposed = false;
+    const unsubscribe = subscribeWorkspacePulse((value) => {
+      if (value === null) {
+        setLiveNote("Live updates unavailable. Reopen the guide to reload it.");
         return;
       }
-      if (fp !== fingerprintRef.current) {
-        setLiveNote("Workspace updated. Refreshing guidance…");
-        keepStepRef.current = true;
-        await load({ silent: true, keepStep: true });
-        router.refresh();
+      setLiveNote(note => note?.startsWith("Live updates unavailable") ? null : note);
+      if (prior === undefined) { prior = value; return; }
+      if (prior === value || guideRequest.current) return;
+      prior = value;
+      setLiveNote("Workspace updated. Refreshing guidance…");
+      keepStepRef.current = true;
+      void load({ silent: true, keepStep: true }).then(() => {
+        if (disposed) return;
+        if (pathname !== "/today") router.refresh();
         trackClientEvent("guide_live_refresh", { path: pathname });
-      }
-    }
-
-    void tick();
-    const timer = window.setInterval(() => void tick(), 30_000);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void tick();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      stopped = true;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
+      });
+    });
+    return () => { disposed = true; unsubscribe(); };
   }, [open, load, router, pathname]);
 
   useEffect(() => {

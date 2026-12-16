@@ -94,7 +94,7 @@ export default async function PlatformHealthPage() {
       <PageFrame
         breadcrumbs={[{ label: "Platform admin" }]}
         title="System health"
-        explanation={`Every service, every tenant, over the last ${WINDOW_HOURS} hours. This is the platform, not one account.`}
+        explanation={`Service status and customer impact across all accounts in the last ${WINDOW_HOURS} hours.`}
         status={`${platform.headline} · read at ${refreshedLabel(refreshedAt)}`}
       />
       <div className="scroll-thin flex-1 space-y-6 overflow-y-auto p-5">
@@ -116,18 +116,20 @@ export default async function PlatformHealthPage() {
             </h2>
             <p className="min-w-0 flex-1 text-sm text-foreground">{platform.detail}</p>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Read at {refreshedLabel(refreshedAt)}. Nothing on this page updates on its own;
-            reload it to ask again.
-          </p>
+          <nav aria-label="System health actions" className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+            <a className="btn-ghost min-h-11" href="/admin/health">Refresh status</a>
+            {incidents.length > 0 && <a className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline" href="#platform-incidents">Review incident groups ({incidents.length})</a>}
+            <a className="inline-flex min-h-11 items-center text-accent hover:underline" href="#platform-services">Check services</a>
+            <Link className="inline-flex min-h-11 items-center text-accent hover:underline" href="/admin/audit">Audit history</Link>
+          </nav>
         </section>
 
         {/* 4. Who and what is affected. */}
         <section aria-labelledby="platform-impact">
           <h2 id="platform-impact" className="label mb-2">
-            What is behind it
+            Customer impact
           </h2>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Impact
               label="Accounts with failures"
               value={impact.orgsAffected}
@@ -142,9 +144,7 @@ export default async function PlatformHealthPage() {
             />
           </dl>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Counted across every tenant, because the question here is how large a failure is
-            rather than whose it is. Unscored and waiting counts include work that is simply
-            new, so they matter as a trend more than as a number.
+            Unscored opportunities and pending outreach include new work. Review incidents to identify confirmed failures.
           </p>
         </section>
 
@@ -152,7 +152,7 @@ export default async function PlatformHealthPage() {
         {incidents.length > 0 && (
           <section aria-labelledby="platform-incidents" className="space-y-2">
             <h2 id="platform-incidents" className="label">
-              Incidents, grouped by cause across every account
+              Incidents by cause
             </h2>
             {failures.truncated && (
               <p className="text-xs text-review">

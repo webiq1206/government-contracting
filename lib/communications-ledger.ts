@@ -62,7 +62,7 @@ export async function communicationsLedger(orgId: string, opts: LedgerOptions = 
       provider_attempted_at::text, provider_accepted_at::text, follow_up_at::text
     from ledger where ($5::text='all' or category=$5
         or (channel='email' and direction='outbound' and (
-          ($5='sent' and (category='replied' or (delivery_state='bounced' and nullif(provider,'') is not null)))
+          ($5='sent' and category='replied')
           or ($5='accepted' and provider_accepted_at is not null and nullif(provider,'') is not null
               and nullif(gmail_message_id,'') is not null and delivery_state in ('sent','delivered','bounced','deferred'))
           or ($5='delivered' and delivery_state='delivered' and nullif(provider,'') is not null)

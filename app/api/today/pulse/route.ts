@@ -40,6 +40,9 @@ export async function GET() {
           join opportunities o on o.id = cc.opportunity_id
           join subcontractors s on s.id = cc.subcontractor_id
          where o.org_id = $1 and ${WORKABLE_CALL_CARD_SQL})::int as calls,
+       (select max(created_at) from communications
+          where org_id = $1 and channel = 'email') as mail_stamp,
+       (select max(created_at) from quotes where org_id = $1) as quote_stamp,
        (select count(*) from compliance_items
          where org_id = $1
            and coalesce(status_override, status) in ('conflicting','expired','blocked','needs_review','expiring_soon'))::int as compliance,
