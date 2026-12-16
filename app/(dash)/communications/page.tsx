@@ -301,7 +301,7 @@ export default async function CommunicationsPage(
             {pending.length === 0 && <Link href="/communications/unmatched" className="btn-ghost text-sm">Unmatched mail ({pendingTotal === null ? "count unavailable" : pendingTotal.toLocaleString("en-US")})</Link>}
           </nav>
         {all.length >= 2000 && <p className="mb-2 text-xs text-muted-foreground">Inbox counts cover the most recent 2,000 conversations. Older records remain searchable in the full ledger.</p>}
-        <form data-clarity-mask="true" method="get" action="/communications" className="search-row">
+        <form data-clarity-mask="true" method="get" action="/communications" className="search-row inbox-search">
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
           <input
             type="search"
@@ -695,7 +695,7 @@ function Deliverability({ rates }: { rates: ReturnType<typeof deliverability> })
 function Rate({ label, value, note }: { label: string; value: string; note: string }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
+      <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
       <dd className="num text-2xl text-foreground">{value}</dd>
       <dd className="text-sm text-muted-foreground">{note}</dd>
     </div>

@@ -42,14 +42,19 @@ for (const engine of [chromium, firefox, webkit]) {
     p.on("pageerror",err=>issues.push([engine.name(), "pageerror",err.message.slice(0,180)]));
     for (const path of pages) {
       try {
+        let res;
         if (path === "/today") {
-          await p.goto(origin+"/login");
+          await p.goto(origin+"/login",{waitUntil:"networkidle"});
           await p.getByLabel("Email",{exact:true}).fill("ui-owner@example.test");
           await p.getByLabel("Password",{exact:true}).fill("DisposableUiAudit123!");
+          // Observe the real redirect without reloading a hydrating application.
+          const landed=p.waitForResponse(r=>r.request().isNavigationRequest() && new URL(r.url()).pathname==="/today");
           await p.getByRole("button",{name:"Sign in",exact:true}).click();
-          await p.waitForURL("**/today",{waitUntil:"domcontentloaded"});
+          res=await landed;
+          await p.waitForURL("**/today",{waitUntil:"networkidle"});
+        } else {
+          res=await p.goto(origin+path,{waitUntil:"networkidle"});
         }
-        const res = await p.goto(origin+path,{waitUntil:"networkidle"});
         assert.equal(res.status(),200);
         assert.equal(new URL(p.url()).pathname,path);
         const geometry=[];
@@ -91,12 +96,18 @@ for (const engine of [chromium, firefox, webkit]) {
           await pw.fill("short");
           await pw.press("Tab");
           await p.getByText("Enter a password with at least 10 characters.").waitFor();
+          await p.getByLabel("Work email",{exact:true}).fill("visitor@example.test");
+          await p.locator("#email").press("Tab");
+          await p.reload({waitUntil:"networkidle"});
+          await p.getByText("Test Operator · Sample Works",{exact:true}).waitFor();
+          assert.equal(await pw.inputValue(),"");
+          assert.equal(await p.locator("#email").inputValue(),"visitor@example.test");
           await p.getByRole("button",{name:"Edit company"}).click();
           assert.equal(await p.locator('input[name="companyName"]').inputValue(),"Sample Works");
         }
         if(path==="/today"){
           await p.locator(".focused-today a[href*='waiting_on_others']").click();
-          await p.waitForURL("**/today?due=waiting_on_others#queue");
+          await p.waitForURL("**/today?due=waiting_on_others#queue",{waitUntil:"networkidle"});
           await p.locator("[data-today-details][open] #queue").waitFor({state:"attached"});
         }
         if(path==="/communications/history"){
@@ -104,11 +115,13 @@ for (const engine of [chromium, firefox, webkit]) {
           assert.equal(await p.getByLabel("Outcome").inputValue(),"accepted");
           await p.getByRole("button",{name:"Search",exact:true}).click();
           await p.getByText("Clear search filters",{exact:true}).waitFor();
+          await p.waitForLoadState("networkidle");
           assert.equal(new URL(p.url()).searchParams.get("status"),"accepted");
           await p.getByText("Clear search filters",{exact:true}).click();
-          await p.waitForURL(url=>!url.searchParams.has("status"),{waitUntil:"commit"});
+          await p.waitForURL(url=>!url.searchParams.has("status"),{waitUntil:"networkidle"});
           await p.getByText("Clear search filters",{exact:true}).waitFor({state:"detached"});
         }
+        await p.waitForLoadState("networkidle");
       } catch(error) {
         issues.push([engine.name(),path,p.url().slice(0,90),String(error).slice(0,300)]);
       }

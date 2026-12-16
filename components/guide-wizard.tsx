@@ -127,26 +127,24 @@ export function GuideWizard() {
     [pathname, applyStepFocus]
   );
 
-  // Slim badge while closed.
+  // The route badge is independent of the shared workspace fingerprint.
   useEffect(() => {
     if (open) return;
-    let cancelled = false;
+    const badge = new AbortController();
     (async () => {
       try {
         const res = await fetch(`/api/guide/pulse?path=${encodeURIComponent(pathname)}`, {
-          cache: "no-store",
+          cache: "no-store", signal: badge.signal, mode: "same-origin",
         });
         if (!res.ok) return;
         const data = (await res.json()) as { badgeCount?: number; fingerprint?: string };
-        if (cancelled) return;
+        if (badge.signal.aborted) return;
         setBadge(Number(data.badgeCount ?? 0));
       } catch {
         /* ignore */
       }
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => badge.abort();
   }, [pathname, open]);
 
   useEffect(() => {

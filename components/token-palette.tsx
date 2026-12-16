@@ -97,7 +97,7 @@ export function TokenPalette({ onInsert }: Props) {
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setOpen(isOpen ? null : tok.key)}
-                          className="ml-auto inline-flex coarse:min-h-11 coarse:min-w-11 items-center justify-end text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                          className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-end text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
                         >
                           {isOpen ? "Hide details" : "Details"}
                         </button>

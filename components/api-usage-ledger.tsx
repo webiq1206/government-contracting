@@ -120,7 +120,7 @@ export function ApiUsageLedger({ admin = false }: { admin?: boolean }) {
             {data.automaticBilling
               ? "Confirmed usage is collected automatically after your subscription billing period."
               : "Automatic usage collection is off. Confirmed usage may be invoiced separately."}{" "}
-            <Link className="inline-flex coarse:min-h-11 items-center underline" href="/settings/billing">
+            <Link className="inline-flex min-h-11 items-center underline" href="/settings/billing">
               View invoices and payment details
             </Link>
           </p>
@@ -140,10 +140,10 @@ export function ApiUsageLedger({ admin = false }: { admin?: boolean }) {
       {error && (
         <div role="alert" className="card border-risk text-risk">
           {needsSignIn ? "Your sign-in has expired, so current usage is unavailable. Sign in again to continue." : error}{" "}
-          {needsSignIn && <Link href="/login" className="inline-flex coarse:min-h-11 items-center underline">Sign in again</Link>}
+          {needsSignIn && <Link href="/login" className="inline-flex min-h-11 items-center underline">Sign in again</Link>}
           <button
             onClick={() => setVersion((v) => v + 1)}
-            className="inline-flex coarse:min-h-11 items-center underline"
+            className="inline-flex min-h-11 items-center underline"
           >
             Refresh usage
           </button>
@@ -404,7 +404,7 @@ export function ApiUsageLedger({ admin = false }: { admin?: boolean }) {
                 <p key={i} className="mt-2 text-sm">
                   {r.provider}: {r.detail} ({r.calls}).{" "}
                   <button
-                    className="inline-flex coarse:min-h-11 items-center underline"
+                    className="inline-flex min-h-11 items-center underline"
                     onClick={() => filter("provider", r.provider)}
                   >
                     View usage
@@ -457,7 +457,7 @@ export function ApiUsageLedger({ admin = false }: { admin?: boolean }) {
                       <td className="p-2">
                         {admin ? (
                           <button
-                            className="inline-flex coarse:min-h-11 items-center underline"
+                            className="inline-flex min-h-11 items-center underline"
                             onClick={() => filter("tenant", r.org_id)}
                           >
                             {r.tenant ?? "Unassigned"}
@@ -533,7 +533,7 @@ export function ApiUsageLedger({ admin = false }: { admin?: boolean }) {
                         </td>
                         <td className="p-2">
                           <button
-                            className="inline-flex coarse:min-h-11 items-center underline"
+                            className="inline-flex min-h-11 items-center underline"
                             onClick={() => setSelected(r)}
                           >
                             View
@@ -819,7 +819,7 @@ export function ApiUsageLedger({ admin = false }: { admin?: boolean }) {
               </p>
             ))}
             </details>
-            {selected.outcome === "failed" && <p className="my-3 text-sm">This request did not finish, so its task may still be waiting. <Link href="/agents" className="inline-flex coarse:min-h-11 items-center underline">Review automation status</Link></p>}
+            {selected.outcome === "failed" && <p className="my-3 text-sm">This request did not finish, so its task may still be waiting. <Link href="/agents" className="inline-flex min-h-11 items-center underline">Review automation status</Link></p>}
             {admin && selected.error_code && (
               <p role="alert" className="mt-3 text-risk">
                 {selected.error_code}
@@ -1122,7 +1122,7 @@ function LimitSettings({
           {l.paused ? "Paused. " : ""}
           {l.require_tenant_key ? "Tenant API required." : ""}
           <button
-            className="ml-2 inline-flex coarse:min-h-11 items-center underline"
+            className="ml-2 inline-flex min-h-11 items-center underline"
             type="button"
             disabled={busy}
             onClick={() => setRemoving(l)}
