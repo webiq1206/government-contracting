@@ -1,0 +1,20 @@
+name: Public media inventory and playback evidence
+on:
+  push:
+    branches: ['audit/dec16-media-checks']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          if ! command -v ffprobe; then
+            sudo apt-get update -o Acquire::Retries=2 || true
+            sudo apt-get install -y ffmpeg
+          fi
+      - run: node scripts/compare-release.mjs
