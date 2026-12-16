@@ -1,4 +1,4 @@
-name: Compare BrostCo releases
+name: BrostCo local route and disclosure sweep
 on:
   push:
     branches: ['audit/dec16-brostco-comparison']
@@ -7,8 +7,9 @@ permissions:
 jobs:
   browser:
     strategy:
+      fail-fast: false
       matrix:
-        revision: ['35456f70c3b32f436eca8a18f310c5d55f1f7a7c', '39166a5172c4ece849e25a7a60fa4fb66b32ce15']
+        engine: [0, 1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -40,7 +41,7 @@ jobs:
       - run: cp scripts/compare-release.mjs /tmp/compare-release.mjs
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.revision }}
+          ref: 39166a5172c4ece849e25a7a60fa4fb66b32ce15
           persist-credentials: false
       - run: cp /tmp/compare-release.mjs scripts/compare-release.mjs
       - uses: actions/setup-node@v4
@@ -48,6 +49,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node --test .github/scripts/ui-evidence.test.mjs
+      - run: npm install --no-save --ignore-scripts axe-core@4.10.3
       - run: npx playwright install --with-deps chromium
       - name: Prepare disposable records
         run: |
@@ -62,4 +64,5 @@ jobs:
             if curl -fsS http://127.0.0.1:3100/login > /dev/null; then break; fi
             sleep 2
           done
-          node scripts/compare-release.mjs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1" -keyout /tmp/ui-fixture.key -out /tmp/ui-fixture.crt
+          node scripts/compare-release.mjs ${{ matrix.engine }}
