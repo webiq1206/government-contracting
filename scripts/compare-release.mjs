@@ -41,24 +41,29 @@ await privatePage.getByRole("button",{name:"Sign in",exact:true}).click();
 await privatePage.waitForURL("**/today",{waitUntil:"networkidle"});
 
 
-const p=await account.newPage();
-p.setDefaultTimeout(8000);
-for(const [k,css] of Object.entries({base:"",size:"@media(min-width:1024px){.workspace-queue{flex-basis:340px;max-width:340px}}",disableMotion:"*,*:before,*:after{transition:none!important;animation:none!important}",structural:"@media(min-width:1024px){[data-workspace-selected]{display:grid;grid-template-columns:340px minmax(0,1fr)} .workspace-queue{width:auto}}",constraint:"[data-workspace-selected]{min-width:0;max-width:100%;contain:inline-size;}"})){
- await p.setViewportSize({width:360,height:740});
- await p.goto(origin+"/contracts",{waitUntil:"networkidle"});
- if(css)await p.addStyleTag({content:css});
- await p.setViewportSize({width:640,height:450});
- await p.waitForTimeout(150);
- await p.setViewportSize({width:1366,height:768});
- const trace=await p.evaluate(async()=>{
-  const start=performance.now(),a=[];let prev="";
-  const layers=['[data-app-shell]','.page-main','.page-shell','[data-workspace-selected]','.workspace-queue','.workspace-detail'];
-  for(let i=0;i<25;i++){
-   await new Promise(r=>requestAnimationFrame(r));
-   const v=[document.documentElement.scrollWidth-innerWidth,...layers.map(selector=>{const el=document.querySelector(selector),s=getComputedStyle(el);return [el.offsetLeft,el.clientWidth,s.flexBasis,s.overflowX,s.transitionProperty,s.transitionDuration]})];
-   if(JSON.stringify(v)!==prev)a.push([i,performance.now()-start,v]);prev=JSON.stringify(v);
-  }return a;
- });
- console.log("TRACE",k,JSON.stringify(trace));
+let failed=0;
+for(const {file,route} of routes.sort((a,b)=>a.route.localeCompare(b.route))){
+ const p=await (file.includes("(dash)")||file.includes("(account)")?account:guest).newPage();
+ const errors=[];p.on('pageerror',e=>errors.push(e.name));
+ const gaps=[];
+ try{
+  const r=await p.goto(origin+resolve(route),{waitUntil:"networkidle",timeout:30000});
+  for(const [width,height] of [[360,740],[640,450],[1366,768],[1023,768],[1024,768],[1536,864]]){
+    await p.setViewportSize({width,height});
+    const x=await p.evaluate(async()=>{await new Promise(a=>requestAnimationFrame(()=>requestAnimationFrame(a)));return document.documentElement.scrollWidth-window.innerWidth;});
+    if(x>1)gaps.push([width,x]);if(route==="/contracts")console.log("CONTRACT",width,x);
+  }
+  await p.emulateMedia({colorScheme:"dark",reducedMotion:"no-preference"});
+  await p.setViewportSize({width:390,height:844});
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const extra=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  if(extra>1)gaps.push(["mobile dark",extra]);
+  const bad=r.status()>=400||errors.length||gaps.length||!await p.locator("body").innerText();
+  if(bad)failed++;
+  console.log("BRAND",JSON.stringify([route,r.status(),gaps,errors,!!bad]));
+ }catch(e){console.log("INTERRUPTED",route,e.name);failed++}
+ await p.close().catch(()=>{});
 }
 await browser.close();tls.close();
+console.log("REVIEW",failed);
+assert.equal(failed,0);
