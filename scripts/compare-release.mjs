@@ -1,7 +1,7 @@
 // Public, read-only smoke test. No cookies or secrets from users. Do not send events.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
-const phase="final";
+const phase="css";
 const origin="https://brostco.com";
 const paths=["/","/about","/ai","/compare","/contact","/contract-opportunities","/contract-opportunities/cleaning","/contract-opportunities/construction","/contract-opportunities/it-services","/demo","/get-started","/platform","/pricing-guide","/privacy","/resources","/resources/boise-government-bids","/resources/government-bid-no-bid-checklist","/resources/idaho-government-construction-bids","/resources/idaho-government-contracts","/resources/idaho-janitorial-government-contracts","/resources/idaho-procurement-sources","/resources/proposal-compliance-matrix","/resources/sam-gov-opportunity-search","/resources/subcontractor-quote-request-checklist","/security","/signup","/sitemap","/subcontractors","/terms","/tools","/tools/bid-no-bid","/tools/capability-statement","/tools/compliance-matrix","/login","/forgot-password","/reset-password","/invite"];
 const browser=await chromium.launch();
@@ -54,7 +54,7 @@ for(const path of ["/today","/admin/health","/communications/history","/settings
 }
 await p.goto(origin+"/",{waitUntil:"networkidle"});
 const newCopy=await p.getByText("BrostCo reads solicitations",{exact:false}).first().isVisible();
-console.log("NEW_COPY",newCopy);
+console.log("NEW_COPY",newCopy); const style=await p.evaluate(()=>getComputedStyle(document.querySelector("main")||document.body).transitionProperty); console.log("PRIVACY reduced-motion transition",style); if(style!=="none")bad++;
 if(!newCopy)bad++;
 const panel=p.locator('[aria-label="Optional analytics"]');
 await panel.getByRole("button",{name:"Decline",exact:true}).click();
