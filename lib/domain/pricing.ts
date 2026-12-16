@@ -4,9 +4,27 @@
  * detection against historical comps.
  */
 
+/**
+ * Compute ordinary currency bids as rational cents. In floating point a
+ * mathematically exact half-cent can land just below the rounding boundary.
+ * Preserve the existing calculation for sub-cent or higher precision inputs.
+ */
+function currencyBid(cost: number, percent: number, mode: "markup" | "margin"): number | null {
+  const cents = Math.round(cost * 100);
+  const points = Math.round(percent * 100);
+  if (cost < 0 || percent < 0 || !Number.isSafeInteger(cents) || !Number.isSafeInteger(points)
+      || cents / 100 !== cost || points / 100 !== percent) return null;
+  const rate = BigInt(points);
+  const numerator = BigInt(cents) * (mode === "markup" ? 10000n + rate : 10000n);
+  const denominator = mode === "markup" ? 10000n : 10000n - rate;
+  if (denominator <= 0n) return null;
+  const result = (numerator + denominator / 2n) / denominator;
+  return result <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(result) / 100 : null;
+}
+
 /** Bid amount from sub cost and markup %. markup is on cost: bid = cost * (1+m). */
 export function bidFromMarkup(subCost: number, markupPct: number): number {
-  return round2(subCost * (1 + markupPct / 100));
+  return currencyBid(subCost, markupPct, "markup") ?? round2(subCost * (1 + markupPct / 100));
 }
 
 /** Margin % of the resulting bid (profit / bid). */
@@ -27,7 +45,7 @@ export function markupForTargetMargin(targetMarginPct: number): number {
 export function bidForTargetMargin(subCost: number, targetMarginPct: number): number {
   const m = targetMarginPct / 100;
   if (m >= 1) return Infinity;
-  return round2(subCost / (1 - m));
+  return currencyBid(subCost, targetMarginPct, "margin") ?? round2(subCost / (1 - m));
 }
 
 export interface MarginScenario {
