@@ -43,7 +43,7 @@ let failures=0;
 for (const {route,file} of routes.sort((a,b)=>a.route.localeCompare(b.route))){
  const p=file.includes("(dash)")||file.includes("(account)")?privatePage:publicPage;
  let errors=0;
- const onError=()=>{errors++};
+ const onError=(e)=>{errors++;console.log("PAGE_NOTE",route,e.name,String(e.message).slice(0,160))};
  p.on("pageerror",onError);
  try{
   const response=await p.goto(origin+resolve(route),{waitUntil:"networkidle",timeout:45000});
@@ -64,6 +64,7 @@ for (const {route,file} of routes.sort((a,b)=>a.route.localeCompare(b.route))){
     issues=await p.evaluate(async()=> (await axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target.join(" ").slice(0,100)]));
     for(let i=0;i<data.length;i+=45)console.log("CONTROLS",JSON.stringify([route,data.slice(i,i+45)]));
   }
+  if(["/admin","/automation","/email-log","/opportunities","/settings"].includes(route))console.log("ALIAS",route,new URL(p.url()).pathname);
   const bounced=p===privatePage&&new URL(p.url()).pathname==="/login";
   console.log("RENDER",JSON.stringify([route,response.status(),sizes,data.length,errors,bounced,issues]));
   if(response.status()>=400||Math.max(...sizes)>1||errors||bounced)failures++;
