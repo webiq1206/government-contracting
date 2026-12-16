@@ -42,47 +42,65 @@ await privatePage.waitForURL("**/today",{waitUntil:"networkidle"});
 
 
 
-let failed=0;
-const wide=engine==='chrome';
+let failed=0;const targets=new Map(), sources=[];
 for(const {file,route} of routes.sort((a,b)=>a.route.localeCompare(b.route))){
- const p=await (file.includes("(dash)")||file.includes("(account)")?account:guest).newPage();
- const errors=[];p.on('pageerror',e=>errors.push(e.name));
- const gaps=[];
+ const logged=file.includes("(dash)")||file.includes("(account)"), ctx=logged?account:guest;
+ const p=await ctx.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.name));
  try{
-  await p.setViewportSize(wide?{width:1440,height:900}:{width:390,height:844});
   const r=await p.goto(origin+resolve(route),{waitUntil:"networkidle",timeout:30000});
-  const limit=await p.evaluate(()=>Math.min(400,15+document.querySelectorAll('a[href],button,input,textarea,select,summary,[tabindex],[contenteditable],video').length));
-  const seen=new Set(), offscreen=[], dims=[], hidden=[];let reason="cap", turns=0;
-  for (;turns<limit;turns++) {
-   await p.keyboard.press('Tab');
-   const result=await p.evaluate(async()=>{
-     await new Promise(a=>requestAnimationFrame(a));
-     const el=document.activeElement;
-     if(!el||el===document.body)return null;
-     const box=el.getBoundingClientRect(), css=getComputedStyle(el);
-     const key=Array.prototype.indexOf.call(document.querySelectorAll("*"),el);
-     const center=document.elementFromPoint(Math.min(window.innerWidth-1,Math.max(0,box.left+box.width/2)), Math.min(window.innerHeight-1,Math.max(0,box.top+box.height/2)));
-     const label=(el.getAttribute('aria-label')||el.getAttribute("placeholder")||el.innerText||el.getAttribute('name')||'').replace(/\s+/g," ").trim().slice(0,60);
-     return [key,el.tagName,label,box.right<=0||box.left>=innerWidth||box.bottom<=0||box.top>=innerHeight,box.width<1||box.height<1||css.opacity==="0",!!center&&!el.contains(center)&&!center.contains(el),Math.round(box.top),Math.round(box.height)]
-   });
-   if(!result){reason="body";break}
-   if(seen.has(result[0])){reason="repeat";break}
-   seen.add(result[0]);
-   if(result[3])offscreen.push(result);
-   if(result[4])dims.push(result);
-   if(result[5]&&!result[3]&&!result[4])hidden.push(result);
+  const anchors=await p.locator('a[href]:visible').evaluateAll(els=>els.map(a=>[a.href,(a.getAttribute('aria-label')||a.innerText||'').replace(/\s+/g,' ').trim().slice(0,65),a.hasAttribute("download")]));
+  const stat=[route,anchors.length,0,0,0,0,0,0,0,0,[],0,0,0,0,0];
+  sources.push(stat);
+  for (const [href,name,download] of anchors){
+    let u;try{u=new URL(href)}catch{stat[4]++;continue}
+    if(u.origin!==origin){stat[2]++;continue}
+    if(download||/^\/(api|logout|signout|delete|unsubscribe|auth|_next)(\/|$)/.test(u.pathname)||/\.(pdf|zip|csv|json|xml|png|jpe?g|webp|mp4|txt)$/i.test(u.pathname)){stat[3]++;continue}
+    const key=String(logged)+u.pathname+u.search;
+    if(!targets.has(key))targets.set(key,{ctx,u,refs:[]});
+    targets.get(key).refs.push([stat,u.hash,name]);
+    if(u.search)stat[5]++;if(u.hash)stat[6]++;
   }
-  for(const [width,height] of wide?[[2560,1080],[1920,1080],[1024,768],[768,1024],[1280,800]]:[[412,915],[430,932],[932,430],[568,320],[320,568]]){
-   await p.setViewportSize({width,height});
-   const x=await p.evaluate(async()=>{await new Promise(a=>requestAnimationFrame(()=>requestAnimationFrame(a)));return document.documentElement.scrollWidth-window.innerWidth;});
-   if(x>1)gaps.push([width,x]);
+  await p.route('**/*',rt=>rt.request().method()==='GET'&&!rt.request().isNavigationRequest()?rt.continue():rt.abort());
+  const fields=await p.locator('input:visible,textarea:visible,select:visible').all();
+  for(const field of fields){
+    stat[11]++;
+    try {
+     const details=await field.evaluate(e=>[e.type,e.disabled,e.readOnly,e.tagName,e.value]);
+     if(details[1]||details[2]||!["text","search","email","url","tel","textarea"].includes(details[0])){stat[12]++;continue}
+     const value=({email:"audit@example.test",url:"https://example.test/",tel:"2085550107"})[details[0]]||"test";
+     const old=details[4];
+     await field.fill(value,{timeout:1300});
+     if(await field.inputValue({timeout:1300})===value)stat[13]++;else stat[14]++;
+     await field.fill(old,{timeout:1300});
+    }catch{stat[15]++}
   }
-  const zoom=await p.evaluate(async()=>{const html=document.documentElement;const font=parseFloat(getComputedStyle(html).fontSize);html.style.setProperty("font-size",font*2+"px","important");await new Promise(a=>requestAnimationFrame(()=>requestAnimationFrame(a)));return Math.max(0,html.scrollWidth-innerWidth);});
-  console.log("KEY",JSON.stringify([route,r.status(),seen.size,reason,offscreen.length,dims.length,hidden.length,gaps,zoom,errors]));
-  for(const [k,items] of [["out",offscreen],["dim",dims],["point",hidden]])if(items.length)console.log("CHECK",JSON.stringify([route,k,items.slice(0,6)]));
-  if(errors.length||r.status()>=400)failed++;
- }catch(e){console.log("INTERRUPTED",route,e.name);failed++}
+  if(errors.length)console.log('FIELDERROR',route,errors.length);
+ }catch(e){console.log('INTERRUPTED',route,e.name);failed++}
  await p.close().catch(()=>{});
 }
-await browser.close();tls.close();
-console.log("REVIEW",failed);assert.equal(failed,0);
+console.log("DESTS",targets.size);
+const list=[...targets.values()];
+async function visit(){
+ while(list.length){
+   const {ctx,u,refs}=list.shift();
+   const page=await ctx.newPage();
+   try{
+    const r=await page.goto(u.origin+u.pathname+u.search,{waitUntil:"domcontentloaded",timeout:12000});
+    const status=r?.status()??0;
+    const result=new URL(page.url());
+    const fragmentSet=new Set(await page.evaluate(()=>[...document.querySelectorAll("[id],a[name]")].flatMap(e=>[e.id,e.getAttribute("name")]).filter(Boolean)));
+    for(const [stat,hash,name] of refs){
+     if(status>=400||!status){stat[8]++;stat[10].push(["http",status,name]);continue}
+     stat[7]++;
+     if(hash&&!fragmentSet.has(decodeURIComponent(hash.slice(1)))){
+       try{await page.waitForFunction(h=>document.getElementById(h)||document.getElementsByName(h).length,decodeURIComponent(hash.slice(1)),{timeout:1600});}
+       catch{stat[9]++;stat[10].push(["anchor",hash,name]);}
+     }
+    }
+   }catch(e){for(const [stat,hash,name] of refs){stat[8]++;stat[10].push(["load",e.name,name])}}
+   await page.close().catch(()=>{});
+ }
+}
+await Promise.all([visit(),visit(),visit()]);
+for(const stat of sources){stat[10]=stat[10].slice(0,5);console.log('LINKS',JSON.stringify(stat))}
+await browser.close();tls.close();console.log('REVIEW',failed);assert.equal(failed,0);

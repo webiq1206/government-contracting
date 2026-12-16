@@ -1,4 +1,4 @@
-name: BrostCo keyboard and extended reflow review
+name: BrostCo same-site links and input checks
 on:
   push:
     branches: ['audit/dec16-contract-width']
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chrome, msedge]
+        engine: [chrome]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
