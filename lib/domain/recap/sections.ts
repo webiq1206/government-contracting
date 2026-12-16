@@ -459,8 +459,8 @@ function buildSection(
             "Communication history only; template test sends are excluded.",
             t.outreachFailed > 0
               ? `${plural(t.outreachFailed, "failed to deliver")}`
-              : t.outreachDelivered > 0
-                ? `${t.outreachDelivered} confirmed delivered`
+              : (t.outreachActivity ?? 0) > 0
+                ? `${t.outreachActivity} with open, click or reply signals. Automated activity is possible.`
                 : undefined,
           ].filter(Boolean).join(" "),
         },

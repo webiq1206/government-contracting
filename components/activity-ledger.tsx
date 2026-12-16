@@ -138,7 +138,7 @@ export function ActivityLedger({initialData = null, initialQuery = ""}: {initial
       </div></details>
       <form
         data-clarity-mask="true"
-        className="grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="activity-search grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4"
         onSubmit={(e) => e.preventDefault()}
       >
         <label className="text-sm sm:col-span-2">
@@ -195,7 +195,7 @@ export function ActivityLedger({initialData = null, initialQuery = ""}: {initial
               "removed",
             ].map((c) => (
               <option value={c} key={c}>
-                {label(c)}
+                {c === "delivered" ? "Historical delivery label" : label(c)}
               </option>
             ))}
           </select>
@@ -366,7 +366,7 @@ export function ActivityLedger({initialData = null, initialQuery = ""}: {initial
                         {r.category}
                       </span>
                       <span className="text-xs font-medium">
-                        {label(r.status)}
+                        {r.category === "email" && r.status === "delivered" ? "Historical delivery label" : label(r.status)}
                       </span>
                       <h3 className="mt-1 break-words font-medium">
                         {r.title}
@@ -509,7 +509,7 @@ export function ActivityLedger({initialData = null, initialQuery = ""}: {initial
         <summary className="cursor-pointer text-sm font-medium">How to read this ledger</summary>
         <div className="pb-2 text-sm text-muted-foreground">
           <p className="mt-2">Follow messages, bids, replies, documents and automation. Open a record to see what happened. Times and date filters use UTC.</p>
-          <p className="mt-2">Historical snapshots show the latest saved state when this ledger was introduced. They do not reconstruct earlier changes. Sent means handed to the email provider; delivered requires delivery evidence.</p>
+          <p className="mt-2">Historical snapshots show the latest saved state when this ledger was introduced. They do not reconstruct earlier changes. Historical delivery labels may come from tracking activity. Check outreach history for provider evidence.</p>
         </div>
       </details>
     </div>

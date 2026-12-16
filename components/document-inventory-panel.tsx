@@ -301,7 +301,7 @@ function Card({
         <Preview doc={doc} />
         <button
           type="button"
-          className="text-xs underline underline-offset-2"
+          className="min-h-11 text-sm underline underline-offset-2"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
         >

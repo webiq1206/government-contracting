@@ -298,10 +298,10 @@ export default async function CommunicationsPage(
           <nav aria-label="Inbox tools" className="mb-3 flex flex-wrap gap-2">
             <Link href="/communications/history" className="btn-ghost text-sm">Message history</Link>
             <Link href="/outreach" className="btn-ghost text-sm">Outreach</Link>
-            <Link href="/communications/unmatched" className="btn-ghost text-sm">Unmatched mail ({pendingTotal === null ? "count unavailable" : pendingTotal.toLocaleString("en-US")})</Link>
+            {pending.length === 0 && <Link href="/communications/unmatched" className="btn-ghost text-sm">Unmatched mail ({pendingTotal === null ? "count unavailable" : pendingTotal.toLocaleString("en-US")})</Link>}
           </nav>
         {all.length >= 2000 && <p className="mb-2 text-xs text-muted-foreground">Inbox counts cover the most recent 2,000 conversations. Older records remain searchable in the full ledger.</p>}
-        <form data-clarity-mask="true" method="get" action="/communications" className="search-row">
+        <form data-clarity-mask="true" method="get" action="/communications" className="search-row inbox-search">
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
           <input
             type="search"
@@ -321,7 +321,16 @@ export default async function CommunicationsPage(
           )}
         </form>
 
-        <nav aria-label="Conversation filters" className="chip-row mt-2">
+        <form action="/communications" method="get" className="mt-2 flex w-full items-end gap-2 lg:hidden">
+          {q && <input type="hidden" name="q" value={q} />}
+          <label className="min-w-0 flex-1 text-sm">Filter conversations
+            <select name="filter" defaultValue={filter} key={filter} className="input mt-1 min-h-12 w-full">
+              {CONVERSATION_FILTERS.map(f => <option key={f} value={f}>{CONVERSATION_FILTER_LABEL[f]} ({searched.filter(c => matchesFilter(c,f)).length})</option>)}
+            </select>
+          </label>
+          <button className="btn-ghost min-h-12" type="submit">Apply</button>
+        </form>
+        <nav aria-label="Conversation filters" className="mt-2 hidden flex-wrap gap-1.5 lg:flex">
           {CONVERSATION_FILTERS.map((f) => {
             /*
              * Counted with the same predicate that decides membership, so a
@@ -329,7 +338,7 @@ export default async function CommunicationsPage(
              * The switch this replaces fell through to the total for the two
              * filters it did not name, and both read "7" over one row.
              */
-            const count = all.filter((c) => matchesFilter(c, f)).length;
+            const count = searched.filter((c) => matchesFilter(c, f)).length;
             return (
               <Link
                 key={f}
@@ -576,11 +585,9 @@ export default async function CommunicationsPage(
                 stateMeanings={MESSAGE_STATE_MEANING}
               />
             ) : (
-              <div className="flex flex-1 items-center justify-center p-8">
+              <div className="flex flex-1 items-start justify-center p-8">
                 <p className="max-w-sm text-center text-sm text-slate-500">
-                  Pick a conversation to read it and reply. The list is ordered by the
-                  most recent message, and the view chips above narrow it to the ones
-                  that need something from you.
+                  Select a conversation to read messages and reply. Filter by who needs to act.
                 </p>
               </div>
             )}
@@ -626,7 +633,7 @@ function headline(
   total: number
 ): string {
   const parts: string[] = [];
-  if (counts.needsReply > 0) parts.push(`${counts.needsReply} need your reply`);
+  if (counts.needsReply > 0) parts.push(`${counts.needsReply} ${counts.needsReply === 1 ? "needs" : "need"} your reply`);
   if (counts.deliveryFailed > 0) parts.push(`${counts.deliveryFailed} have delivery problems`);
   if (counts.overdue > 0) parts.push(`${counts.overdue} follow-up overdue`);
   if (parts.length === 0) {
@@ -647,14 +654,14 @@ function Deliverability({ rates }: { rates: ReturnType<typeof deliverability> })
       </div>
       <dl className="space-y-3">
         <Rate
-          label="Delivery or activity recorded"
+          label="Email activity recorded"
           value={formatRate(rates.deliveryRate)}
-          note="Delivery or engagement evidence was recorded. Unconfirmed sends are not necessarily failures."
+          note="Open, click or reply signals. Scanners can trigger activity. Delivery and readership remain unverified."
         />
         <Rate
-          label="Answered"
+          label="Reply recorded"
           value={formatRate(rates.responseRate)}
-          note="People writing back. Out-of-office and bounce notices do not count."
+          note="Attempts with a linked reply marker. Review the reply to confirm pricing."
         />
         <Rate
           label="Bounced"
@@ -688,9 +695,9 @@ function Deliverability({ rates }: { rates: ReturnType<typeof deliverability> })
 function Rate({ label, value, note }: { label: string; value: string; note: string }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
+      <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
       <dd className="num text-2xl text-foreground">{value}</dd>
-      <dd className="text-xs text-slate-500">{note}</dd>
+      <dd className="text-sm text-muted-foreground">{note}</dd>
     </div>
   );
 }

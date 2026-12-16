@@ -63,3 +63,17 @@ describe("focused workspace release", () => {
     expect(html).not.toContain("No tasks need you right now");
   });
 });
+
+it("prioritizes today's deadline over later replies, excluding waiting items", () => {
+  const now = new Date("2026-12-16T14:00:00Z");
+  const tasks = [item(1,{kind:"read_reply",due:"2026-12-19T12:00:00Z"}),
+    item(2,{kind:"review_bid",due:"2026-12-16T15:30:00Z"}),
+    item(3,{waitingOn:{party:"Supplier"},due:"2026-12-16T15:00:00Z"})];
+  expect(focusTasks(tasks,now,"America/Boise").map(x=>x.key)).toEqual(["call:2","call:1"]);
+});
+it("keeps pauses and outstanding work visible outside the disclosure", () => {
+  const html=renderToStaticMarkup(<FocusedToday items={[]} overdue={0} dueToday={0} completed={0} activity={[]} paused waiting={5} blocked={1} urgent={1} review={2}/>);
+  for(const dest of ["/agents","/outreach","#reply-reviews","#urgent","/today?due=blocked#queue","/today?due=waiting_on_others#queue"]) expect(html).toContain('href="'+dest+'"');
+  expect(html).toContain("Automation is paused");
+  expect(html).not.toContain("caught up");
+});

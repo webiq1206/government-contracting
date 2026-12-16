@@ -206,10 +206,10 @@ describe("deliveryStateFor", () => {
     expect(describeDeliveryState("sent").detail).toMatch(/not confirmation/i);
   });
 
-  it("promotes to delivered only on evidence a human saw it", () => {
-    expect(deliveryStateFor({ delivery_state: "sent", opened_at: "2026-01-01" })).toBe("delivered");
-    expect(deliveryStateFor({ delivery_state: "sent", clicked_at: "2026-01-01" })).toBe("delivered");
-    expect(deliveryStateFor({ delivery_state: "sent", replied_at: "2026-01-01" })).toBe("delivered");
+  it("preserves transport status separately from all activity", () => {
+    expect(deliveryStateFor({ delivery_state: "sent", opened_at: "2026-01-01" })).toBe("sent");
+    expect(deliveryStateFor({ delivery_state: "sent", clicked_at: "2026-01-01" })).toBe("sent");
+    expect(deliveryStateFor({ delivery_state: "sent", replied_at: "2026-01-01" })).toBe("sent");
   });
 
   it("keeps a bounce bounced even if something registered an open", () => {

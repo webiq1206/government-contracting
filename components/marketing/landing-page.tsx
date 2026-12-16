@@ -40,12 +40,10 @@ export function LandingPage({
         <div className="bco-hero-center-content">
           <p className="bco-kicker">AI Government Contracting Software</p>
           <h1>
-            AI finds government contracts{" "}
-            <br className="bco-hero-desktop-break" />
-            <span>and prepares your bids.</span>
+            AI finds government contracts<span> and prepares your bids.</span>
           </h1>
           <p className="bco-lead">
-            Find matching bids, collect quotes and check requirements. You control outreach and final review.
+            BrostCo reads solicitations, helps collect quotes and checks requirements. You control outreach and final review.
           </p>
           <div className="bco-actions">
             <Link href={signupHref} className="bco-button">
@@ -92,8 +90,8 @@ export function LandingPage({
       <section id="workflow" className="bco-container bco-section bco-split">
         <SectionHeading
           sticky
-          eyebrow="Make your first week count"
-          title="Your first week, with a clear plan."
+          eyebrow="Your first week"
+          title="From your first match to a bid review."
         >
           Start with discovery. Add automation as you go. Your progress depends
           on setup, available opportunities, and subcontractor replies.

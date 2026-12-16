@@ -197,9 +197,9 @@ function rate(part: number, whole: number): number | null {
 export function templateMetrics(c: TemplateCounts): TemplateMetrics {
   return {
     ...c,
-    // Opens are measured against what was actually delivered: counting a
-    // bounced message as an unopened one blames the wording for an address.
-    openRate: rate(c.opened, c.delivered),
+    // Tracking once changed the delivery field itself. Use non-bounced sends
+    // as the denominator so an open cannot inflate its own success rate.
+    openRate: rate(c.opened, Math.max(0, c.sent - c.bounced)),
     replyRate: rate(c.replied, c.sent),
     bounceRate: rate(c.bounced, c.sent),
     thin: c.sent > 0 && c.sent < MIN_SENDS_FOR_RATE,
@@ -226,7 +226,7 @@ export function formatMetric(r: number | null, sent: number): string {
  */
 export function openRateLabel(m: TemplateMetrics): string {
   if (m.sent === 0) return "Never sent";
-  if (m.delivered === 0) return "Not measurable";
+  if (m.sent <= m.bounced) return "Not measurable";
   if (m.opened === 0) return "None recorded";
   return `${m.openRate}%`;
 }

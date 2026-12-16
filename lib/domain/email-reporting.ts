@@ -39,13 +39,10 @@ export function sentEmailSql(alias = "c"): string {
     and ${alias}.delivery_state in ('sent', 'delivered', 'bounced', 'deferred')`;
 }
 
-/** Positive evidence the recipient got it: opened, clicked, or replied. */
-export function deliveredEmailSql(alias = "c"): string {
-  return `${alias}.direction = 'outbound' and ${alias}.channel = 'email'
-    and ${alias}.provider is not null
-    and (${alias}.delivery_state = 'delivered'
-      or ${alias}.opened_at is not null
-      or ${alias}.clicked_at is not null
+/** A signal can come from software. It never substitutes for a server receipt. */
+export function messageActivitySql(alias = "c"): string {
+  return `(${sentEmailSql(alias)}) and ${alias}.delivery_state in ('sent','delivered')
+    and (${alias}.opened_at is not null or ${alias}.clicked_at is not null
       or ${alias}.replied_at is not null)`;
 }
 

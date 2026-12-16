@@ -30,6 +30,7 @@ export function SignupForm({
   const [ready, setReady] = useState(false);
   const [touched, setTouched] = useState<string[]>([]);
   const [validEmail, setValidEmail] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
   const [validPassword, setValidPassword] = useState(false);
   const name = useRef<HTMLInputElement>(null);
   const email = useRef<HTMLInputElement>(null);
@@ -238,6 +239,9 @@ export function SignupForm({
         </>
       )}
       <div hidden={!account} className="space-y-3">
+        {account && <p className="break-words text-sm text-muted-foreground">
+          {details.name.trim()} · {details.companyName.trim()}
+        </p>}
         {account && field("email", "Work email", "email")}
         <div>
           <div className="flex items-center justify-between gap-2">
@@ -257,6 +261,8 @@ export function SignupForm({
           <input
             disabled={!account || pending}
             aria-describedby="password-help"
+            aria-invalid={passwordTouched && !validPassword}
+            onBlur={() => setPasswordTouched(true)}
             onChange={(event) =>
               setValidPassword(event.currentTarget.value.length >= 10)
             }
@@ -270,9 +276,10 @@ export function SignupForm({
           />
           <p
             id="password-help"
-            className="mt-1.5 text-xs text-muted-foreground"
+            aria-live="polite"
+            className={passwordTouched && !validPassword ? "mt-1.5 text-sm text-risk" : "mt-1.5 text-sm text-muted-foreground"}
           >
-            At least 10 characters.
+            {passwordTouched && !validPassword ? "Enter a password with at least 10 characters." : "At least 10 characters."}
           </p>
         </div>
         <input type="hidden" name="plan" value={plan} />

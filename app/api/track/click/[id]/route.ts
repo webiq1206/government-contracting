@@ -11,11 +11,11 @@ export async function GET(req: Request, props: { params: Promise<{ id: string }>
   const target = url.searchParams.get("u");
   await query(
     `update communications
-        set clicked_at = coalesce(clicked_at, now()),
-            delivery_state = case when delivery_state = 'sent' then 'delivered' else delivery_state end
-      where tracking_id = $1`,
+        set clicked_at = coalesce(clicked_at, now())
+      where tracking_id = $1 and clicked_at is null
+        and direction = 'outbound' and channel = 'email'`,
     [params.id]
-  ).catch(() => {});
+  ).catch(() => console.warn("[tracking] Could not record click signal"));
 
   // Only redirect to well-formed absolute http(s) URLs (open-redirect guard).
   if (target && /^https?:\/\//i.test(target)) {

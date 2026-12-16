@@ -433,9 +433,8 @@ export interface Deliverability {
  * showing "0% delivered" is being told its mail is failing, which is both
  * false and the most alarming possible reading of no data.
  *
- * Automatic replies are excluded from the response rate by construction: the
- * count comes from genuine replies only, so an inbox full of out-of-office
- * notices cannot make outreach look like it is working.
+ * Count each outbound message with a recorded reply marker once. Independent
+ * inbound mail cannot be attributed to the current set of attempts.
  */
 export function deliverability(messages: CentreMessage[]): Deliverability {
   const allOutbound = messages.filter((m) => m.direction === "outbound");
@@ -453,15 +452,15 @@ export function deliverability(messages: CentreMessage[]): Deliverability {
     };
   }
 
-  const arrived = outbound.filter((m) => ["delivered", "opened", "clicked", "replied"].includes(m.state)).length;
+  const activity = outbound.filter((m) => ["opened", "clicked", "replied"].includes(m.state)).length;
   const bounced = outbound.filter((m) => m.state === "bounced").length;
   const blocked = outbound.filter((m) => m.state === "blocked").length;
-  const replied = messages.filter((m) => isGenuineReply(m)).length;
+  const replied = outbound.filter((m) => m.state === "replied").length;
 
   return {
     sent,
-    deliveryRate: arrived / sent,
-    responseRate: Math.min(1, replied / sent),
+    deliveryRate: activity / sent,
+    responseRate: replied / sent,
     bounceRate: bounced / sent,
     blocked,
     failed,

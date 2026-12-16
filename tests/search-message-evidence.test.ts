@@ -10,7 +10,7 @@ describe("search message outcomes come from recorded evidence", () => {
     ["failed", null, "Never sent"], ["queued", null, "Queued, not attempted"],
     ["attempting", "gmail", "Attempt recorded, outcome unconfirmed"],
     ["unknown", "gmail", "Delivery uncertain"], ["sent", null, "Delivery uncertain"],
-    ["sent", "gmail", "Sent, no confirmation yet"], ["delivered", "gmail", "Delivered"],
+    ["sent", "gmail", "Sent, no confirmation yet"], ["delivered", "gmail", "Historical delivery label"],
   ])("shows %s with provider %s as %s", async (state, provider, expected) => {
     query.mockImplementation(async (sql: string) => sql.includes("from communications c") ? [{
       id: "synthetic-message", subject: "Synthetic Sources Sought response", body: "",

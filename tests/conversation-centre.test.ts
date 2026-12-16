@@ -424,7 +424,7 @@ describe("deliverability", () => {
     expect(deliverability([draft])).toMatchObject({ sent: 0, deliveryRate: null, responseRate: null });
   });
 
-  it("requires affirmative evidence for delivery instead of assuming silence means arrival", () => {
+  it("excludes old delivery labels without recorded activity", () => {
     const rates = deliverability([
       msg({ id: "sent", delivery_state: "sent" }),
       msg({ id: "delayed", delivery_state: "deferred" }),
@@ -432,7 +432,7 @@ describe("deliverability", () => {
       msg({ id: "draft", delivery_state: "draft" }),
     ]);
     expect(rates.sent).toBe(3);
-    expect(rates.deliveryRate).toBeCloseTo(1 / 3);
+    expect(rates.deliveryRate).toBe(0);
     expect(rates.failed).toBe(0);
   });
 
@@ -451,8 +451,8 @@ describe("deliverability", () => {
 
   it("computes rates over outbound mail only", () => {
     const d = deliverability([
-      msg({ id: "1", delivery_state: "delivered" }),
-      msg({ id: "2", delivery_state: "delivered" }),
+      msg({ id: "1", delivery_state: "sent", opened_at: at(-3) }),
+      msg({ id: "2", delivery_state: "delivered", replied_at: at(-2) }),
       msg({ id: "3", delivery_state: "bounced", delivery_detail: "550 no such user" }),
       msg({ id: "4", delivery_state: "failed" }),
       msg({ id: "5", direction: "inbound", subject: "Re: quote" }),
@@ -474,15 +474,21 @@ describe("deliverability", () => {
     expect(d.responseRate).toBe(0);
   });
 
-  it("never reports a response rate above 100%", () => {
+  it("never credits unlinked incoming mail to an outbound attempt", () => {
     // Two people on one thread can both write back to one outbound message.
     const d = deliverability([
       msg({ id: "1", delivery_state: "delivered" }),
       msg({ id: "2", direction: "inbound", subject: "Re: quote" }),
       msg({ id: "3", direction: "inbound", subject: "Re: quote again" }),
     ]);
-    expect(d.responseRate).toBe(1);
-    expect(formatRate(d.responseRate)).toBe("100%");
+    expect(d.responseRate).toBe(0);
+    const linked = deliverability([
+      msg({ id: "a", delivery_state: "sent", replied_at: at(-2) }),
+      msg({ id: "b", delivery_state: "sent" }),
+      msg({ id: "c", direction: "inbound" }),
+      msg({ id: "d", direction: "inbound" }),
+    ]);
+    expect(formatRate(linked.responseRate)).toBe("50%");
   });
 });
 

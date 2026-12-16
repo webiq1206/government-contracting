@@ -138,10 +138,10 @@ describe("templateMetrics", () => {
     expect(metricsSummary(m)).toContain("nothing to judge it by");
   });
 
-  it("counts opens against what was delivered, not against what was sent", () => {
+  it("counts opens against non-bounced sends independent of legacy labels", () => {
     // Counting a bounce as an unopened message blames the wording for an
     // address that never existed.
-    const m = templateMetrics(counts({ sent: 100, delivered: 80, opened: 40, bounced: 20 }));
+    const m = templateMetrics(counts({ sent: 100, delivered: 1, opened: 40, bounced: 20 }));
     expect(m.openRate).toBe(50);
     expect(m.bounceRate).toBe(20);
   });

@@ -207,11 +207,11 @@ const REPORTED_KPI_DEFS: KpiMetricDef[] = [
   },
   {
     id: "sub_confirmed_delivery_rate",
-    label: "Confirmed as reaching somebody",
+    label: "Email activity recorded",
     unit: "percent",
     usesDays: true,
     usesMinScore: false,
-    help: "Emails with evidence of arrival, not merely sent.",
+    help: "Share of sends with open, click or reply signals. Scanners can trigger activity.",
     provenance: REPORTED_PLACEHOLDER("Communications"),
   },
   {

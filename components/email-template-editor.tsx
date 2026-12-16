@@ -278,7 +278,7 @@ function VersionHistory({
     <div className="border-t border-border pt-4">
       <button
         type="button"
-        className="flex coarse:min-h-11 w-full items-center justify-between text-left"
+        className="flex min-h-11 w-full items-center justify-between text-left"
         onClick={toggle}
         aria-expanded={open}
       >

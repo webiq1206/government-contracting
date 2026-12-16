@@ -55,12 +55,12 @@ export default async function OutreachPage({ searchParams }: {
         </div>
       </header>
 
-      <form data-clarity-mask="true" action="/outreach" className="card flex flex-wrap items-end gap-3">
+      <form data-clarity-mask="true" action="/outreach" className="mail-filters card flex flex-wrap items-end gap-3">
         {opts.project && <input type="hidden" name="project" value={opts.project} />}
         <input type="hidden" name="asOf" value={data.asOf} />
         <div className="w-full text-sm sm:min-w-64 sm:flex-1">
-          <label htmlFor="outreach-search">Search outreach</label>
-          <input id="outreach-search" className="input mt-1 w-full" type="search" name="q" defaultValue={opts.q} maxLength={300} placeholder="Supplier, saved address, solicitation or message" />
+          <label htmlFor="outreach-search">Search suppliers, addresses, projects or messages</label>
+          <input id="outreach-search" className="input mt-1 w-full" type="search" name="q" defaultValue={opts.q} maxLength={300} placeholder="Supplier or project" />
         </div>
         <div className="text-sm">
           <label htmlFor="outreach-period">Recorded period</label>
@@ -79,18 +79,18 @@ export default async function OutreachPage({ searchParams }: {
       </form>
 
       <section className="space-y-3" aria-label="Recorded outreach totals">
-        <p className="text-xs text-muted-foreground">The date range selects when records were created. Outcomes show their current saved state; this is not a historical status snapshot.</p>
+        <p className="text-sm lg:text-[15px] text-muted-foreground">The date range selects when records were created. Outcomes show their current saved state; this is not a historical status snapshot.</p>
         <p className="text-sm"><strong>{data.total} stored email records</strong> match this cohort. {data.since ? `After ${time(data.since)} through ${time(data.asOf)}.` : `All stored dates through ${time(data.asOf)}.`} Counts include unsent and received records; they are not a send or response rate.</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {Object.entries(data.counts).map(([k,n])=><a key={k} className="card min-w-0 p-3" href={href({status:k,before:undefined})}>
-            <span className="block text-xs text-muted-foreground">{OUTREACH_OUTCOMES[k as keyof typeof OUTREACH_OUTCOMES]}</span>
+            <span className="block text-sm lg:text-[15px] text-muted-foreground">{OUTREACH_OUTCOMES[k as keyof typeof OUTREACH_OUTCOMES]}</span>
             <strong className="num text-xl">{n}</strong>
           </a>)}
         </div>
-        <p className="text-xs text-muted-foreground">Delivery confirmation is unavailable unless a trustworthy recipient-server event is preserved. Historical “delivered” labels and tracking activity alone do not supply that event. Automatic-response classification can require human review.</p>
+        <p className="text-sm lg:text-[15px] text-muted-foreground">Delivery confirmation is unavailable unless a trustworthy recipient-server event is preserved. Historical “delivered” labels and tracking activity alone do not supply that event. Automatic-response classification can require human review.</p>
         {!project && projects.size>0 && <details className="card">
           <summary className="min-h-11 cursor-pointer text-sm font-medium">Reconcile records by solicitation ({projects.size} groups)</summary>
-          <p className="mb-3 text-xs text-muted-foreground">These groups use the same dates and filters as the totals above. Unlinked records stay separate.</p>
+          <p className="mb-3 text-sm lg:text-[15px] text-muted-foreground">These groups use the same dates and filters as the totals above. Unlinked records stay separate.</p>
           <ul className="space-y-2 text-sm">{[...projects].map(([id,n])=><li key={id} className="flex min-w-0 flex-wrap justify-between gap-2">
             {id==="unlinked" ? <span>No solicitation recorded</span> : <a className="break-words text-accent" href={href({project:id,before:undefined})}>{n.label}</a>}
             <span>{n.count} records</span>
@@ -108,21 +108,21 @@ export default async function OutreachPage({ searchParams }: {
         </div>
         <EmailMessage body={row.body} subject={row.subject} direction={row.direction==="inbound"?"inbound":"outbound"}
           sender={row.sender_email} recipient={row.recipient_email} contact={row.company_name ?? "Contact"} date={row.created_at}>
-          <strong className="text-xs">{OUTREACH_OUTCOMES[row.outcome]}</strong>
+          <strong className="text-sm lg:text-[15px]">{OUTREACH_OUTCOMES[row.outcome]}</strong>
         </EmailMessage>
         <div className="card space-y-3">
           <p className="text-sm"><strong>Next action:</strong> {row.next_action}</p>
-          <dl className="grid gap-x-5 gap-y-2 text-xs sm:grid-cols-2">
+          <dl className="grid gap-x-5 gap-y-2 text-sm lg:text-[15px] sm:grid-cols-2">
             {[["Provider attempt",row.provider_attempted_at],["Provider acceptance",row.provider_accepted_at],
               ["Open activity",row.opened_at],["Link activity",row.clicked_at],
               ["Reply marker",row.replied_at],["Saved follow-up due",row.follow_up_at]].map(([label,value])=><div key={label}><dt className="text-muted-foreground">{label}</dt><dd>{time(value)}</dd></div>)}
           </dl>
-          <p className="text-xs text-muted-foreground">{row.follow_up_at ? "A saved follow-up date is not proof a job is queued or eligible; current reply, deadline, suppression and pursuit checks still apply." : "No follow-up date is recorded."}</p>
+          <p className="text-sm lg:text-[15px] text-muted-foreground">{row.follow_up_at ? "A saved follow-up date is not proof a job is queued or eligible; current reply, deadline, suppression and pursuit checks still apply." : "No follow-up date is recorded."}</p>
           {row.related_quote_count>0 && <p className="text-sm">{row.related_quote_count} saved quote{row.related_quote_count===1?"":"s"} share this supplier and solicitation. <strong>That association does not prove this message supplied the quote.</strong> {row.opportunity_id && <Link className="text-accent" href={`/opportunity/${row.opportunity_id}`}>Review pricing and quote evidence</Link>}</p>}
           {row.reply_review && <p className="text-sm text-review">This reply has an unresolved extraction or attribution review.</p>}
           <details>
             <summary className="min-h-11 cursor-pointer text-sm">Evidence and recorded identifiers</summary>
-            <dl className="grid min-w-0 gap-2 text-xs [overflow-wrap:anywhere]">
+            <dl className="grid min-w-0 gap-2 text-sm lg:text-[15px] [overflow-wrap:anywhere]">
               <div><dt>Communication ID</dt><dd>{row.id}</dd></div>
               <div><dt>Recorded provider</dt><dd>{row.provider ?? "Not recorded"}</dd></div>
               <div><dt>Provider message ID</dt><dd>{row.gmail_message_id ?? "No receipt ID recorded"}</dd></div>
@@ -130,8 +130,8 @@ export default async function OutreachPage({ searchParams }: {
               <div><dt>Recorded intent / actor</dt><dd>{row.intent_kind ?? "Intent not recorded"} / {row.saved_actor ?? "Actor not recorded; no approval inferred"}</dd></div>
               <div><dt>Current contact evidence</dt><dd>{row.current_contact_source ?? "Source unknown"}; {row.current_contact_verified ? "currently marked verified" : "not currently marked verified"}. This is not the recipient's historical verification snapshot.</dd></div>
             </dl>
-            <p className="mt-2 text-xs text-muted-foreground">Missing attempt history, sender-account identity and approval evidence remain unavailable. Recorded times describe their specific event; the message's creation time does not substitute for acceptance or delivery.</p>
-            {canSeeDiagnostics && row.delivery_detail && <p className="mt-2 whitespace-pre-wrap text-xs [overflow-wrap:anywhere]">Recorded diagnostic: {row.delivery_detail}</p>}
+            <p className="mt-2 text-sm lg:text-[15px] text-muted-foreground">Missing attempt history, sender-account identity and approval evidence remain unavailable. Recorded times describe their specific event; the message's creation time does not substitute for acceptance or delivery.</p>
+            {canSeeDiagnostics && row.delivery_detail && <p className="mt-2 whitespace-pre-wrap text-sm lg:text-[15px] [overflow-wrap:anywhere]">Recorded diagnostic: {row.delivery_detail}</p>}
           </details>
         </div>
       </section>)}</div>

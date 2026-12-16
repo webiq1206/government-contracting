@@ -55,6 +55,7 @@ import {
   workItemRowActions,
 } from "@/lib/domain/row-actions";
 import {
+  stateOf,
   queueCounts,
   countByKind,
   filterWorkItems,
@@ -820,11 +821,10 @@ export default async function TodayPage(
             ? "calls"
             : "other";
 
-  const clear = totalActions === 0 && setup.complete && loadWarnings.length === 0 && pulse.length === 0 && !automation.paused && !health?.interrupt;
+  const clear = totalActions === 0 && setup.complete && loadWarnings.length === 0 && pulse.length === 0 && !automation.paused && health?.state === "healthy" && !data.urgent.length && !data.replyReviews.length;
 
   return (
     <div className="flex page-shell bg-background text-foreground lg:flex-row">
-      <TodayLive />
       <div className="min-w-0 flex-1">
       <div className="min-w-0">
         <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-5">
@@ -854,13 +854,19 @@ export default async function TodayPage(
             </section>
           )}
 
+          <TodayLive />
           <TodayGreeting
             clear={clear}
             actionCount={totalActions}
             setupRemaining={setup.total - setup.done}
           />
 
-          <FocusedToday items={actionable} overdue={counts.overdue} dueToday={counts.dueToday} completed={done.total} activity={digestParts} incomplete={loadWarnings.length > 0} setupRemaining={setup.requiredRemaining} />
+          <FocusedToday
+            waiting={queueItems.filter(item => stateOf(item) === "waiting_on_others").length}
+            blocked={actionable.filter(item => stateOf(item) === "blocked").length}
+            urgent={data.urgent.length} review={data.replyReviews.length}
+            now={now} timezone={timezone} health={health} paused={automation.paused}
+            items={actionable} overdue={counts.overdue} dueToday={counts.dueToday} completed={done.total} activity={digestParts} incomplete={loadWarnings.length > 0} setupRemaining={setup.requiredRemaining} />
           <TodayDetails defaultOpen={Object.keys(searchParams ?? {}).some(key => ["due", "kind", "q", "owner", "peek", "details", "guide"].includes(key))}>
           <div className="mt-2 flex gap-6">
             <div className="min-w-0 flex-1 space-y-5">

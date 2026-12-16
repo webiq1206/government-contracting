@@ -13,7 +13,7 @@ beforeAll(async () => {
     create table communications(id uuid default gen_random_uuid(),org_id uuid,subcontractor_id uuid,opportunity_id uuid,
       channel text default 'email',direction text default 'outbound',subject text,body text,
       created_at timestamptz default now(),provider text default 'gmail',sender_email text,recipient_email text,
-      gmail_message_id text,gmail_thread_id text,delivery_state text default 'sent',delivery_detail text,opened_at timestamptz,clicked_at timestamptz,replied_at timestamptz);`);
+      provider_attempted_at timestamptz,provider_accepted_at timestamptz,follow_up_at timestamptz,gmail_message_id text,gmail_thread_id text,delivery_state text default 'sent',delivery_detail text,opened_at timestamptz,clicked_at timestamptz,replied_at timestamptz);`);
   await db.query("insert into subcontractors values($1,$2,'Acme')", [sub, org]);
   await db.query("insert into opportunities values($1,$2,'Paint the station')", [project, org]);
   await db.query(`insert into communications(org_id,subcontractor_id,opportunity_id,body,created_at,gmail_thread_id,sender_email,recipient_email)
@@ -73,4 +73,14 @@ it("filters on delivery evidence independently of opens and replies, scoped to t
     const page = await communicationsLedger(org, { status, q: "receipt check" });
     expect(page.rows.map(row => row.state)).toEqual([expected]);
   }
+});
+
+it("separates documented handoffs from historical labels and signals", async () => {
+  await db.query(`insert into communications(org_id,subject,delivery_state,provider_accepted_at,gmail_message_id)
+    values ($1,'handoff-filter','sent',now(),'abc'),($1,'handoff-filter','delivered',null,'def'),
+      ($1,'handoff-filter','failed',now(),'ghi'),($1,'handoff-filter','sent',now(),null),
+      ($2,'handoff-filter','sent',now(),'jkl')`,[org,other]);
+  const {rows}=await communicationsLedger(org,{status:"accepted",q:"handoff-filter"});
+  expect(rows.map(r => r.gmail_message_id)).toEqual(["abc"]);
+  expect(rows[0].provider_accepted_at).toBeTruthy();
 });

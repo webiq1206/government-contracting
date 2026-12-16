@@ -86,12 +86,12 @@ export default function PrivacyPage() {
             See <a className="underline" href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.
           </p>
           <p>
-            Microsoft Clarity is included on every page for heatmaps and masked
+            With your permission, we load Microsoft Clarity on public information pages for heatmaps and masked
             session recordings, so we can understand navigation and improve usability.
             It processes interaction, device, and page data and uses analytics cookies.
             Page text and form contents are masked, and we do not send account
             identities through Clarity&apos;s identification API. Advertising storage
-            is disabled. Analytics preferences can stop further Clarity collection.
+            is disabled. We exclude account setup and private workspaces. You can withdraw permission in Analytics preferences.
             See the <a className="underline" href="https://www.microsoft.com/privacy/privacystatement">Microsoft Privacy Statement</a> for
             Microsoft&apos;s data handling practices.
           </p>
