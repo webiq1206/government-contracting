@@ -1,54 +1,57 @@
-import { chromium } from "playwright";
-import { readdirSync,readFileSync } from "node:fs";
+// Public, read-only smoke test. No cookies or secrets from users. Do not send events.
+import {chromium} from "playwright";
 import assert from "node:assert/strict";
-const base = "http://127.0.0.1:3100";
-const browser = await chromium.launch();
-console.log("CHROMIUM",browser.version());
-const routes=["/","/signup","/today","/communications","/outreach","/communications/history","/admin/health","/activity"];
-for(const [width,height] of [[390,844],[1440,900]]){
- const ctx=await browser.newContext({viewport:{width,height},reducedMotion:"reduce"});
- await ctx.route("**/*",r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
- const page=await ctx.newPage();
- await page.addInitScript(()=>{
-   window.measurements={lcp:0,cls:0};
-   new PerformanceObserver(list=>{for(const e of list.getEntries())window.measurements.lcp=e.startTime}).observe({type:"largest-contentful-paint",buffered:true});
-   new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.measurements.cls+=e.value}).observe({type:"layout-shift",buffered:true});
- });
- for(const path of routes){
-   if(path==="/today"){
-     await page.goto(base+"/login");
-     await page.getByLabel("Email",{exact:true}).fill("ui-owner@example.test");
-     await page.getByLabel("Password",{exact:true}).fill("DisposableUiAudit123!");
-     await page.getByRole("button",{name:"Sign in",exact:true}).click();
-     await page.waitForURL("**/today",{waitUntil:"domcontentloaded"});
-   }
-   for(let i=0;i<6;i++){
-    const res=await page.goto(base+path,{waitUntil:"networkidle"});
-    assert.equal(res.status(),200);
-    assert.equal(new URL(page.url()).pathname,path);
-    const data=await page.evaluate(()=>{
-      const nav=performance.getEntriesByType("navigation")[0];
-      const resources=performance.getEntriesByType("resource");
-      const box=document.querySelector(".bid-stage .bco-button")?.getBoundingClientRect();
-      return [nav.responseStart, nav.domContentLoadedEventEnd,window.measurements.lcp,window.measurements.cls*1000,
-        resources.reduce((sum,x)=>sum+x.transferSize,nav.transferSize),resources.length,
-        resources.filter(x=>x.name.includes("/api/today/pulse")).length,box?.bottom??0].map(Math.round);
+const phase="before";
+const origin="https://brostco.com";
+const paths=["/","/about","/ai","/compare","/contact","/contract-opportunities","/contract-opportunities/cleaning","/contract-opportunities/construction","/contract-opportunities/it-services","/demo","/get-started","/platform","/pricing-guide","/privacy","/resources","/resources/boise-government-bids","/resources/government-bid-no-bid-checklist","/resources/idaho-government-construction-bids","/resources/idaho-government-contracts","/resources/idaho-janitorial-government-contracts","/resources/idaho-procurement-sources","/resources/proposal-compliance-matrix","/resources/sam-gov-opportunity-search","/resources/subcontractor-quote-request-checklist","/security","/signup","/sitemap","/subcontractors","/terms","/tools","/tools/bid-no-bid","/tools/capability-statement","/tools/compliance-matrix","/login","/forgot-password","/reset-password","/invite"];
+const browser=await chromium.launch();
+const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+const p=await context.newPage();
+p.setDefaultTimeout(15000);
+let clarity=0,ga=0,errors=0,bad=0;
+await context.route("**/*",async r=>{
+ const u=new URL(r.request().url());
+ if(u.hostname.endsWith(".clarity.ms"))clarity++;
+ if(u.hostname.includes("googletagmanager"))ga++;
+ if(u.origin===origin && ["GET","HEAD"].includes(r.request().method()) && r.request().resourceType()!=="media")return r.continue();
+ return r.abort();
+});
+p.on("pageerror",()=>errors++);
+console.log("SMOKE",phase,browser.version(),paths.length);
+for(const path of paths) {
+  assert(path.startsWith("/") && !path.startsWith("//"));
+  try {
+    clarity=ga=errors=0;
+    const res=await p.goto(origin+path,{waitUntil:"networkidle",timeout:35000});
+    const data=await p.evaluate(()=>{
+      const n=performance.getEntriesByType("navigation")[0];
+      const a=Array.from(document.querySelectorAll("a[href]"));
+      const g=document.querySelector(".bid-stage .bco-button")?.getBoundingClientRect();
+      return [location.pathname,document.title,document.querySelectorAll("h1").length,
+        document.querySelector("link[rel=canonical]")?.href||"",document.querySelector("meta[name=robots]")?.content||"",
+        a.length,document.querySelectorAll("img:not([alt])").length,
+        document.documentElement.scrollWidth-innerWidth,Math.round(n.responseStart),Math.round(n.domContentLoadedEventEnd),
+        Math.round(g?.bottom||0), document.body.innerText.includes("BrostCo reads solicitations"),document.querySelectorAll('script[src*="clarity.ms/tag/"]').length,
+        document.querySelectorAll("script[type='application/ld+json']").length];
     });
-    if(i>0)console.log("TIME",JSON.stringify([width,path,i,...data]));
-    if(i===1&&["/","/today","/communications","/outreach"].includes(path)){
-      const b64=(await page.screenshot({type:"jpeg",quality:55,animations:"disabled"})).toString("base64");
-      for(let j=0;j<b64.length;j+=10000) console.log("VIEW",path,width,j,b64.slice(j,j+10000));
+    let overflow=[];
+    for(const [width,height] of [[320,568],[820,1180],[1440,900],[844,390],[2560,1080]]) {
+      await p.setViewportSize({width,height});
+      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))overflow.push(width);
     }
-   }
- }
- await ctx.close();
+    console.log("LIVE",JSON.stringify([path,res.status(),...data,clarity,ga,errors,overflow]));
+    if(res.status()>=400 || errors || data[7]>1 || overflow.length)bad++;
+    if([403,429].includes(res.status()))break;
+    await p.setViewportSize({width:390,height:844});
+  } catch(e) { bad++;console.log("INTERRUPTED",path,e.name); }
+}
+for(const path of ["/today","/admin/health","/communications/history","/settings/integrations"]){
+  const res=await p.goto(origin+path,{waitUntil:"domcontentloaded"});
+  const target=new URL(p.url());
+  console.log("ACCESS",path,res.status(),target.pathname,target.searchParams.get("next")===path);
+  if(target.pathname!=="/login")bad++;
 }
 await browser.close();
-const lib=readdirSync("lib",{recursive:true}).filter(p=>/\.tsx?$/.test(p));
-const specs=readdirSync("tests",{recursive:true}).filter(p=>/\.test\.tsx?$/.test(p)).map(p=>[p,readFileSync("tests/"+p,"utf8")]);
-for (const f of lib) {
- const file=readFileSync("lib/"+f,"utf8");
- const key="lib/"+f.replace(/\.tsx?$/,"");
- const count=re=>[...file.matchAll(re)].length;
- console.log("MODULE", JSON.stringify([f,file.split("\n").length,count(/\bexport /g),count(/\b(?:query|transaction|execute)\s*[<(]/g),count(/\b(?:fetch|guardedFetch)\(/g),specs.filter(([,s])=>s.includes(key)).length]));
-}
+console.log("LIVE_FAILURES",bad);
+assert.equal(bad,0);
