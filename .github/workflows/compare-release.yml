@@ -1,4 +1,4 @@
-name: BrostCo accessibility and controls
+name: Compare BrostCo releases
 on:
   push:
     branches: ['audit/dec16-brostco-comparison']
@@ -8,7 +8,7 @@ jobs:
   browser:
     strategy:
       matrix:
-        engine: [chromium, webkit, firefox]
+        revision: ['35456f70c3b32f436eca8a18f310c5d55f1f7a7c', '9c0aa74221e501799bae4f0a6f4e3451947fb18e']
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -40,7 +40,7 @@ jobs:
       - run: cp scripts/compare-release.mjs /tmp/compare-release.mjs
       - uses: actions/checkout@v4
         with:
-          ref: 9c0aa74221e501799bae4f0a6f4e3451947fb18e
+          ref: ${{ matrix.revision }}
           persist-credentials: false
       - run: cp /tmp/compare-release.mjs scripts/compare-release.mjs
       - uses: actions/setup-node@v4
@@ -48,8 +48,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node --test .github/scripts/ui-evidence.test.mjs
-      - run: npm install --no-save --ignore-scripts axe-core@4.10.3
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npx playwright install --with-deps chromium
       - name: Prepare disposable records
         run: |
           node --import tsx scripts/migrate.ts
@@ -63,5 +62,4 @@ jobs:
             if curl -fsS http://127.0.0.1:3100/login > /dev/null; then break; fi
             sleep 2
           done
-          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1" -keyout /tmp/ui-fixture.key -out /tmp/ui-fixture.crt
-          node scripts/compare-release.mjs ${{ matrix.engine }}
+          node scripts/compare-release.mjs
