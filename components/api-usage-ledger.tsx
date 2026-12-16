@@ -414,8 +414,8 @@ export function ApiUsageLedger({ admin = false }: { admin?: boolean }) {
             </section>
           )}
           {!admin && (
-            <details className="card space-y-3">
-              <summary className="cursor-pointer font-semibold">Connected services</summary>
+            <details className="card space-y-3 [&_button]:min-h-11">
+              <summary className="min-h-11 cursor-pointer font-semibold">Connected services</summary>
               <div className="grid gap-3 lg:grid-cols-2">
                 {data.providers?.map((p: Row) => (
                   <ProviderSetting

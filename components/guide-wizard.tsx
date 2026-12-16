@@ -129,7 +129,9 @@ export function GuideWizard() {
 
   // The route badge is independent of the shared workspace fingerprint.
   useEffect(() => {
-    if (open) return;
+    // These legacy page entries only navigate to a canonical workspace.
+    // A request on the departing document is immediately interrupted in WebKit.
+    if (open || ["/admin", "/automation", "/email-log", "/opportunities", "/settings"].includes(pathname)) return;
     const badge = new AbortController();
     (async () => {
       try {

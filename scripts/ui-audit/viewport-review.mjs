@@ -126,6 +126,18 @@ for (const engine of [chromium, firefox, webkit]) {
         issues.push([engine.name(),path,p.url().slice(0,90),String(error).slice(0,300)]);
       }
     }
+    for (const [from,to] of Object.entries({"/admin":"/admin/accounts","/automation":"/agents","/email-log":"/communications","/opportunities":"/pipeline","/settings":"/settings/profile"})) {
+      const aliasPage=await context.newPage();
+      aliasPage.on("pageerror",err=>issues.push([engine.name(),from,err.message.slice(0,150)]));
+      aliasPage.on("request",request=>{
+        const url=new URL(request.url());
+        if(url.pathname==="/api/guide/pulse" && url.searchParams.get("path")===from)issues.push([engine.name(),from,"redundant guide request"]);
+      });
+      await aliasPage.goto(origin+from,{waitUntil:"networkidle"});
+      await aliasPage.waitForURL(url=>url.pathname===to,{waitUntil:"networkidle"});
+      console.log("ALIAS",engine.name(),from,to);
+      await aliasPage.close();
+    }
   } finally {await browser.close();}
 }
 tls.close();
