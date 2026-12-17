@@ -64,7 +64,7 @@ function href(
 function stateChipClass(state: ConversationSummary["state"]): string {
   const base = "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium";
   if (state === "delivery_failed") return `${base} bg-risk/15 text-risk`;
-  if (state === "needs_reply" || state === "overdue" || state === "send_review") return `${base} bg-review/15 text-review`;
+  if (state === "needs_review" || state === "needs_reply" || state === "overdue" || state === "send_review") return `${base} bg-review/15 text-review`;
   if (state === "resolved") return `${base} bg-pursue/15 text-pursue`;
   return `${base} bg-slate-200 text-slate-600`;
 }
@@ -633,11 +633,13 @@ function headline(
   total: number
 ): string {
   const parts: string[] = [];
+  if (counts.sendReviews) parts.push(`${counts.sendReviews} send outcome${counts.sendReviews === 1 ? "" : "s"} to review`);
+  if (counts.replyReviews) parts.push(`${counts.replyReviews} ${counts.replyReviews === 1 ? "reply" : "replies"} to review`);
   if (counts.needsReply > 0) parts.push(`${counts.needsReply} ${counts.needsReply === 1 ? "needs" : "need"} your reply`);
-  if (counts.deliveryFailed > 0) parts.push(`${counts.deliveryFailed} have delivery problems`);
+  if (counts.deliveryFailed > 0) parts.push(`${counts.deliveryFailed} delivery problem${counts.deliveryFailed === 1 ? "" : "s"}`);
   if (counts.overdue > 0) parts.push(`${counts.overdue} follow-up overdue`);
   if (parts.length === 0) {
-    return `${total} conversation${total === 1 ? "" : "s"} · nothing waiting on you`;
+    return `${total} conversation${total === 1 ? "" : "s"} · no replies or sending issues to review`;
   }
   return `${parts.join(" · ")} · ${total} conversation${total === 1 ? "" : "s"}`;
 }

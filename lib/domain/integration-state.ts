@@ -124,6 +124,14 @@ export function integrationState(f: IntegrationFacts, now = new Date()): Integra
 
   if (f.lastError) {
     const cause = classifyFailure(f.lastError);
+    if (cause === "sam_auth") {
+      return { state: "blocked", reason: "SAM.gov rejected the search request.", cause,
+        nextAction: "Check the key in SAM.gov, test a current key here, then save it and verify the next search." };
+    }
+    if (cause === "sam_quota") {
+      return { state: "degraded", reason: "SAM.gov limited the request.", cause,
+        nextAction: "Wait for the limit to reset, then verify the connection." };
+    }
     if (cause === "provider_credit") {
       return {
         state: "blocked",

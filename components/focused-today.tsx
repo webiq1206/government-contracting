@@ -26,7 +26,7 @@ export function FocusedToday({ items, overdue, dueToday, completed, activity, in
           {paused ? "Automation is paused" : health?.state === "healthy" ? "Automation · " + health.headline : health?.headline ?? "Check automation status"}
         </span>
         {health && <span className="text-muted-foreground">
-          {health.errors24h > 0 ? `${health.errors24h} failed runs in 24h` : health.lastSuccessAt ? "Last success " + storedTimestamp(health.lastSuccessAt).label : "No recent success recorded"}
+          {health.errors24h > 0 ? `${health.errors24h} error${health.errors24h === 1 ? "" : "s"} recorded in 24h` : health.lastSuccessAt ? "Last success " + storedTimestamp(health.lastSuccessAt).label : "No recent success recorded"}
         </span>}
       </Link>
       <Link href="/workbench" className="inline-flex min-h-11 items-center text-sm font-medium text-accent">All tasks <span aria-hidden className="ml-2">↗</span></Link>

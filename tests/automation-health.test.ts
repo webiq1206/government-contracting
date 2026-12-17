@@ -350,3 +350,29 @@ describe("affected-provider recovery links", () => {
     }
   });
 });
+
+describe("separate federal discovery, follow-up and AI evidence", () => {
+  it.each(["SAM.gov rejected this key.", "401 Unauthorized for /opportunities/v2/search",
+    "SAM PROBLEM: SAM request(s) failed (HTTP 401), see the poll-sam log entry."])("routes %s to federal search", error => {
+    const h = assessAutomation({...BEATING, runs: [run({agent: "opportunity-monitor", status: "error", error})]});
+    expect(h.state).toBe("blocked");
+    expect(h.incidents[0].cause).toBe("sam_auth");
+    expect(h.incidents[0].spec.repairHref).toBe("/settings/integrations#sam");
+  });
+  it("keeps the AI failure separate when both providers fail", () => {
+    const h = assessAutomation({...BEATING, runs: ["SAM.gov rejected this key.", "OpenAI 401"].map(error => run({status:"error", error}))});
+    expect(h.incidents.map(i => i.cause).sort()).toEqual(["provider_auth", "sam_auth"]);
+  });
+  it("shows historical errors but retires only the recovered search incident", () => {
+    const runs = ["SAM.gov search failed (HTTP 401)", "OpenAI 401"].map(error => run({status:"error", error}));
+    const h = assessAutomation({...BEATING, runs, recoveredThrough: {sam_auth: NOW.toISOString()}});
+    expect(h.incidents.map(i => i.cause)).toEqual(["provider_auth"]);
+    expect(h.errors24h).toBe(2);
+  });
+  it("distinguishes throttling, holds and failed actions", () => {
+    expect(classifyFailure("SAM.gov search failed (HTTP 429)")).toBe("sam_quota");
+    const message = "Sent 0 follow-up(s) of 4 due. 4 follow-up(s) were held with their schedules preserved.";
+    expect(classifyFailure(message)).toBe("followup_hold");
+    expect(classifyFailure(message + " 2 follow-up action(s) failed and need attention.")).not.toBe("followup_hold");
+  });
+});

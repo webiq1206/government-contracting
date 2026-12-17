@@ -4,6 +4,7 @@
  * Requires SAM_API_KEY. When missing, methods return empty results + disabled:true
  * so agents log a skip instead of crashing.
  */
+import { SAM_SEARCH_HEADERS, validSamSearch, samSearchFailure } from "../domain/sam-search-response";
 import { orgApiKey } from "../integration-keys";
 import { recordIntegrationUse } from "../integration-settings";
 import { queryOne } from "../db";
@@ -321,9 +322,17 @@ export const sam = {
     try {
       const data = await withRetry(() =>
         fetchJson<{ totalRecords: number; opportunitiesData: SamOpportunity[] }>(OPP_BASE, {
-          query,
+          query, headers: SAM_SEARCH_HEADERS,
+        }).catch((err: unknown) => {
+          // A rate limit applies to the account. Avoid spending the rest of
+          // this sweep retrying other pages against the same exhausted quota.
+          if ((err as { status?: number } | null)?.status === 429) {
+            throw Object.assign(new Error("SAM.gov rate limit"), { status: 429, retryable: false });
+          }
+          throw err;
         })
       );
+      if (!validSamSearch(data)) throw new Error("Invalid SAM.gov search response");
       /*
        * A call that worked, recorded as one. The Integrations page told the
        * operator it showed when each service was last used successfully, and
@@ -331,18 +340,13 @@ export const sam = {
        */
       void recordIntegrationUse("SAM_API_KEY", { ok: true, orgId: org });
       return {
-        total: data.totalRecords ?? 0,
+        total: Number(data.totalRecords),
         items: data.opportunitiesData ?? [],
       };
     } catch (err) {
-      const e = err as { status?: number; message?: string; body?: unknown };
-      const detail =
-        typeof e.body === "string"
-          ? e.body.slice(0, 200)
-          : e.body
-            ? JSON.stringify(e.body).slice(0, 200)
-            : "";
-      const message = [e.message ?? "request failed", detail].filter(Boolean).join(": ");
+      // Never persist a raw response or URL. Both can contain credentials.
+      const e = { status: (err as { status?: number } | null)?.status };
+      const message = samSearchFailure(e.status);
       void recordIntegrationUse("SAM_API_KEY", { ok: false, error: message, orgId: org });
       return {
         total: 0,

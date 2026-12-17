@@ -41,6 +41,8 @@ import {
   OUTCOME_STALL_CAUSE,
   RFQ_OUTCOME_HOURS,
   SOURCING_OUTCOME_HOURS,
+  outcomeClearance,
+  outcomeStallSubject,
   outcomeStallEligible,
   outcomeStallText,
   type OutcomeCounts,
@@ -805,16 +807,16 @@ async function watchOutcomes(
     }));
     if (!(await claimAlert(orgId, created.id, "start"))) return { alerted: 0, resolved: 0 };
     const text = outcomeStallText(counts);
-    await deliverOutageAlert({ subject: "Opportunities are arriving but no quote requests are going out", text });
+    await deliverOutageAlert({ subject: outcomeStallSubject(counts), text });
     await logAgent({ agent: SWEEP_AGENT, action: "outcome-stall-alert", level: "warn", message: text });
     return { alerted: 1, resolved: 0 };
   }
   if (!open) return { alerted: 0, resolved: 0 };
-  const note = "Opportunities are reaching subcontractor sourcing and quote requests are going out again.";
+  const clearance = outcomeClearance(counts);
   if (await claimAlert(orgId, open.id, "end")) {
-    await deliverOutageAlert({ subject: "Quote requests are going out again", text: note });
+    await deliverOutageAlert(clearance);
   }
-  await markRecovered(orgId, open.id, note);
+  await markRecovered(orgId, open.id, clearance.text);
   return { alerted: 0, resolved: 1 };
 }
 
@@ -853,8 +855,11 @@ async function outcomeCounts(orgId: string, outboundEnabled: boolean): Promise<O
        (select count(*)::int from communications c
          where c.org_id = $1 and c.channel = 'email' and c.direction = 'outbound'
            and c.delivery_state in ('sent', 'delivered')
-           and coalesce(c.meta->>'kind', 'outreach') = 'outreach'
-           and c.created_at > now() - ($4::text || ' hours')::interval) as rfq_sent`,
+           and c.opportunity_id is not null and c.subcontractor_id is not null
+           and c.meta->>'kind' = 'outreach'
+           and nullif(c.provider, '') is not null and nullif(c.gmail_message_id, '') is not null
+           and c.provider_accepted_at > now() - ($4::text || ' hours')::interval
+           and c.provider_accepted_at <= now()) as rfq_sent`,
     [orgId, String(SOURCING_OUTCOME_HOURS), String(EMAILABLE_WAIT_HOURS), String(RFQ_OUTCOME_HOURS)]
   );
   return {

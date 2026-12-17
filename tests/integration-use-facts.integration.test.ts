@@ -108,6 +108,17 @@ d("integration use facts (integration)", () => {
     expect(theirs?.last_error).toBeNull();
   });
 
+  it("does not inherit evidence when replacing a credential", async () => {
+    await runWithOrg(orgId, async () => {
+      await store.recordValidation(KEY, true);
+      await store.recordIntegrationUse(KEY, { ok: false, error: "401", quotaNote: "old allowance" });
+      await store.saveSetting(KEY, `replacement-${tag}`);
+    });
+    expect(await row(orgId)).toMatchObject({
+      last_success_at: null, last_tested_at: null, last_error: null, quota_note: null
+    });
+  });
+
   it("never throws when the row is missing", async () => {
     // Bookkeeping about a call that already happened must not turn a
     // successful send into a failed one.

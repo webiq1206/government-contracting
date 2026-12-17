@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MIN_DISCOVERED_FOR_ALERT,
+  outcomeClearance,
+  outcomeStallSubject,
   outcomeStallEligible,
   outcomeStallText,
   type OutcomeCounts,
@@ -80,7 +82,7 @@ describe("the continuation sweep delivers the outcome alert once and announces r
     expect(first.alerted).toBe(1);
     expect(mocks.openIncident).toHaveBeenCalledWith(expect.objectContaining({ cause: "pursuit_outcome_stall", severity: "blocking" }));
     expect(mocks.alert).toHaveBeenCalledWith(expect.objectContaining({
-      subject: "Opportunities are arriving but no quote requests are going out",
+      subject: "New opportunities need subcontractor sourcing",
       text: expect.stringContaining("none reached subcontractor sourcing"),
     }));
 
@@ -91,11 +93,37 @@ describe("the continuation sweep delivers the outcome alert once and announces r
     expect(mocks.alert).not.toHaveBeenCalled();
   });
 
-  it("says so when quote requests are going out again", async () => {
+  it("distinguishes provider acceptance from delivery", async () => {
     incident = { id: "outcome-incident", state: "open", start_alert_at: new Date(Date.now() - 86_400_000).toISOString(), end_alert_at: null };
     counts = { discovered: 206, sourced: 11, parked: 0, emailable_waiting: 3, rfq_sent: 25 };
     const result = await recoverOpenPursuitGaps(["org-1"]);
     expect(result.resolved).toBe(1);
-    expect(mocks.alert).toHaveBeenCalledWith(expect.objectContaining({ subject: "Quote requests are going out again" }));
+    expect(mocks.alert).toHaveBeenCalledWith(expect.objectContaining({
+      subject: "Sourcing and quote request alert cleared",
+      text: expect.stringContaining("accepted 25 quote requests in the last 24 hours. Delivery is unconfirmed."),
+    }));
+  });
+
+  it("does not announce new mail when the backlog ages out", async () => {
+    incident = { id: "outcome-incident", state: "detected", start_alert_at: new Date(Date.now() - 86_400_000).toISOString(), end_alert_at: null };
+    counts = { ...stalled, discovered: 2 };
+    const result = await recoverOpenPursuitGaps(["org-1"]);
+    expect(result.resolved).toBe(1);
+    expect(mocks.alert).toHaveBeenCalledWith(expect.objectContaining({
+      text: expect.stringContaining("No provider acceptance was recorded"),
+    }));
+    const sql = mocks.queryOne.mock.calls.find(([sql]) => sql.includes("outcome-stall-counts"))?.[0];
+    for (const field of ["c.org_id = $1", "c.provider_accepted_at >", "nullif(c.provider,", "nullif(c.gmail_message_id,", "c.meta->>'kind' = 'outreach'"]) {
+      expect(sql).toContain(field);
+    }
+  });
+
+  it("explains a pause separately from missing provider evidence", () => {
+    const held = { ...healthy, rfqSent: 0 };
+    expect(outcomeStallSubject(held)).toContain("waiting for provider acceptance");
+    expect(outcomeStallSubject({ ...held, sourced: 0 })).toContain("sourcing and quote requests");
+    const msg = outcomeClearance({ ...held, outboundPaused: true });
+    expect(msg.text).toContain("Outbound email is paused");
+    expect(msg.text).toContain("No provider acceptance");
   });
 });

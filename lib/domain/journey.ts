@@ -217,6 +217,9 @@ export interface StepInput {
   outreachDraftOnly?: boolean;
   /** Scoped contact receipts, when checked by the caller. A saved status is not proof. */
   recordedContactCount?: number;
+  /** Newest unreviewed response on this opportunity, scoped to the current company. */
+  pendingReplyId?: string | null;
+  outreachAllowed?: boolean;
   /** Opportunity risk_flags (for stalled_* and similar). */
   riskFlags?: string[] | null;
   /**
@@ -404,7 +407,37 @@ export function deriveStep(s: StepInput): NextStep {
       waitingOn: "you",
     };
   }
-  if (s.stage === "outreach" && s.recordedContactCount === 0 &&
+  const sourcing = ["sub_research", "outreach", "call_queue", "quote_entry"].includes(s.stage);
+  if (sourcing && s.pendingReplyId) {
+    return {
+      title: "Review the subcontractor’s reply",
+      why: "The response needs a decision before BrostCo can use it for this bid.",
+      after: s.riskFlags?.includes("outreach_incomplete")
+        ? "Outreach also needs review. Check the source requirements and held messages before following up."
+        : "Confirm the sender and scope before recording a price or a decline.",
+      cta: "Review reply", href: `/workbench?i=${encodeURIComponent("reply:" + s.pendingReplyId)}`,
+      tone: "action", waitingOn: "you", navigationOnly: true,
+    };
+  }
+  if (sourcing && s.outreachAllowed === false && !s.hasBid && !s.hasQuotes) {
+    return {
+      title: "Review the pricing plan",
+      why: "Subcontractor outreach is off for this work. Check who is performing each trade and enter the relevant costs.",
+      cta: "Review trade coverage", anchor: "#coverage", navigationOnly: true,
+      tone: "action", waitingOn: "you",
+    };
+  }
+  if (sourcing && s.riskFlags?.includes("outreach_incomplete") && !s.hasBid) {
+    return {
+      title: "Check incomplete outreach",
+      why: "Outreach was flagged for review. Check which requirements apply to each trade and whether any messages are still on hold.",
+      after: "Verify the latest message history before retrying. A scheduled follow-up can still be held.",
+      cta: "Review requirements", navigationOnly: true,
+      ...(s.opportunityId ? { href: `/opportunity/${s.opportunityId}/requirements` } : { anchor: "#coverage" }),
+      tone: "warn", waitingOn: "you",
+    };
+  }
+  if (s.stage === "outreach" && !s.outreachDraftOnly && s.recordedContactCount === 0 &&
     !s.hasQuotes && s.quoteCount === 0 && !s.hasBid && !(s.pendingCallCount && s.pendingCallCount > 0)) {
     return {
       title: "Review outreach before waiting for replies",
@@ -513,11 +546,11 @@ function deriveStageStep(s: StepInput): NextStep {
       }
       return {
         title: "No action required. Brost Co is finding subcontractors",
-        why: "Brost Co is finding and verifying local subs for each required trade. They will be emailed automatically.",
+        why: "BrostCo checks potential subcontractors against the required trades and service area. Sending depends on your settings and the checks for each contact.",
         after:
           s.callsEnabled === false
-            ? "A 48-hour follow-up goes out on its own, and prices that come back by email are captured for you."
-            : "Replies create call cards for you; a 48-hour follow-up goes out on its own.",
+            ? "Check the Inbox for replies and prices that need review."
+            : "Review contact activity and any prepared calls before following up.",
         cta: "View trade coverage",
         anchor: "#coverage",
         tone: "info",
@@ -528,7 +561,7 @@ function deriveStageStep(s: StepInput): NextStep {
         return {
           title: "Outreach could not send. Fix email setup or re-run outreach",
           why: "Messages are stored as drafts because email transport is missing or the send failed. Subs have not been contacted yet.",
-          after: "Once email works and outreach re-runs, Brost Co sends messages and schedules 48-hour follow-ups.",
+          after: "Check for existing sends before retrying. Follow-ups depend on your rules and the status of each request.",
           cta: "Review integrations",
           href: "/settings/integrations",
           tone: "warn",
@@ -549,8 +582,8 @@ function deriveStageStep(s: StepInput): NextStep {
       if (s.callsEnabled === false) {
         return {
           title: "Nothing to do, waiting on subcontractor replies",
-          why: "Outreach emails are out, with an automatic 48-hour follow-up. Calling is turned off for this account, so nothing here is waiting on a phone call. Prices that come back by email are read and saved to the record on their own.",
-          after: "Each quote that arrives is captured automatically; when every required trade is priced, Bid Builder assembles the package.",
+          why: "Calling is turned off. Check the Inbox for sent requests and any replies that need review.",
+          after: "Verify returned prices and missing scope before building the bid.",
           cta: "View trade coverage",
           anchor: "#coverage",
           tone: "info",
@@ -559,8 +592,8 @@ function deriveStageStep(s: StepInput): NextStep {
       }
       return {
         title: "Wait for replies (or call ahead)",
-        why: "Outreach emails are out, with an automatic 48-hour follow-up. Replies create call cards automatically. You can also call subs directly from the Call Queue.",
-        after: "Each reply becomes a prepared call card with a script and quote capture.",
+        why: "Check the Inbox for sent requests, holds and replies. Follow-ups depend on your rules and the status of each request.",
+        after: "Use the Call Queue for prepared calls and record any pricing you confirm.",
         cta: "Open Call Queue",
         href: callQueueHref(s),
         tone: "info",
@@ -668,7 +701,7 @@ function deriveStageStep(s: StepInput): NextStep {
       if (s.callsEnabled === false && tradesQuoted === 0 && !s.hasBid) {
         return {
           title: "Nothing to do, waiting on subcontractor replies",
-          why: "The outreach emails are out and a 48-hour follow-up is scheduled. Prices that come back by email are read and saved to this record automatically. You can still enter a quote yourself at any time.",
+          why: "Check sent and held messages in the Inbox. Confirm any returned prices or enter a quote manually.",
           after: "When every required trade is priced, Bid Builder assembles the package for your review.",
           cta: "Open quotes",
           anchor: "#quotes",

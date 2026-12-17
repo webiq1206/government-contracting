@@ -28,7 +28,7 @@ function lineFor(row: ProviderStatusFact): string {
     return `${row.provider}: healthy. Last probe at ${row.lastProbeAt} succeeded.`;
   }
   if (row.lastProbeAt && row.lastProbeOk === false) {
-    return `${row.provider}: healthy. Last probe at ${row.lastProbeAt} did not succeed.`;
+    return `${row.provider}: last check at ${row.lastProbeAt} failed. Recovery is unconfirmed.`;
   }
-  return `${row.provider}: healthy.`;
+  return `${row.provider}: no active hold. No successful check is recorded.`;
 }

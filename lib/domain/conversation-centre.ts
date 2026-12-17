@@ -126,6 +126,8 @@ export interface ConversationSummary {
 export interface ConversationCounts {
   unread: number;
   needsReply: number;
+  replyReviews: number;
+  sendReviews: number;
   deliveryFailed: number;
   overdue: number;
 }
@@ -369,7 +371,7 @@ export function summarize(t: ThreadInput, now = new Date()): ConversationSummary
 }
 
 /**
- * The four counts in the header.
+ * Account-wide conversation counts.
  *
  * Every one of them is a real measurement over every conversation in the
  * account, never over the current filter: a header count that moves when a
@@ -378,15 +380,19 @@ export function summarize(t: ThreadInput, now = new Date()): ConversationSummary
 export function conversationCounts(list: ConversationSummary[]): ConversationCounts {
   let unread = 0;
   let needsReply = 0;
+  let replyReviews = 0;
+  let sendReviews = 0;
   let deliveryFailed = 0;
   let overdue = 0;
   for (const c of list) {
     if (c.unreadCount > 0) unread += 1;
     if (c.state === "needs_reply") needsReply += 1;
+    if (c.state === "needs_review") replyReviews += 1;
+    if (c.state === "send_review") sendReviews += 1;
     if (c.state === "delivery_failed") deliveryFailed += 1;
     if (c.state === "overdue") overdue += 1;
   }
-  return { unread, needsReply, deliveryFailed, overdue };
+  return { unread, needsReply, replyReviews, sendReviews, deliveryFailed, overdue };
 }
 
 /** Whether a conversation belongs in the current filter. */

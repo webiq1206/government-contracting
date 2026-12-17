@@ -174,7 +174,7 @@ export default async function PlatformHealthPage() {
                       {spec.title}
                     </h3>
                     <span className="text-xs text-muted-foreground">
-                      {i.failures} failure{i.failures === 1 ? "" : "s"}
+                      {i.failures} error event{i.failures === 1 ? "" : "s"}
                       {i.orgs > 0
                         ? ` across ${i.orgs} account${i.orgs === 1 ? "" : "s"}`
                         : ", none tied to an account"}
@@ -187,7 +187,7 @@ export default async function PlatformHealthPage() {
                     {i.agents.length > 8 ? ` and ${i.agents.length - 8} more` : ""}
                   </p>
                   <p className="mt-2 text-sm text-foreground">
-                    <span className="label mr-1.5 inline">Fix:</span>
+                    <span className="label mr-1.5 inline">Suggested action </span>
                     {spec.repair}
                   </p>
                   <Link href={i.cause === "provider_credit" || i.cause === "spending_limit" ? "/admin/api-usage" : "/admin/accounts"} className="mt-2 inline-flex min-h-11 items-center text-sm text-accent underline">{i.cause === "provider_credit" || i.cause === "spending_limit" ? "Review account usage and limits" : "Find the affected account and review diagnostics"}</Link>
@@ -213,6 +213,7 @@ export default async function PlatformHealthPage() {
           <h2 id="platform-services" className="label">
             Services
           </h2>
+          <p className="text-sm text-muted-foreground">One job can log several events, including an account error and a platform summary. Counts below describe activity in the past 24 hours.</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((s) => (
               <article key={s.key} className="card flex flex-col gap-1.5">
@@ -229,7 +230,7 @@ export default async function PlatformHealthPage() {
                 {s.state === "unknown" && <p className="text-xs text-muted-foreground">This window does not establish whether the service is working or failing.</p>}
                 {s.lastRunAt && (
                   <p className="mt-auto pt-1 text-xs text-muted-foreground">
-                    Last run {timeAgo(s.lastRunAt)}
+                    Latest event {timeAgo(s.lastRunAt)}
                   </p>
                 )}
                 <Link

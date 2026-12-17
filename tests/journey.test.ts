@@ -303,3 +303,26 @@ describe("closed record presentation", () => {
     expect(step.title).toBe("Nothing, this one expired");
   });
 });
+
+describe("next steps for real outreach states", () => {
+  it("surfaces the scoped reply before the hold and phone prompts", () => {
+    const step = deriveStep(input({stage:"outreach", pendingReplyId:"item-1", riskFlags:["outreach_incomplete"]}));
+    expect(step.href).toBe("/workbench?i=reply%3Aitem-1");
+    expect(step.after).toContain("held messages");
+    expect(step.waitingOn).toBe("you");
+  });
+  it("links a held follow-up to the requirements for that bid", () => {
+    const step = deriveStep(input({stage:"outreach", opportunityId:"test", riskFlags:["outreach_incomplete"], recordedContactCount:3}));
+    expect(step.href).toBe("/opportunity/test/requirements");
+    expect(step.waitingOn).toBe("you");
+  });
+  it("does not promise sends when contact evidence is missing, outreach is off or the cadence is unknown", () => {
+    const opt = {stage:"outreach"};
+    expect(deriveStep(input({...opt,recordedContactCount:0})).waitingOn).toBe("you");
+    expect(deriveStep(input({...opt,outreachAllowed:false})).why).toContain("outreach is off");
+    expect(deriveStep(input({...opt,recordedContactCount:1})).why).not.toContain("48-hour");
+  });
+  it("keeps closed records closed despite a pending reply", () => {
+    expect(deriveStep(input({stage:"lost",pendingReplyId:"item-1"})).closedLabel).toBeTruthy();
+  });
+});

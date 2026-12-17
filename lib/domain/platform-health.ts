@@ -41,7 +41,7 @@ export const SERVICES: ServiceDef[] = [
   {
     key: "ingestion",
     label: "Opportunity ingestion",
-    impact: "No new opportunities reach any account. Existing work is unaffected, and deadlines keep moving.",
+    impact: "Accounts with failed searches may miss new notices. Deadlines on existing work still apply.",
     agents: ["opportunity-monitor"],
   },
   {
@@ -53,7 +53,7 @@ export const SERVICES: ServiceDef[] = [
   {
     key: "email_delivery",
     label: "Email delivery",
-    impact: "Outreach and follow-ups are not reaching subcontractors, so quotes stop arriving.",
+    impact: "Held or failed messages can delay quotes. Check the affected messages before resending.",
     agents: ["outreach", "outreach-followup", "outreach-recovery-sweep"],
   },
   {
@@ -240,7 +240,7 @@ export function serviceStatuses(
         state: failed > 0 || errors > 0 ? "degraded" : sent > 0 ? "healthy" : "unknown",
         stateWord: failed === 0 && errors === 0 && sent === 0 ? "No sends recorded" : undefined,
         failureRate: null,
-        detail: `${sent} email${sent === 1 ? "" : "s"} handed to the provider; ${failed} failed or bounced in this window. ${errors > 0 ? `${errors} sending workflow error(s). ` : ""}A completed sweep does not prove delivery. System recaps and alerts are separate.`,
+        detail: `${sent} email${sent === 1 ? "" : "s"} handed to the provider; ${failed} failed or bounced in this window. ${errors > 0 ? `${errors} workflow alerts, including any held follow-ups. ` : ""}A completed sweep does not prove delivery. System recaps and alerts are separate.`,
       };
     }
     // A successful sweep can find no work. It does not prove that an email
@@ -264,8 +264,8 @@ export function serviceStatuses(
           : runs === 0
           ? "Nothing has run in this window, so there is no evidence either way. That is expected on a quiet deployment and a warning on a busy one."
           : errors === 0
-            ? `${runs} run${runs === 1 ? "" : "s"}, none failed.`
-            : `${errors} of ${runs} run${runs === 1 ? "" : "s"} failed${affectedOrgs > 0 ? `, across ${affectedOrgs} account${affectedOrgs === 1 ? "" : "s"}` : ""}.`,
+            ? `${runs} recorded event${runs === 1 ? "" : "s"}, no errors.`
+            : `${errors} error${errors === 1 ? "" : "s"} in ${runs} recorded event${runs === 1 ? "" : "s"}${affectedOrgs > 0 ? `, across ${affectedOrgs} account${affectedOrgs === 1 ? "" : "s"}` : ""}.`,
     };
   });
 }
@@ -369,6 +369,7 @@ export interface FailureRow {
 }
 
 const BLOCKING: IncidentCause[] = [
+  "sam_auth",
   "provider_credit",
   "provider_auth",
   "provider_refusal",
