@@ -2891,8 +2891,13 @@ export async function opportunityDetail(id: string) {
         limit 400`,
       [id, orgId]
     ),
-    queryOne<{ n: number }>(
-      `select count(*)::int as n
+    queryOne<{ n: number; pending_reply_id: string | null }>(
+      `select count(*)::int as n,
+              (select e.id from subcontractor_reply_events e
+                 join subcontractors supplier on supplier.id=e.subcontractor_id and supplier.org_id=$2
+                where e.opportunity_id=$1 and e.org_id=$2
+                  and e.needs_review and e.reviewed_at is null
+                order by e.created_at desc, e.id desc limit 1) as pending_reply_id
          from call_cards cc
          join opportunities o on o.id = cc.opportunity_id
          join subcontractors s on s.id = cc.subcontractor_id
@@ -2932,6 +2937,7 @@ export async function opportunityDetail(id: string) {
     competitors,
     subComms,
     pendingCalls: callRow?.n ?? 0,
+    pendingReplyId: callRow?.pending_reply_id ?? null,
     callEvents,
     unavailableSubLinks,
   };

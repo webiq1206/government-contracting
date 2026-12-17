@@ -140,7 +140,7 @@ const CAUSES: Record<IncidentCause, IncidentSpec> = {
     title: "Follow-ups are on hold",
     effect: "The held messages did not leave BrostCo. Their schedules are preserved.",
     repair: "Review follow-up warnings for the affected opportunities. Check each hold before attempting another send.",
-    repairHref: "/agents?agent=outreach-followup&level=warn#agent-log",
+    repairHref: "/agents?agent=outreach-followup&level=warn#automation-activity",
     blocking: false,
   },
   provider_auth: {

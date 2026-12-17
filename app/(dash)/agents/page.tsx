@@ -448,9 +448,10 @@ export default async function AgentsPage(
         </details>
 
         {/* Log feed */}
-        <section>
+        <section id="automation-activity" className="scroll-mt-24">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <h2 className="label">Activity feed</h2>
+            <Link prefetch={false} className="inline-flex min-h-11 items-center text-sm text-accent underline" href="/agents?agent=outreach-followup&level=warn#automation-activity">Follow-up warnings</Link>
             <span className="num text-xs text-slate-500">
               {paged.total.toLocaleString()} entr{paged.total === 1 ? "y" : "ies"}
             </span>
@@ -460,6 +461,8 @@ export default async function AgentsPage(
           <form data-clarity-mask="true" key={JSON.stringify([agentFilter, q, levelFilter])} method="get" action="/agents" className="mb-2 flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
             <select className="select w-full lg:w-auto" name="agent" defaultValue={agentFilter ?? ""} aria-label="Filter by automation">
               <option value="">All automations</option>
+              <option value="outreach-followup">Outreach follow-ups</option>
+              <option value="reply-poll">Reply processing</option>
               {visibleRoster.map((agent) => <option key={agent.name} value={agent.name}>{agent.label}</option>)}
             </select>
             <input

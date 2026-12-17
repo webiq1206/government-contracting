@@ -525,6 +525,9 @@ export default async function OpportunityPage(props: { params: Promise<{ id: str
     hasActiveSubs: hasActiveSubcontractors(subs),
     unavailableSubLinks: detail.unavailableSubLinks,
     pendingCallCount: pendingCalls,
+    recordedContactCount: coverage.totals.contacted,
+    pendingReplyId: detail.pendingReplyId,
+    outreachAllowed: outreachOn,
   };
   const step = deriveStep({ ...stepInput, opportunityId: opp.id });
 
