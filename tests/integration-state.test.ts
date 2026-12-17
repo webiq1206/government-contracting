@@ -36,6 +36,11 @@ describe("integrationState", () => {
     expect(v.nextAction).toContain("Test it");
   });
 
+  it.each(["SAM.gov rejected this key.", "SAM.gov rejected this key for search (HTTP 401).",
+    "SAM.gov did not recognize this key."])("keeps failed search tests blocked: %s", (lastError) => {
+    expect(integrationState(facts({ lastError }), NOW)).toMatchObject({state:"blocked",cause:"sam_auth"});
+  });
+
   it("stops believing a check that is too old", () => {
     const fresh = integrationState(facts({ lastValidatedAt: daysAgo(VALIDATION_STALE_DAYS - 1) }), NOW);
     expect(fresh.state).toBe("healthy");

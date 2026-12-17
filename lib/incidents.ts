@@ -361,7 +361,9 @@ export async function syncAutomationIncidents(
   }
 
   for (const found of health.incidents) {
-    if (!found.spec.blocking) continue;
+    // The federal feed records its own per-account recovery evidence.
+    // Do not offer AI provider probes or replay actions for a SAM.gov key.
+    if (!found.spec.blocking || found.cause === "sam_auth") continue;
     await openOrUpdateIncident({
       orgId,
       cause: found.cause,

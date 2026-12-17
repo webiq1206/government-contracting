@@ -59,8 +59,9 @@ describe("the daily recap provider line", () => {
     );
     expect(recap.quiet).toBe(true);
     expect(recap.urgentCount).toBe(0);
-    expect(recap.providerStatus).toBe("AI providers: Anthropic: healthy.");
+    expect(recap.providerStatus).toBe("AI providers: Anthropic: no active hold. No successful check is recorded.");
     const text = renderRecapText(recap, { appUrl: "https://app.example.com" });
-    expect(text).toContain("Anthropic: healthy.");
+    expect(text).toContain("Anthropic: no active hold.");
+    expect(providerStatusLine([row({lastProbeAt: NOW.toISOString(), lastProbeOk: false})])).not.toContain("healthy");
   });
 });

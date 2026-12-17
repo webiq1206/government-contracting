@@ -80,7 +80,7 @@ export function AutomationStatusPanel({
           * saying either way; what it means depends on the state.
           */}
         <Fact
-          label={health.state === "paused" ? "Open opportunities waiting" : "Open opportunities affected"}
+          label={health.state === "paused" ? "Open opportunities waiting" : "Open opportunities waiting on analysis"}
           value={
             idle
               ? "None"
@@ -211,7 +211,7 @@ export function AutomationIncidents({ health, showDiagnostics = false }: { healt
             </p>
             {incident.spec.repairHref && (
               <Link href={incident.spec.repairHref} className="btn-ghost shrink-0 text-xs">
-                {incident.cause === "integration_auth" ? "Reconnect mailbox" : incident.cause === "provider_credit" ? "Review AI billing" : "Complete setup"}
+                {incident.cause === "sam_auth" || incident.cause === "sam_quota" ? "Check SAM.gov" : incident.cause === "followup_hold" ? "Review holds" : incident.cause === "integration_auth" ? "Reconnect mailbox" : incident.cause === "provider_credit" ? "Review AI billing" : "Complete setup"}
               </Link>
             )}
           </div>

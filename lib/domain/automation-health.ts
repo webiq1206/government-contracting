@@ -51,6 +51,9 @@ export type IncidentCause =
   | "sender_not_ready"
   | "spending_limit"
   | "provider_credit"
+  | "sam_auth"
+  | "sam_quota"
+  | "followup_hold"
   | "provider_auth"
   | "provider_refusal"
   | "provider_rate_limit"
@@ -118,6 +121,27 @@ const CAUSES: Record<IncidentCause, IncidentSpec> = {
     repair: "Check billing and usage limits at the provider named in the failure. Respect its reset time and your approved budget; replacing a valid key will not reset an allowance.",
     repairHref: "/settings/integrations",
     blocking: true,
+  },
+  sam_auth: {
+    title: "SAM.gov rejected the search request",
+    effect: "Federal search may be missing new notices. Existing opportunities remain available.",
+    repair: "Test the SAM.gov key under Integrations. If rejected, test a current key, save it and confirm the next search succeeds.",
+    repairHref: "/settings/integrations#sam",
+    blocking: true,
+  },
+  sam_quota: {
+    title: "SAM.gov limited federal searches",
+    effect: "This search may have missed federal notices.",
+    repair: "Wait for the SAM.gov allowance to reset. Check the next search before relying on the feed.",
+    repairHref: "/settings/integrations#sam",
+    blocking: false,
+  },
+  followup_hold: {
+    title: "Follow-ups are on hold",
+    effect: "The held messages did not leave BrostCo. Their schedules are preserved.",
+    repair: "Review follow-up warnings for the affected opportunities. Check each hold before attempting another send.",
+    repairHref: "/agents?agent=outreach-followup&level=warn#agent-log",
+    blocking: false,
   },
   provider_auth: {
     title: "A provider key was rejected",
@@ -245,6 +269,14 @@ export function classifyFailure(error: string | null | undefined): IncidentCause
   if (/ai work has an unresolved completion|reconcile its saved output before retrying|provider request is in progress or has an unresolved outcome|waiting on an earlier attempt that has not settled|earlier work receipt is still inside its lease/.test(text)) return "completion_reconciliation";
   if (/no verified platform sender|platform gmail connection or verified sender identity is not ready/.test(text)) return "sender_not_ready";
   if (/api_budget:|api use is paused|api limit cannot cover|maximum request cost|hard dollar limit/.test(text)) return "spending_limit";
+  // The account log names SAM.gov. The platform rollup may only say
+  // "SAM PROBLEM" or "poll-sam". Neither is evidence about AI credentials.
+  if (/\bsam\.gov\b|\bsam (?:problem|request)|poll-sam|\/opportunities\/v2\/search/.test(text)) {
+    if (/\b429\b|rate.?limit|request limit|quota exceeded/.test(text)) return "sam_quota";
+    if (/\b(?:401|403)\b|api_key_invalid|rejected (?:the |this )?(?:api )?key|did not recognize this key|invalid (?:api )?key/.test(text)) return "sam_auth";
+  }
+  if (/follow-up\(s\) were held with their schedules preserved/.test(text) &&
+      !/follow-up action\(s\) failed/.test(text)) return "followup_hold";
   // Credit and quota are named before the generic "provider refusal" phrase.
   // A 429 that says "provider refusal" is a rate limit, not a separate outage,
   // and treating it as one is how recovery skips the jobs the probe just fixed.
@@ -263,7 +295,7 @@ export function classifyFailure(error: string | null | undefined): IncidentCause
   // not repaired by replacing an Anthropic key, and a Gmail timeout is not an
   // expired grant.
   if (/invalid_grant|refresh token|token expired|reconnect.*(?:mail|google)|(?:gmail|google|mailbox).*(?:401|403|unauthori[sz]ed|revoked|reconnect|authentication)|no verified platform sender|platform gmail connection or verified sender identity is not ready/.test(text)) return "integration_auth";
-  if (/api key|unauthori[sz]ed|invalid key|revoked|\b401\b|\b403\b/.test(text)) return "provider_auth";
+  if (/rejected this key|api key|unauthori[sz]ed|invalid key|revoked|\b401\b|\b403\b/.test(text)) return "provider_auth";
   if (/econnrefused.*5432|database|relation .* does not exist|too many connections|too many clients|remaining connection slots/.test(text))
     return "database";
   // Older recovery logs guessed that every null admission meant a paused
@@ -533,7 +565,8 @@ export function assessAutomation(input: HealthInput): AutomationHealth {
     return {
       ...base,
       state: "blocked",
-      headline: "Automation is blocked",
+      headline: blocking.length === 1 && worst.cause === "sam_auth"
+        ? "Federal search is blocked" : "Automation is blocked",
       detail: `${worst.spec.title}. ${worst.spec.effect}`,
       interrupt: true,
     };
@@ -581,7 +614,7 @@ export function assessAutomation(input: HealthInput): AutomationHealth {
       detail: worst
         ? `${worst.spec.title}. ${worst.spec.effect}`
         : errorCount > 0
-          ? `${errorCount} job${errorCount === 1 ? "" : "s"} failed in the last 24 hours. Work is still moving.`
+          ? `${errorCount} error${errorCount === 1 ? "" : "s"} recorded in the last 24 hours. Check the latest activity for recovery.`
           : `${backlog} jobs are waiting to run, which is more than usual. Work is still moving but is behind.`,
       interrupt: false,
     };

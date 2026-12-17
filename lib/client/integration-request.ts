@@ -22,6 +22,8 @@ export async function integrationRequest(
  * to choose recovery guidance without echoing the provider response. */
 export function connectionFailure(detail: unknown): string {
   switch (classifyFailure(typeof detail === "string" ? detail : "")) {
+    case "sam_auth": return "SAM.gov rejected this search. Check the key in your SAM.gov account. Test the current key before saving it, then verify the next search.";
+    case "sam_quota": return "SAM.gov limited requests. Wait for the allowance to reset before testing again.";
     case "spending_limit": return "A spending limit is holding this connection's work. Review API Usage before increasing the limit or resuming work.";
     case "provider_credit": return "The service reports insufficient credit. Work using it is blocked. Review billing with the service, then test the connection again.";
     case "provider_auth":

@@ -219,9 +219,9 @@ async function monitorForOrg(orgId: string): Promise<{
           if (res.error) {
             // The request failed; the empty item list is NOT "nothing posted".
             samErrorCount++;
-            if (!samError) samError = { message: res.error, status: res.errorStatus };
-            // 401/403 fails identically for every code; stop burning quota.
-            if (res.errorStatus === 401 || res.errorStatus === 403) break naicsLoop;
+            const stop = [401, 403, 429].includes(res.errorStatus ?? 0);
+            if (!samError || stop) samError = { message: res.error, status: res.errorStatus };
+            if (stop) break naicsLoop;
             continue;
           }
           const items = res.items ?? [];
@@ -237,6 +237,12 @@ async function monitorForOrg(orgId: string): Promise<{
     }
 
     const search = { disabled: samDisabled && samNoKey, items: samItems };
+    if (samRequests > 0 && !samError && !samDisabled) {
+      await logAgent({
+        agent: "opportunity-monitor", action: "poll-sam", level: "success", status: "ok",
+        message: `SAM.gov search answered ${samRequests} request(s). Found ${samItems.length} distinct notices of eligible types before import.`,
+      });
+    }
     if (samDisabled) {
       skippedDisabled = samNoKey;
       await logAgent({
@@ -255,16 +261,16 @@ async function monitorForOrg(orgId: string): Promise<{
       const status = samError.status;
       const advice =
         status === 401 || status === 403
-          ? "SAM.gov rejected the API key, so NO new federal opportunities are coming in. Keys expire yearly; open Settings, then Integrations, and use Test to confirm, then paste a fresh key from sam.gov."
+          ? "SAM.gov rejected the search request. Check the key in Settings, Integrations and confirm recovery on the next search."
           : status === 429
-            ? "SAM.gov says this key is over its daily request limit, so this run came back empty-handed. Ingestion resumes when SAM resets the limit; if this repeats daily, the key's account tier allows fewer calls than the pipeline needs."
+            ? "SAM.gov reached a request limit. Further federal searches stopped for this run. Some notices may be missing."
             : "SAM.gov could not be reached or returned an error, so this run may have missed notices. It retries on the next scheduled run.";
       await logAgent({
         agent: "opportunity-monitor",
         action: "poll-sam",
         level: "error",
         status: "error",
-        message: `${advice} (${samErrorCount} request(s) failed${status ? `, HTTP ${status}` : ""}: ${samError.message.slice(0, 200)})`,
+        message: `${advice} (${samErrorCount} request(s) failed${status ? `, HTTP ${status}` : ""})`,
       });
     }
     {
@@ -273,7 +279,7 @@ async function monitorForOrg(orgId: string): Promise<{
           agent: "opportunity-monitor",
           action: "poll-sam",
           level: "info",
-          message: `SAM request budget reached (${samRequests} calls, ${naics.length} NAICS). Remaining codes/pages will be picked up on the next 2-hour run.`,
+          message: `SAM request budget reached (${samRequests} calls, ${naics.length} NAICS). Some codes or pages may be missing. Review the search scope and usage.`,
         });
       }
       for (const o of search.items) {
@@ -413,7 +419,7 @@ async function monitorForOrg(orgId: string): Promise<{
       scanned: search.items?.length ?? 0,
       scraperFailures: scraperRun.failures,
       samProblem: samError
-        ? `SAM request(s) failed${samError.status ? ` (HTTP ${samError.status})` : ""}`
+        ? `SAM.gov search failed${samError.status ? ` (HTTP ${samError.status})` : ""}`
         : null,
     };
   });
@@ -476,7 +482,7 @@ export const opportunityMonitor: AgentDefinition = {
       ? note
       : skippedDisabled
       ? `Ingestion partial (no SAM key connected). ${ingested} new from other sources across ${orgs.length} org(s).`
-      : `Ingested ${ingested} new opportunities across ${orgs.length} org(s) (${sourcesSought} sources-sought), triggered scoring.${
+      : `Ingested ${ingested} new opportunities across ${orgs.length} org(s) (${sourcesSought} sources-sought).${
           ingestErrors > 0 ? ` Skipped ${ingestErrors} malformed notice(s).` : ""
         }${refreshed > 0 ? ` Queued re-analysis for ${refreshed} materially refreshed solicitation(s).` : ""}${orgErrors > 0 ? ` ${orgErrors} org(s) failed and will retry next run.` : ""}${scraperFailures > 0 ? ` ${scraperFailures} state or local portal scraper(s) failed; successful portals were still ingested.` : ""}${
           samProblems.length > 0 ? ` SAM PROBLEM: ${samProblems[0]}, see the poll-sam log entry.` : ""

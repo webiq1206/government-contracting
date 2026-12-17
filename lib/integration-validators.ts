@@ -6,6 +6,7 @@
  */
 
 import { config } from "./config";
+import { SAM_SEARCH_HEADERS, validSamSearch, samSearchFailure } from "./domain/sam-search-response";
 import { buildOpenAiBody, parseOpenAiResponse } from "./ai/openai";
 import { isBoundedGpt6 } from "./ai/model-contracts";
 import { providerDiagnostics } from "./api-usage/diagnostics";
@@ -21,10 +22,7 @@ export interface ValidationResult {
  * a public API, and it means anything SAM.gov logs about us is traceable back
  * here.
  */
-export const SAM_HEADERS: Record<string, string> = {
-  Accept: "application/json",
-  "User-Agent": "BrostCo/1.0 (+https://brostco.com)",
-};
+export const SAM_HEADERS: Record<string, string> = SAM_SEARCH_HEADERS;
 
 async function timedFetch(url: string, init?: RequestInit, ms = 12_000): Promise<Response> {
   const ctl = new AbortController();
@@ -147,22 +145,11 @@ export const VALIDATORS: Record<string, (v: Values) => Promise<ValidationResult>
       `https://api.sam.gov/opportunities/v2/search?api_key=${encodeURIComponent(key)}&limit=1&postedFrom=${fmt(from)}&postedTo=${fmt(today)}`,
       { headers: SAM_HEADERS }
     );
-    if (res.status === 401 || res.status === 403)
-      return { ok: false, message: "SAM.gov rejected this key. Double-check it (keys also expire yearly)." };
-    if (res.status === 429)
-      return { ok: true, message: "Key looks valid, but you've hit today's SAM.gov rate limit." };
+    if (res.status === 401 || res.status === 403 || res.status === 429)
+      return { ok: false, message: samSearchFailure(res.status) };
     if (!res.ok) {
       const detail = redactSecret(apiErrorDetail(await res.text().catch(() => "")), key);
-      /*
-       * SAM.gov does not answer an unrecognized API key with 401 or 403. Its
-       * gateway drops the request before the application sees it and returns a
-       * bare 404 with an empty body, which is byte for byte what a dead URL
-       * looks like. Verified against the live API: a valid key returns 200 on
-       * this exact URL, while a well-formed but unknown key returns the empty
-       * 404. Reporting that as "SAM.gov returned an error (HTTP 404)" sent an
-       * operator looking for an outage while the real answer was that we were
-       * sending a key SAM had never heard of.
-       */
+      // Some gateways return an empty 404 for an unrecognized key.
       if (res.status === 404 && !detail) {
         return {
           ok: false,
@@ -177,6 +164,9 @@ export const VALIDATORS: Record<string, (v: Values) => Promise<ValidationResult>
           ? `SAM.gov returned an error (HTTP ${res.status}): ${detail}`
           : `SAM.gov returned an error (HTTP ${res.status}).`,
       };
+    }
+    if (!validSamSearch(await res.json().catch(() => null))) {
+      return { ok: false, message: "SAM.gov returned an unexpected search response. The connection is unverified." };
     }
     return { ok: true, message: "Connected. SAM.gov accepted the key." };
   },

@@ -308,7 +308,7 @@ export function IntegrationManager({ initial, editable = false }: { initial: Int
                 className={`badge shrink-0 ${BADGE_TONE[stateTone(def.state)]}`}
                 title={INTEGRATION_STATE_MEANING[def.state]}
               >
-                {INTEGRATION_STATE_LABEL[def.state]}
+                {def.state === "configured" && (def.last_tested_at || def.last_success_at) ? "Check again" : INTEGRATION_STATE_LABEL[def.state]}
               </span>
             </div>
 
@@ -326,7 +326,7 @@ export function IntegrationManager({ initial, editable = false }: { initial: Int
             {/* Not always a failed test any more: this also carries a service
                 that refused real work, where "Last check failed" would have
                 read as a stale test result rather than as live breakage. */}
-            {def.last_error && <p className="text-xs text-risk">{connectionFailure(def.last_error)}</p>}
+            {def.last_error && def.id !== "sam" && <p className="text-xs text-risk">{connectionFailure(def.last_error)}</p>}
             {/*
               Two facts, not one. The page used to print a single "last
               verified" written only by the Test button, while telling the

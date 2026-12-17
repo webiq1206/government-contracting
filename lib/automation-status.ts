@@ -138,7 +138,15 @@ const healthForOrg = cache(async (org: string): Promise<AutomationHealth> => {
          from automation_incidents
         where org_id = $1 and state = 'recovered'
           and recovered_at > now() - interval '${WINDOW}'
-        group by cause`,
+          and cause not in ('sam_auth','sam_quota')
+        group by cause
+        union all
+        select kind.cause, poll.at::text
+          from (select max(created_at) as at from agent_logs
+                 where org_id = $1 and agent = 'opportunity-monitor' and action = 'poll-sam'
+                   and status = 'ok' and level = 'success' and created_at > now() - interval '${WINDOW}') poll
+          cross join (values ('sam_auth'), ('sam_quota')) as kind(cause)
+         where poll.at is not null`,
       [org]
     ),
     // Current configured routes, including fallback/pending safeguards. These

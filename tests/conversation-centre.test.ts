@@ -382,6 +382,11 @@ describe("counts and filters", () => {
     expect(c.unread).toBe(1);
   });
 
+  it("counts outstanding reply and send reviews in the header even with no reply due", () => {
+    const reviews = [{...list[0], state: "needs_review" as const}, {...list[1], state: "send_review" as const}];
+    expect(conversationCounts(reviews)).toMatchObject({replyReviews: 1, sendReviews: 1, needsReply: 0});
+  });
+
   it("matches each filter to exactly its conversations", () => {
     expect(list.filter((c) => matchesFilter(c, "all"))).toHaveLength(4);
     expect(list.filter((c) => matchesFilter(c, "needs_reply")).map((c) => c.threadKey)).toEqual(["n"]);

@@ -98,12 +98,19 @@ describe("SAM.gov connection test", () => {
     expect(headers.Accept).toBe("application/json");
   });
 
-  it("still reports a rate limit as a working key", async () => {
+  it("keeps a rate-limited connection unverified", async () => {
     mockFetch({ status: 429 });
     const r = await VALIDATORS.sam({ SAM_API_KEY: "k" });
-    expect(r.ok).toBe(true);
+    expect(r.ok).toBe(false);
     expect(r.message).toMatch(/rate limit/i);
   });
+
+  it.each(["<html>Unavailable</html>", "{}", '{"error":"request failed"}', '{"totalRecords":2}'])(
+    "does not verify an invalid 200 search response %s", async (body) => {
+      mockFetch({ status: 200, body });
+      expect((await VALIDATORS.sam({ SAM_API_KEY: "test" })).ok).toBe(false);
+    }
+  );
 
   it("never echoes the key back, even when the upstream quotes our request", async () => {
     // The key rides in the query string, so a gateway that quotes the offending

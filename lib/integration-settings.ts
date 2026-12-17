@@ -212,7 +212,9 @@ export async function saveSetting(key: AllowedEnvKey, value: string): Promise<vo
     `insert into integration_settings (env_key, org_id, value_enc, updated_at)
      values ($1, $2, $3, now())
      on conflict (env_key, org_id)
-       do update set value_enc = excluded.value_enc, updated_at = now()`,
+       do update set value_enc = excluded.value_enc, updated_at = now(),
+         last_validated_at = null, last_tested_at = null, last_success_at = null,
+         last_error = null, quota_note = null`,
     [key, org, encryptSecret(value)]
   );
   clearIntegrationKeyCache();

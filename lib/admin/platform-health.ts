@@ -146,7 +146,7 @@ export function providerCapacityState(
   // Local spending holds and failures from non-AI integrations are not
   // evidence about an AI credential or provider capacity.
   const causes = failures.filter(f =>
-    f.agent !== "backlink-scout" &&
+    f.agent !== "backlink-scout" && f.agent !== "opportunity-monitor" &&
     !/ahrefs|hunter|gmail|mailbox|google maps|sam\.gov|usaspending|stripe/i.test(f.error ?? "")
   ).map(f => classifyFailure(f.error));
   const credit = causes.filter(c => c === "provider_credit").length;

@@ -16,6 +16,9 @@ describe("provider capacity requires evidence", () => {
     expect(result.detail).toContain("credit");
   });
   it.each([
+    ["opportunity-monitor", "Ingested 0. SAM PROBLEM: SAM request(s) failed (HTTP 401), see the poll-sam log entry."],
+    ["opportunity-monitor", "401 Unauthorized for /opportunities/v2/search"],
+    ["opportunity-monitor", "HTTP 429"],
     ["backlink-scout", "Ahrefs could not return live data (API_BUDGET: price ceiling required). Check the API key, plan quota, and provider status"],
     ["solicitation-analyst", "API_BUDGET: Your daily allowance cannot cover another request"],
     ["backlink-scout", "401 Unauthorized for Ahrefs"],

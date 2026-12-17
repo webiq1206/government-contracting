@@ -104,7 +104,7 @@ describe("serviceStatuses", () => {
     const s = serviceStatuses([facts({ agent: "opportunity-monitor", runs: 1 })], EXTRAS).find(
       (x) => x.key === "ingestion"
     )!;
-    expect(s.detail).toBe("1 run, none failed.");
+    expect(s.detail).toBe("1 recorded event, no errors.");
   });
 
   it("adds up every agent that performs one service", () => {
