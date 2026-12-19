@@ -103,7 +103,7 @@ export default function GetStartedPage() {
                 limits. For paid use, choose available platform services with
                 usage billing or eligible keys of your own.
               </p>
-              <Link href="/pricing-guide#usage" className="bco-text-link">
+              <Link href="/pricing#usage" className="bco-text-link">
                 Understand service costs ↗
               </Link>
             </article>

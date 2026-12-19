@@ -709,7 +709,7 @@ try {
       assert(await trigger.evaluate(el=>document.activeElement===el));
       await trigger.click();
       await menu.getByRole('link',{name:'Pricing',exact:true}).click();
-      await v.waitForURL('**/pricing-guide');
+      await v.waitForURL('**/pricing');
       await v.locator('#usage').waitFor();
       await menu.waitFor({state:'hidden'});
       await v.goBack({waitUntil:'networkidle'});

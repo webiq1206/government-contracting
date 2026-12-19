@@ -8,9 +8,9 @@ import { prepareDestination } from "next/dist/shared/lib/router/utils/prepare-de
 import { middleware } from "../middleware";
 
 /**
- * /pricing 404s in production. The live page is /pricing-guide. The redirect
- * is a next.config rule (permanent: true, which Next serves as 308) so it
- * runs before middleware and before any page render.
+ * /pricing is the live pricing page. /pricing-guide is the former URL and
+ * 301s to /pricing so the two addresses do not compete. The redirect is a
+ * next.config rule so it runs before middleware and before any page render.
  *
  * The assertions below use Next's own route compiler, the same one that
  * builds the redirect table at startup, including the built-in trailing-slash
@@ -70,55 +70,55 @@ function resolve(
   return null;
 }
 
-describe("/pricing redirect", () => {
-  it("is a single permanent redirect to /pricing-guide", async () => {
+describe("/pricing-guide redirect", () => {
+  it("is a single 301 redirect to /pricing", async () => {
     expect(await nextConfig.redirects()).toEqual([
       {
-        source: "/pricing",
-        destination: "/pricing-guide",
-        permanent: true,
+        source: "/pricing-guide",
+        destination: "/pricing",
+        statusCode: 301,
       },
     ]);
     const routes = await redirectTable();
-    expect(resolve(routes, "/pricing")).toEqual({
-      status: 308,
-      pathname: "/pricing-guide",
+    expect(resolve(routes, "/pricing-guide")).toEqual({
+      status: 301,
+      pathname: "/pricing",
       query: {},
       internal: false,
     });
-    expect(resolve(routes, "/pricing", { plan: "annual" })).toMatchObject({
-      status: 308,
-      pathname: "/pricing-guide",
+    expect(resolve(routes, "/pricing-guide", { plan: "annual" })).toMatchObject({
+      status: 301,
+      pathname: "/pricing",
       query: { plan: "annual" },
       internal: false,
     });
   });
 
-  it("follows Next's trailing-slash redirect into the same guide", async () => {
+  it("follows Next's trailing-slash redirect into the same page", async () => {
     const routes = await redirectTable();
-    const slash = resolve(routes, "/pricing/");
-    expect(slash).toMatchObject({ status: 308, pathname: "/pricing", internal: true });
+    const slash = resolve(routes, "/pricing-guide/");
+    expect(slash).toMatchObject({ status: 308, pathname: "/pricing-guide", internal: true });
     expect(resolve(routes, slash!.pathname)).toEqual({
-      status: 308,
-      pathname: "/pricing-guide",
+      status: 301,
+      pathname: "/pricing",
       query: {},
       internal: false,
     });
   });
 
-  it("leaves the guide, the pricing API, and other pages alone", async () => {
+  it("leaves the live pricing page, the pricing API, and other pages alone", async () => {
     const routes = await redirectTable();
     for (const path of [
-      "/pricing-guide",
+      "/pricing",
       "/api/opportunities/abc/pricing",
       "/platform",
       "/pricing/extra",
     ]) {
       const hit = resolve(routes, path);
-      expect(hit?.pathname ?? null, path).not.toBe("/pricing-guide");
+      expect(hit?.pathname ?? null, path).not.toBe("/pricing");
       if (hit) expect(hit.internal, path).toBe(true);
     }
-    expect(resolve(routes, "/pricing-guide")).toBeNull();
+    expect(resolve(routes, "/pricing")).toBeNull();
   });
 
   it("does not let middleware turn pricing into a login redirect", () => {

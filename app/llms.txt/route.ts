@@ -3,11 +3,12 @@ import {
   PUBLIC_ROUTES,
   absoluteUrl,
 } from "@/lib/domain/public-routes";
+import { siteUrl } from "@/lib/marketing/schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SITE_URL = process.env.APP_URL || "https://brostco.com";
+const SITE_URL = siteUrl();
 
 /**
  * /llms.txt: what this company is, in plain English, for an AI answer engine.
@@ -88,7 +89,7 @@ no credit card. A no-card trial does not automatically become a paid subscriptio
 Paid access requires choosing a plan and completing checkout. Service usage is separate:
 supported platform services bill confirmed provider cost plus 25% after acceptance,
 or eligible own-key services are paid directly to providers. Current monthly and
-annual subscription prices are on /pricing-guide.
+annual subscription prices are on /pricing.
 
 ## Pages
 
