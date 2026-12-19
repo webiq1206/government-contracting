@@ -92,19 +92,19 @@ const nextConfig = {
       },
     ];
   },
-  // /pricing is the address people type and old links still use. The page
-  // lives at /pricing-guide. permanent: true is HTTP 308, so browsers and
-  // crawlers keep the guide. This source is only the exact path, so
-  // /pricing-guide and /api/opportunities/[id]/pricing stay themselves.
+  // /pricing is the live pricing page and the address partner outreach uses.
+  // /pricing-guide is the former URL. statusCode 301 keeps that older path
+  // from competing with /pricing. This source is only the exact path, so
+  // /pricing and /api/opportunities/[id]/pricing stay themselves.
   // Next strips a trailing slash with its own earlier permanent redirect,
-  // so /pricing/ becomes /pricing and then this rule. Query strings carry
-  // across.
+  // so /pricing-guide/ becomes /pricing-guide and then this rule. Query
+  // strings carry across.
   async redirects() {
     return [
       {
-        source: "/pricing",
-        destination: "/pricing-guide",
-        permanent: true,
+        source: "/pricing-guide",
+        destination: "/pricing",
+        statusCode: 301,
       },
     ];
   },

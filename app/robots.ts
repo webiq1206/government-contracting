@@ -4,6 +4,7 @@ import {
   allowedPaths,
   disallowedPaths,
 } from "@/lib/domain/public-routes";
+import { siteUrl } from "@/lib/marketing/schema";
 
 /**
  * Read per request, for the same reason as the sitemap: prerendering baked the
@@ -31,7 +32,7 @@ export const dynamic = "force-dynamic";
  * public surface.
  */
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.APP_URL || "https://brostco.com";
+  const origin = siteUrl();
   const allow = allowedPaths();
   const disallow = disallowedPaths();
 
@@ -42,6 +43,6 @@ export default function robots(): MetadataRoute.Robots {
       // opt a single engine out is a one-line change that stays readable.
       ...AI_CRAWLERS.map((userAgent) => ({ userAgent, allow, disallow })),
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: `${origin}/sitemap.xml`,
   };
 }

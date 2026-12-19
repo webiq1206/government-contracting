@@ -13,9 +13,24 @@
  * Add a property only when the same fact is visible to a visitor.
  */
 
-/** The site origin, without a trailing slash. */
+/**
+ * The site origin, without a trailing slash.
+ *
+ * brostco.com and www.brostco.com are the same deployment. Canonical tags,
+ * Open Graph URLs and the sitemap must name the apex host, or the two
+ * addresses split the same page. Preview and local hosts stay as they are.
+ */
 export function siteUrl(): string {
-  return (process.env.APP_URL || "https://brostco.com").replace(/\/+$/, "");
+  const raw = (process.env.APP_URL || "https://brostco.com").replace(/\/+$/, "");
+  try {
+    const url = new URL(raw.includes("://") ? raw : `https://${raw}`);
+    if (url.hostname === "www.brostco.com" || url.hostname === "brostco.com") {
+      return "https://brostco.com";
+    }
+    return url.origin;
+  } catch {
+    return raw;
+  }
 }
 
 export const ORGANIZATION_NAME = "BrostCo";
@@ -103,6 +118,18 @@ export function jsonLdString(data: unknown): string {
 /** Wrap one or more nodes in a single graph with a shared @context. */
 export function jsonLdGraph(nodes: object[]) {
   return { "@context": "https://schema.org", "@graph": nodes };
+}
+
+/** FAQPage markup that repeats the questions and answers a visitor can read. */
+export function faqPageSchema(items: readonly (readonly [string, string])[]) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: items.map(([name, text]) => ({
+      "@type": "Question",
+      name,
+      acceptedAnswer: { "@type": "Answer", text },
+    })),
+  };
 }
 
 /** Only public pages call this. Use the same heading and summary readers see. */

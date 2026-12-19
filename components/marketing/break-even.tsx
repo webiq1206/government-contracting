@@ -61,7 +61,7 @@ export function BreakEven({ subscription }: { subscription: number }) {
           "Enter a positive hourly cost and zero or more for services."
         )}
       </p>
-      <a href="/pricing-guide#value" className="bco-text-link">
+      <a href="/pricing#value" className="bco-text-link">
         Compare standard plan costs
       </a>
     </details>

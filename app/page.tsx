@@ -8,19 +8,20 @@ import {
 } from "@/lib/billing/prices";
 import { trackEvent } from "@/lib/analytics";
 import { JsonLd } from "@/components/marketing/json-ld";
+import { siteUrl } from "@/lib/marketing/schema";
 
 export const dynamic = "force-dynamic";
 
-const SITE_URL = process.env.APP_URL || "https://brostco.com";
+const SITE_URL = siteUrl();
 export const metadata: Metadata = {
-  title: { absolute: "AI Government Contracting Software | BrostCo" },
+  title: { absolute: "AI Government Contracting Software for Small Teams | BrostCo" },
   description:
-    "AI for government contractors: find opportunities, analyze requirements, coordinate subcontractors, and prepare bids. Start your free BrostCo trial.",
+    "BrostCo helps small GovCon teams find matching work, review requirements, coordinate quotes and prepare bids. Compare published pricing and approaches.",
   alternates: { canonical: SITE_URL },
   openGraph: {
-    title: "AI Government Contracting Software | BrostCo",
+    title: "AI Government Contracting Software for Small Teams | BrostCo",
     description:
-      "AI finds matching opportunities, reads solicitations, coordinates outreach, and prepares bids. Your team handles calls, exceptions, and final review.",
+      "BrostCo helps small GovCon teams find matching work, review requirements, coordinate quotes and prepare bids. Compare published pricing and approaches.",
     url: SITE_URL,
     type: "website",
     siteName: "BrostCo",
@@ -35,9 +36,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI Government Contracting Software | BrostCo",
+    title: "AI Government Contracting Software for Small Teams | BrostCo",
     description:
-      "AI finds opportunities, reads solicitations, coordinates subcontractors, and prepares bids. Your team handles calls and final review.",
+      "BrostCo helps small GovCon teams find matching work, review requirements, coordinate quotes and prepare bids. Compare published pricing and approaches.",
     images: ["/og.png"],
   },
   keywords: [
