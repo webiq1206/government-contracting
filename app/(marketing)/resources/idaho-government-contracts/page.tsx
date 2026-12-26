@@ -1,7 +1,9 @@
 import { ContractorGuidePage } from "@/components/marketing/contractor-guide";
-import { contractorGuide } from "@/lib/marketing/resources";
 import { publicMetadata } from "@/lib/marketing/metadata";
 
-const guide = contractorGuide("idaho-government-contracts");
-export const metadata = publicMetadata(guide.title, guide.description, "/resources/idaho-government-contracts");
+export const metadata = publicMetadata(
+  "Find and qualify Idaho government contracts",
+  "Find Idaho state, local and federal contracts from official sources, then qualify each notice before you bid. See BrostCo pricing and compare options.",
+  "/resources/idaho-government-contracts",
+);
 export default function Page() { return <ContractorGuidePage slug="idaho-government-contracts" />; }

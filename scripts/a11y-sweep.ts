@@ -157,7 +157,7 @@ const SIGNED_OUT_ROUTES = [
   "/terms",
   "/sitemap",
   "/compare",
-  "/pricing-guide",
+  "/pricing",
 ];
 
 interface Finding {
