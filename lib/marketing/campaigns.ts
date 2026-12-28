@@ -1,10 +1,11 @@
 /** Only known campaign labels may enter analytics. No arbitrary URL values. */
 const SOCIAL_SOURCES = ["linkedin", "reddit", "facebook", "instagram", "youtube", "tiktok", "threads"] as const;
 export const GROWTH_SOURCES = [...SOCIAL_SOURCES, "partner", "newsletter", "github", "organic"] as const;
-export const GROWTH_CAMPAIGNS = ["free-tools", "contractor-guides", "opportunity-sources"] as const;
+export const GROWTH_CAMPAIGNS = ["free-tools", "contractor-guides", "opportunity-sources", "bid_review_w01"] as const;
 export const GROWTH_CONTENT = [
   "bid-scorecard", "capability-builder", "compliance-matrix", "quote-comparison",
   "bid-scorecard-demo", "capability-builder-demo", "compliance-matrix-demo", "quote-comparison-demo",
+  "quotes_reel", "quotes_story", "visit_feed", "visit_story",
   "construction", "cleaning", "it-services", "sam-search", "quote-checklist",
 ] as const;
 

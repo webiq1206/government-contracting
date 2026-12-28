@@ -37,9 +37,9 @@ Read the latest main and this record before every run. Use a fresh checkout when
 
 Use a destination only after verifying its production page and its primary action. A local test or GitHub commit is not production verification. Keep launch-dependent copy pending until then.
 
-Campaigns: free-tools, contractor-guides, opportunity-sources.
+Campaigns: free-tools, contractor-guides, opportunity-sources, bid_review_w01.
 Sources: linkedin, reddit, facebook, instagram, youtube, tiktok, threads, partner, newsletter, github, organic. Source support confers no posting permission. Tagged social visits, including existing LinkedIn and Reddit links, use medium social on new page views after rollout. Keep the deployment date with channel comparisons.
-Content labels: bid-scorecard, capability-builder, compliance-matrix, construction, cleaning, it-services, sam-search, quote-checklist, quote-comparison, quote-comparison-demo, bid-scorecard-demo, capability-builder-demo, compliance-matrix-demo.
+Content labels: bid-scorecard, capability-builder, compliance-matrix, construction, cleaning, it-services, sam-search, quote-checklist, quote-comparison, quote-comparison-demo, bid-scorecard-demo, capability-builder-demo, compliance-matrix-demo, quotes_reel, quotes_story, visit_feed, visit_story.
 
 ## Compare one trade on equal scope
 

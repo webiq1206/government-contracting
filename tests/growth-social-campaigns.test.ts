@@ -17,6 +17,16 @@ describe("organic campaign attribution", () => {
     },
   );
 
+  it("preserves the exact approved week-one placement tags", () => {
+    for (const source of ["facebook", "instagram"]) {
+      for (const content of ["quotes_reel", "quotes_story", "visit_feed", "visit_story"]) {
+        const params = new URLSearchParams({ utm_source: source, utm_campaign: "bid_review_w01", utm_content: content });
+        expect(attributionFromSearch(params.toString())).toEqual({source, campaign: "bid_review_w01", content});
+      }
+    }
+    expect(attributionFromSearch("?utm_campaign=bid_review_w01_private&utm_content=visit_feed_private")).toEqual({});
+  });
+
   it("keeps previous links readable and non-social channels unchanged", () => {
     expect(attributionFromSearch("?utm_source=linkedin&utm_medium=organic&utm_campaign=free-tools&utm_content=bid-scorecard"))
       .toEqual({ source: "linkedin", campaign: "free-tools", content: "bid-scorecard" });
