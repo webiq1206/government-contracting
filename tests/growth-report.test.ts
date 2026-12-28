@@ -23,6 +23,19 @@ describe("platform growth reporting", () => {
     const result = await response.json(); expect(result.days).toBe(14); expect(result.definitions.interactions).toContain("not unique visitors");
     expect(query).toHaveBeenCalledTimes(2); expect(query.mock.calls[0][1]).toEqual([14]);
   });
+  it("groups by recognized content only on explicit request", async () => {
+    guard.mockResolvedValue({ id: "admin" });
+    query.mockResolvedValue([]);
+    const res = await GET(new Request("https://brostco.com/api/admin/growth?breakdown=content&content=private"));
+    expect(res.status).toBe(200);
+    expect(query).toHaveBeenCalledTimes(2);
+    for (const [sql, args] of query.mock.calls) {
+      expect(sql).toContain("any($2::text[])");
+      expect(args[1]).toContain("quote-comparison-demo");
+      expect(JSON.stringify([sql, args])).not.toContain("private");
+    }
+    expect(query.mock.calls[1][0]).toContain("group by source,campaign, content");
+  });
   it("reports unavailable metrics rather than fabricating zero results", async () => {
     guard.mockResolvedValue({ id: "admin" }); query.mockRejectedValue(new Error("DB unavailable"));
     expect((await GET(new Request("https://brostco.com/api/admin/growth"))).status).toBe(503);

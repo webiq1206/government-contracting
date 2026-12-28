@@ -1,5 +1,6 @@
 import { PUBLIC_ROUTES } from "@/lib/domain/public-routes";
 import { publicEventPayload, type PublicEvent } from "@/lib/domain/public-analytics";
+import { campaignMedium } from "@/lib/marketing/campaigns";
 import { growthAttribution } from "./growth-attribution";
 
 // Public destination identifier, not a credential. Production does not depend
@@ -84,7 +85,7 @@ export function syncGa4Page(pathname: string) {
     window.gtag!("set", { ...page, page_referrer: referrer });
     window.gtag!("event", "page_view", {
       ...page, page_referrer: referrer, send_to: GA4_ID,
-      ...(campaign.source ? { campaign_source: campaign.source, campaign_medium: campaign.source === "newsletter" ? "email" : campaign.source === "partner" ? "referral" : "organic" } : {}),
+      ...(campaign.source ? { campaign_source: campaign.source, campaign_medium: campaignMedium(campaign.source) } : {}),
       ...(campaign.campaign ? { campaign_name: campaign.campaign } : {}),
       ...(campaign.content ? { campaign_content: campaign.content } : {}),
     });
