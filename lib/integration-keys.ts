@@ -273,10 +273,10 @@ export async function orgIntegrationStatus(orgId?: string): Promise<{
 }
 
 /** Never return the provider response or a secret to a dashboard. */
-export async function samSearchRejected(): Promise<boolean> {
-  const org = await owningOrg();
+export async function samSearchRejected(orgId?: string): Promise<boolean> {
+  const org = orgId ?? (await owningOrg());
   const row = await queryOne<{ rejected:boolean }>(
-    `select coalesce(last_error,'') ~* '(401|403|API_KEY_INVALID|invalid (API )?key|rejected (this |the )?(API )?key|did not recognize this key|key (has )?expired)' as rejected
+    `select coalesce(last_error,'') ~* '(401|403|900901|invalid credentials|API_KEY_INVALID|invalid (API )?key|rejected (this |the )?(API )?key|did not recognize this key|key (has )?expired)' as rejected
        from integration_settings where org_id=$1 and env_key='SAM_API_KEY'`, [org]);
   return row?.rejected === true;
 }

@@ -4,7 +4,7 @@
  * Requires SAM_API_KEY. When missing, methods return empty results + disabled:true
  * so agents log a skip instead of crashing.
  */
-import { SAM_SEARCH_HEADERS, validSamSearch, samSearchFailure } from "../domain/sam-search-response";
+import { SAM_SEARCH_HEADERS, validSamSearch, samSearchFailure, isSamAuthFailure, samAuthStatus } from "../domain/sam-search-response";
 import { orgApiKey } from "../integration-keys";
 import { recordIntegrationUse } from "../integration-settings";
 import { queryOne } from "../db";
@@ -318,41 +318,58 @@ export const sam = {
     const query = buildOpportunityQuery(params, apiKey);
     // Never throw on a SAM outage / rate-limit: the Opportunity Monitor's
     // primary ingestion path must log a skip, not crash. But never pretend a
-    // failure was an empty result either — the error travels with the return.
+    // failure was an empty result either. The error travels with the return.
     try {
       const data = await withRetry(() =>
         fetchJson<{ totalRecords: number; opportunitiesData: SamOpportunity[] }>(OPP_BASE, {
           query, headers: SAM_SEARCH_HEADERS,
         }).catch((err: unknown) => {
+          const failure = err as { status?: number; body?: unknown } | null;
+          // A rejected key will not succeed on the next attempt. Stop here so
+          // withRetry does not spend two more calls on the same credential.
+          if (isSamAuthFailure(failure?.status, failure?.body)) {
+            throw Object.assign(new Error("SAM.gov rejected this key"), {
+              status: samAuthStatus(failure?.status, failure?.body),
+              retryable: false,
+            });
+          }
           // A rate limit applies to the account. Avoid spending the rest of
           // this sweep retrying other pages against the same exhausted quota.
-          if ((err as { status?: number } | null)?.status === 429) {
+          if (failure?.status === 429) {
             throw Object.assign(new Error("SAM.gov rate limit"), { status: 429, retryable: false });
           }
           throw err;
         })
       );
-      if (!validSamSearch(data)) throw new Error("Invalid SAM.gov search response");
+      if (!validSamSearch(data)) {
+        // A gateway can answer 200 with code 900901. Treat that as a rejected
+        // key, and do not keep the response body: it can echo the credential.
+        if (isSamAuthFailure(undefined, data)) {
+          throw Object.assign(new Error("SAM.gov rejected this key"), { status: 401 });
+        }
+        throw new Error("Invalid SAM.gov search response");
+      }
       /*
        * A call that worked, recorded as one. The Integrations page told the
        * operator it showed when each service was last used successfully, and
        * showed the last time somebody pressed Test instead.
        */
-      void recordIntegrationUse("SAM_API_KEY", { ok: true, orgId: org });
+      await recordIntegrationUse("SAM_API_KEY", { ok: true, orgId: org });
       return {
         total: Number(data.totalRecords),
         items: data.opportunitiesData ?? [],
       };
     } catch (err) {
       // Never persist a raw response or URL. Both can contain credentials.
-      const e = { status: (err as { status?: number } | null)?.status };
-      const message = samSearchFailure(e.status);
-      void recordIntegrationUse("SAM_API_KEY", { ok: false, error: message, orgId: org });
+      const e = err as { status?: number; body?: unknown } | null;
+      const status = samAuthStatus(e?.status, e?.body);
+      const message = samSearchFailure(status);
+      await recordIntegrationUse("SAM_API_KEY", { ok: false, error: message, orgId: org });
       return {
         total: 0,
         items: [],
         error: message,
-        errorStatus: e.status,
+        errorStatus: status,
       };
     }
   },

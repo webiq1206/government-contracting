@@ -22,3 +22,46 @@ export function samSearchFailure(status?: number): string {
   if (status === 429) return "SAM.gov reached a request rate limit (HTTP 429). Wait for the limit to reset before testing again.";
   return status ? `SAM.gov search failed (HTTP ${status}).` : "SAM.gov search could not be verified. Check the next scheduled search.";
 }
+
+/**
+ * SAM.gov gateway code for a key the API will not accept. It can arrive with
+ * HTTP 401 or 403, and some gateway envelopes carry it on another status.
+ */
+export const SAM_INVALID_CREDENTIALS_CODE = "900901";
+
+function samAuthText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "";
+}
+
+function samBodyLooksLikeInvalidCredentials(body: unknown): boolean {
+  if (body == null) return false;
+  if (typeof body === "string") {
+    return /900901|invalid credentials/i.test(body);
+  }
+  if (typeof body !== "object" || Array.isArray(body)) return false;
+  const rec = body as Record<string, unknown>;
+  const nested = rec.error && typeof rec.error === "object" && !Array.isArray(rec.error)
+    ? rec.error as Record<string, unknown>
+    : null;
+  const codes = [rec.code, rec.errorCode, rec.error_code, nested?.code, nested?.errorCode]
+    .map(samAuthText);
+  if (codes.some((code) => code === SAM_INVALID_CREDENTIALS_CODE)) return true;
+  const messages = [rec.message, rec.description, rec.error, rec.errorMessage, nested?.message, nested?.description]
+    .map(samAuthText)
+    .join(" ");
+  return /invalid credentials/i.test(messages);
+}
+
+/** True when SAM.gov refused the saved key. Retrying the same key will not help. */
+export function isSamAuthFailure(status?: number, body?: unknown): boolean {
+  if (status === 401 || status === 403) return true;
+  return samBodyLooksLikeInvalidCredentials(body);
+}
+
+/** Status the rest of the pipeline should treat as the auth refusal. */
+export function samAuthStatus(status?: number, body?: unknown): number | undefined {
+  if (!isSamAuthFailure(status, body)) return status;
+  return status === 403 ? 403 : 401;
+}
