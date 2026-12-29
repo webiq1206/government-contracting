@@ -14,6 +14,9 @@ import { runEnabledScrapers } from "../integrations/scrapers";
 import { enqueue } from "../queue";
 import { resolveEstimatedValue } from "../domain/value-extract";
 import { ingestOpportunity } from "../domain/opportunity-ingest";
+import { isSamAuthFailure } from "../domain/sam-search-response";
+import { samSearchRejected } from "../integration-keys";
+import { deliverOutageAlert } from "../outage-alert";
 import { listActiveOrganizations } from "../organizations";
 import { runWithOrg } from "../tenant-context";
 import type { AgentDefinition } from "./types";
@@ -156,6 +159,8 @@ async function monitorForOrg(orgId: string): Promise<{
   scraperFailures: number;
   /** Short description of a SAM request failure, when one happened. */
   samProblem: string | null;
+  /** True when SAM.gov refused the saved key. Retrying will not help. */
+  samAuthFailed: boolean;
 }> {
   return runWithOrg(orgId, async () => {
     const profile = await getProfileJson();
@@ -184,6 +189,9 @@ async function monitorForOrg(orgId: string): Promise<{
     // so the first is the story; the count says how widespread it was.
     let samErrorCount = 0;
     let samError: { message: string; status?: number } | null = null;
+    // Read the standing rejection before this run writes a new last_error.
+    // That flag is what keeps the outage alert to once per bad key.
+    const samAuthAlreadyRejected = await samSearchRejected(orgId).catch(() => false);
 
     if (naics.length === 0) {
       // No NAICS on the profile means we can't target federal notices without
@@ -259,12 +267,12 @@ async function monitorForOrg(orgId: string): Promise<{
       // Name the failure in words an operator can act on. Silence here is how
       // "SAM key expired" once presented as weeks of "no new opportunities".
       const status = samError.status;
-      const advice =
-        status === 401 || status === 403
-          ? "SAM.gov rejected the search request. Check the key in Settings, Integrations and confirm recovery on the next search."
-          : status === 429
-            ? "SAM.gov reached a request limit. Further federal searches stopped for this run. Some notices may be missing."
-            : "SAM.gov could not be reached or returned an error, so this run may have missed notices. It retries on the next scheduled run.";
+      const authFailed = isSamAuthFailure(status);
+      const advice = authFailed
+        ? "SAM auth failed. The SAM.gov key needs replacing in Settings > Integrations."
+        : status === 429
+          ? "SAM.gov reached a request limit. Further federal searches stopped for this run. Some notices may be missing."
+          : "SAM.gov could not be reached or returned an error, so this run may have missed notices. It retries on the next scheduled run.";
       await logAgent({
         agent: "opportunity-monitor",
         action: "poll-sam",
@@ -272,6 +280,32 @@ async function monitorForOrg(orgId: string): Promise<{
         status: "error",
         message: `${advice} (${samErrorCount} request(s) failed${status ? `, HTTP ${status}` : ""})`,
       });
+      if (authFailed && !samAuthAlreadyRejected) {
+        const text =
+          "SAM auth failed. The SAM.gov key needs replacing in Settings > Integrations. Federal opportunity search stays stopped until a later run succeeds with a current key.";
+        try {
+          const delivered = await deliverOutageAlert({
+            subject: "SAM.gov rejected the saved API key",
+            text,
+          });
+          await logAgent({
+            agent: "opportunity-monitor",
+            action: "sam-auth-alert",
+            level: delivered === "unconfigured" ? "warn" : "info",
+            message:
+              delivered === "unconfigured"
+                ? `SAM auth failed and the operator alert could not be emailed. ${text}`
+                : text,
+          });
+        } catch {
+          await logAgent({
+            agent: "opportunity-monitor",
+            action: "sam-auth-alert",
+            level: "warn",
+            message: `SAM auth failed and the operator alert could not be sent. ${text}`,
+          }).catch(() => undefined);
+        }
+      }
     }
     {
       if (samCapped && !samDisabled) {
@@ -419,8 +453,11 @@ async function monitorForOrg(orgId: string): Promise<{
       scanned: search.items?.length ?? 0,
       scraperFailures: scraperRun.failures,
       samProblem: samError
-        ? `SAM.gov search failed${samError.status ? ` (HTTP ${samError.status})` : ""}`
+        ? isSamAuthFailure(samError.status)
+          ? `SAM auth failed${samError.status ? ` (HTTP ${samError.status})` : ""}. The SAM.gov key needs replacing in Settings > Integrations.`
+          : `SAM.gov search failed${samError.status ? ` (HTTP ${samError.status})` : ""}`
         : null,
+      samAuthFailed: Boolean(samError && isSamAuthFailure(samError.status)),
     };
   });
 }
@@ -450,6 +487,8 @@ export const opportunityMonitor: AgentDefinition = {
     let orgErrors = 0;
     let scraperFailures = 0;
     const samProblems: string[] = [];
+    let samAuthFailed = false;
+    let samRetryableProblem = false;
     for (const org of orgs) {
       // Fault-isolate each org the way each notice is isolated inside one:
       // a tenant whose run throws (bad profile JSON, a DB hiccup mid-batch)
@@ -465,6 +504,8 @@ export const opportunityMonitor: AgentDefinition = {
         enqueued.push(...(result.enqueued ?? []));
         for (const n of result.naics) naicsAll.add(n);
         if (result.samProblem) samProblems.push(result.samProblem);
+        if (result.samAuthFailed) samAuthFailed = true;
+        else if (result.samProblem) samRetryableProblem = true;
       } catch (err) {
         orgErrors++;
         await logAgent({
@@ -485,8 +526,18 @@ export const opportunityMonitor: AgentDefinition = {
       : `Ingested ${ingested} new opportunities across ${orgs.length} org(s) (${sourcesSought} sources-sought).${
           ingestErrors > 0 ? ` Skipped ${ingestErrors} malformed notice(s).` : ""
         }${refreshed > 0 ? ` Queued re-analysis for ${refreshed} materially refreshed solicitation(s).` : ""}${orgErrors > 0 ? ` ${orgErrors} org(s) failed and will retry next run.` : ""}${scraperFailures > 0 ? ` ${scraperFailures} state or local portal scraper(s) failed; successful portals were still ingested.` : ""}${
-          samProblems.length > 0 ? ` SAM PROBLEM: ${samProblems[0]}, see the poll-sam log entry.` : ""
+          samAuthFailed && !samRetryableProblem
+            ? ` ${samProblems[0]}`
+            : samProblems.length > 0
+              ? ` SAM PROBLEM: ${samProblems[0]}, see the poll-sam log entry.`
+              : ""
         }`;
+    const retryableFailure =
+      fanout.error != null ||
+      orgErrors > 0 ||
+      samRetryableProblem ||
+      scraperFailures > 0 ||
+      ingestErrors > 0;
     return {
       // Partial provider, tenant, ingest, and queue failures are not a quiet
       // successful run. Each remains isolated so good records are kept, while
@@ -497,6 +548,9 @@ export const opportunityMonitor: AgentDefinition = {
         samProblems.length === 0 &&
         scraperFailures === 0 &&
         ingestErrors === 0,
+      // A rejected SAM key will fail the same way on every retry. Leave 5xx,
+      // timeouts, and 429 unmarked so the queue still retries those.
+      ...(samAuthFailed && !retryableFailure ? { permanent: true, retryable: false } : {}),
       summary,
       reasoning: `Polled SAM per org for NAICS [${[...naicsAll].join(", ")}]; deduped by org+source_id and open solicitation_number.`,
       data: {

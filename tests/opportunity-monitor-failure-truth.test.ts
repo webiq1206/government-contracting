@@ -17,4 +17,11 @@ describe("opportunity monitor partial failures", () => {
     expect(source).toContain("scraperFailures === 0");
     expect(source).toContain("humanActionRequired:");
   });
+
+  it("marks a SAM auth failure permanent so the queue does not retry it", () => {
+    const source = readFileSync("lib/agents/opportunity-monitor.ts", "utf8");
+    expect(source).toContain("permanent: true, retryable: false");
+    expect(source).toContain("SAM auth failed");
+    expect(source).toContain("Settings > Integrations");
+  });
 });

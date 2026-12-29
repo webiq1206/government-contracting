@@ -273,7 +273,7 @@ export function classifyFailure(error: string | null | undefined): IncidentCause
   // "SAM PROBLEM" or "poll-sam". Neither is evidence about AI credentials.
   if (/\bsam\.gov\b|\bsam (?:problem|request)|poll-sam|\/opportunities\/v2\/search/.test(text)) {
     if (/\b429\b|rate.?limit|request limit|quota exceeded/.test(text)) return "sam_quota";
-    if (/\b(?:401|403)\b|api_key_invalid|rejected (?:the |this )?(?:api )?key|did not recognize this key|invalid (?:api )?key/.test(text)) return "sam_auth";
+    if (/\b(?:401|403)\b|900901|invalid credentials|sam auth failed|api_key_invalid|rejected (?:the |this )?(?:api )?key|did not recognize this key|invalid (?:api )?key/.test(text)) return "sam_auth";
   }
   if (/follow-up\(s\) were held with their schedules preserved/.test(text) &&
       !/follow-up action\(s\) failed/.test(text)) return "followup_hold";
