@@ -1,0 +1,21 @@
+#quote-comparison { scroll-margin-top: 100px; }
+.bco-level { margin-top: 24px; font-size: 16px; }
+.bco-level-pair, .bco-level-actions, .bco-level-result, .bco-level-confirm {
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 20px 0;
+}
+.bco-level-pair { align-items: stretch; }
+.bco-level fieldset { flex: 1 1 280px; border: 1px solid var(--bco-line); border-radius: 16px; padding: 16px 22px 22px; min-width: 0; margin: 0; background: #fff; }
+.bco-level legend { padding: 0 8px; color: var(--bco-teal); font-weight: 700; font-size: 18px; }
+.bco-level fieldset label { display: block; font-size: 15px; font-weight: 600; }
+.bco-level fieldset label + label { margin-top: 15px; }
+.bco-level input[type="text"] { display: block; font: inherit; font-weight: 400; font-size: 16px; width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; margin-top: 6px; color: var(--bco-ink); border: 1px solid #718782; border-radius: 8px; background: #fff; }
+.bco-level-confirm { flex-wrap: nowrap; cursor: pointer; min-height: 44px; gap: 10px; }
+.bco-level-confirm input { flex: none; width: 21px; height: 21px; accent-color: var(--bco-teal); }
+.bco-level :is(input,button):focus-visible { outline: 3px solid var(--bco-teal); outline-offset: 3px; }
+.bco-level-result { padding: 18px 22px; border-radius: 12px; background: var(--bco-soft); color: var(--bco-ink); font-variant-numeric: tabular-nums; justify-content: space-between; overflow-wrap: anywhere; }
+.bco-level-actions button { max-width: 100%; height: auto; white-space: normal; }
+.bco-level-actions button:disabled { background: #536460; color: white; cursor: not-allowed; }
+@media(max-width: 600px) {
+  .bco-level-actions button { width: 100%; }
+  .bco-level-result { align-items: flex-start; flex-direction: column; gap: 8px; }
+}

@@ -86,11 +86,11 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   })),
   { path: "/platform", label: "Platform overview", summary: "How BrostCo connects opportunity discovery, requirement analysis, subcontractor coordination, and bid preparation.", changeFrequency: "monthly", priority: 0.8, group: "Product" },
   { path: "/ai", label: "How AI works", summary: "What AI reads and prepares, what depends on connected services and rules, and where your team reviews the work.", changeFrequency: "monthly", priority: 0.8, group: "Product" },
-  { path: "/subcontractors", label: "Subcontractor coordination", summary: "Find candidates by trade, coordinate outreach, track replies and quotes, and see gaps before bid review.", changeFrequency: "monthly", priority: 0.8, group: "Product" },
+  { path: "/subcontractors", label: "Subcontractor coordination", lastModified: "2026-12-28", summary: "Compare two subcontractor quotes in a free bid leveling worksheet. See how BrostCo coordinates requests, replies and scope changes.", changeFrequency: "monthly", priority: 0.8, group: "Product" },
   { path: "/demo", label: "Product tour", summary: "Explore an interactive sample pursuit and watch guided product walkthroughs with captions and transcripts.", changeFrequency: "monthly", priority: 0.8, group: "Product" },
   { path: "/get-started", label: "Getting started", summary: "Prepare your company profile and the connections needed to review your first opportunity during the trial.", changeFrequency: "monthly", priority: 0.8, group: "Get started" },
   { path: "/security", label: "Security and data", summary: "Understand organization access, integration credentials, AI data flow, and responsibility for final review.", changeFrequency: "monthly", priority: 0.8, group: "Company" },
-  { path: "/about", label: "About BrostCo", summary: "Learn about the product direction, the company operating BrostCo, and how to contact the team.", changeFrequency: "monthly", priority: 0.8, group: "Company" },
+  { path: "/about", label: "About BrostCo", lastModified: "2026-12-28", summary: "BROSTCO HOLDINGS LLC operates BrostCo for federal services teams. Learn who controls outreach, review and final submission.", changeFrequency: "monthly", priority: 0.8, group: "Company" },
   {
     path: "/contact",
     label: "Contact",
@@ -121,9 +121,9 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   },
   {
     path: "/compare",
-    label: "Compare approaches",
+    label: "Compare approaches", lastModified: "2026-12-28",
     summary:
-      "Compare BrostCo with spreadsheets, a CRM, bid alerts, and hiring. Understand typical strengths, setup needs, and fit.",
+      "Compare five ways to handle a government bid, including SAM.gov with spreadsheets and BrostCo. Test how each handles an amendment.",
     changeFrequency: "monthly",
     priority: 0.8,
     group: "Product",

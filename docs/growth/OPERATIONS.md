@@ -37,9 +37,17 @@ Read the latest main and this record before every run. Use a fresh checkout when
 
 Use a destination only after verifying its production page and its primary action. A local test or GitHub commit is not production verification. Keep launch-dependent copy pending until then.
 
-Campaigns: free-tools, contractor-guides, opportunity-sources.
-Sources: linkedin, reddit, partner, newsletter, github, organic.
-Content labels: bid-scorecard, capability-builder, compliance-matrix, construction, cleaning, it-services, sam-search, quote-checklist.
+Campaigns: free-tools, contractor-guides, opportunity-sources, bid_review_w01.
+Sources: linkedin, reddit, facebook, instagram, youtube, tiktok, threads, partner, newsletter, github, organic. Source support confers no posting permission. Tagged social visits, including existing LinkedIn and Reddit links, use medium social on new page views after rollout. Keep the deployment date with channel comparisons.
+Content labels: bid-scorecard, capability-builder, compliance-matrix, construction, cleaning, it-services, sam-search, quote-checklist, quote-comparison, quote-comparison-demo, bid-scorecard-demo, capability-builder-demo, compliance-matrix-demo, quotes_reel, quotes_story, visit_feed, visit_story.
+
+## Compare one trade on equal scope
+
+The worked example in the request checklist links to /subcontractors#quote-comparison. Confirm the live worksheet and CSV before directing traffic. Use campaign free-tools and content quote-comparison for the worksheet, or quote-comparison-demo for the worked video. Keep the query before the fragment. Use contractor-guides and quote-checklist for the checklist. Never put pricing inputs, names or IDs in tags.
+
+For the platform administrator, adding &breakdown=content to /api/admin/growth?days=28 splits interaction counts and trial cohorts by approved content labels. Default grouping stays unchanged. Different posts using the same label remain combined. A worksheet completion here records the first valid CSV request per instance or reset. A download event is a request, not proof that a file was saved. Verify the export separately.
+
+Review the compare page, the subcontractor worksheet, the SAM.gov search guide and the quote checklist after 14, 28 and 60 complete days from verified release. Prioritize useful exports and trial activation. Keep query impressions, observed referral visits and attributed trials separate.
 
 Canonical links and initial copy are in content-calendar.md. Record actual post URL, account, timestamp and campaign in execution-log.md after each publication. Prevent duplicates by checking the log and destination immediately before posting. After uncertain results, verify instead of retrying.
 

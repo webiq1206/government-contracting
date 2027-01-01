@@ -8,7 +8,7 @@ import {
   TrialCTA,
 } from "@/components/marketing/site-shell";
 export const metadata: Metadata = publicMetadata(
-  "About our government contracting platform",
+  "About BrostCo and its federal bid software",
   "BrostCo is an AI platform operated by BROSTCO HOLDINGS LLC for federal services contractors who need a more connected pursuit and bid workflow.",
   "/about",
 );
@@ -17,24 +17,22 @@ export default function AboutPage() {
     <MarketingShell>
       <PageIntro path="/about"
         eyebrow="About BrostCo"
-        title="Who BrostCo helps and how it works"
-        copy="BrostCo is an AI platform for small and mid-size federal services contractors. It connects opportunity discovery, subcontractor coordination, and bid preparation so the team can spend more attention on the decisions that need them."
+        title="Who runs BrostCo and what does it do?"
+        copy="BrostCo is government contracting software operated by BROSTCO HOLDINGS LLC. Small and midsize federal services teams use it to review opportunities, coordinate subcontractors and prepare bids. Your team decides what to pursue, checks the work and submits the response."
       />
       <section className="bco-container bco-section bco-split">
-        <SectionHeading title="The middle of the process matters.">
-          A promising posting still needs a clear scope, qualified partners,
-          returned quotes, pricing, and documents. BrostCo brings that work into
-          one connected workflow.
+        <SectionHeading title="What happens after you find a notice?">
+          For a facilities contract, a team might check a site visit date, assign a reviewer and request
+          pricing for floor care. Teams that perform all the work themselves can skip subcontractor outreach.
         </SectionHeading>
         <div>
           <p className="bco-lead">
-            Our product direction is practical: prepare useful work, make the
-            next action clear, and leave the reasoning and record available for
-            review.
+            Start with the current solicitation and amendments. Check the source behind each AI-assisted draft, resolve missing prices and follow the buyer’s submission instructions.
           </p>
           <Link href="/platform" className="bco-text-link">
             Explore the platform ↗
           </Link>
+          <p><Link href="/compare" className="bco-text-link">Compare software with a spreadsheet ↗</Link></p>
         </div>
       </section>
       <section className="bco-tinted">

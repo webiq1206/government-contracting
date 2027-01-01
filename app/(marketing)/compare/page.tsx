@@ -8,8 +8,8 @@ import {
   TrialCTA,
 } from "@/components/marketing/site-shell";
 export const metadata: Metadata = publicMetadata(
-  "Compare bid management approaches",
-  "Compare ways to run a federal bid workflow. See where BrostCo fits, when a simpler tool may be enough, and how it complements your team.",
+  "Government bid software vs. spreadsheets",
+  "Compare 5 ways to manage government bids, from SAM.gov and spreadsheets to BrostCo. Check who tracks amendments, quotes and final review.",
   "/compare",
 );
 const approaches = [
@@ -49,10 +49,15 @@ export default function ComparePage() {
     <MarketingShell>
       <PageIntro path="/compare"
         eyebrow="Compare approaches"
-        title="Compare government bid management options"
-        copy="Use SAM.gov to find federal notices. If you already have a shortlist, compare how spreadsheets, writing tools and BrostCo handle requirements, subcontractor quotes and final review."
+        title="Government bid software or a spreadsheet?"
+        copy="A spreadsheet can handle an occasional government bid with one reviewer. BrostCo helps when several people track amendments, missing quotes and deadlines on the same pursuit. Compare 5 ways to manage that work."
       />
       <section className="bco-container bco-section">
+        <p className="bco-note">
+          <strong>Try the same test in each system.</strong> A new amendment changes one trade’s scope.
+          Can the reviewer find the revised requirement, see which quotes need updating and identify who owns the follow-up?
+          {" "}<Link href="/subcontractors#quote-comparison">Try a two-quote comparison</Link>.
+        </p>
         <div
           className="bco-table-wrap"
           role="region"
@@ -61,8 +66,7 @@ export default function ComparePage() {
         >
           <table className="bco-table">
             <caption>
-              Typical approaches, not a claim about every product. Tools and
-              people can work together. Scroll horizontally on a small screen.
+              BrostCo publishes this comparison of five approaches. Features vary by provider. Scroll horizontally on a small screen.
             </caption>
             <thead>
               <tr>
@@ -113,7 +117,7 @@ export default function ComparePage() {
                 the pursuit. See what needs attention before the bid review.
               </p>
               <Link href="/subcontractors" className="bco-text-link">
-                Explore subcontractors ↗
+                See how subcontractor quotes are tracked ↗
               </Link>
             </article>
             <article className="bco-card">

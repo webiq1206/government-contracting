@@ -8,10 +8,11 @@ import {
   TrialCTA,
   ProductIcon,
 } from "@/components/marketing/site-shell";
+import { QuoteComparison } from "@/components/marketing/quote-comparison";
 import { WorkflowDemo } from "@/components/marketing/workflow-demo";
 export const metadata: Metadata = publicMetadata(
-  "Government subcontractor coordination software",
-  "Find subcontractors by trade, prepare outreach, track quotes and replies, and see the gaps before bid review with BrostCo.",
+  "Subcontractor quotes for government bids",
+  "Compare 2 subcontractor quotes with a free worksheet. Check exclusions, download a CSV and see how BrostCo tracks requests and replies by trade.",
   "/subcontractors",
 );
 export default function SubcontractorsPage() {
@@ -19,9 +20,27 @@ export default function SubcontractorsPage() {
     <MarketingShell>
       <PageIntro path="/subcontractors"
         eyebrow="Subcontractor coordination"
-        title="Find subcontractors and track quotes for government bids"
-        copy="BrostCo helps prime contractors find subcontractors, request quotes and track replies by opportunity. Outreach is optional. Your team decides who to contact and confirms pricing before using a quote."
+        title="Compare subcontractor quotes for government bids"
+        copy="BrostCo helps prime contractors compare 2 subcontractor quotes on the same scope, then track requests and replies by trade. Try the free worksheet below. Your team controls outreach and confirms prices."
       />
+      <section className="bco-container bco-section">
+        <a className="bco-button" href="#quote-comparison">Compare two quotes</a>
+      </section>
+      <section className="bco-tinted" id="quote-comparison" aria-labelledby="level-heading">
+        <div className="bco-container bco-section">
+          <p className="bco-kicker">Free bid leveling worksheet · No signup</p>
+          <h2 id="level-heading">Which quote costs less for the same work?</h2>
+          <p className="bco-lead">
+            For example, Quote A is $18,400 plus $1,200 for cleanup. Quote B includes cleanup at $19,100.
+            On equal scope, A totals $19,600 and B costs $500 less.
+          </p>
+          <QuoteComparison />
+          <p className="bco-caption">Compare one trade at a time. Confirm exclusions and quote validity in writing before using any amount. A lower total alone does not determine the award.</p>
+          <Link href="/resources/subcontractor-quote-request-checklist" className="bco-text-link">
+            Get the subcontractor quote request checklist ↗
+          </Link>
+        </div>
+      </section>
       <section className="bco-container bco-section">
         <h2 className="sr-only">Example subcontractor workflow</h2>
         <WorkflowDemo initialStage={2} />
