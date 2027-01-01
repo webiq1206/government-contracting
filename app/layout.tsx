@@ -3,11 +3,12 @@ import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/theme-provider";
 import { themeInitScript } from "@/lib/theme";
 import { ClarityAnalytics } from "@/components/marketing/clarity-analytics";
+import { siteUrl } from "@/lib/marketing/schema";
 import "./globals.css";
 import "./simplified-shell.css";
 import "./workspace.css";
 
-const SITE_URL = process.env.APP_URL || "https://brostco.com";
+const SITE_URL = siteUrl();
 
 /*
  * Inter and Manrope, self-hosted.

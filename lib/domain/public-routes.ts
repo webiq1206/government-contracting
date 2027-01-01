@@ -61,7 +61,7 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   { path: "/tools", label: "Free contractor tools", summary: "Free bid decision, capability statement and proposal compliance worksheets with local downloads and no signup.", changeFrequency: "monthly", priority: 0.8, group: "Reference", lastModified: TOOLS_UPDATED_ON },
   ...FREE_TOOLS.map((tool): PublicRoute => ({ path: `/tools/${tool.slug}`, label: tool.title, summary: tool.description, changeFrequency: "monthly", priority: 0.8, group: "Reference", lastModified: tool.updatedOn })),
   { path: "/contract-opportunities", label: "Contract opportunity sources", summary: "Find official construction, cleaning and IT contracting sources and check whether an opportunity fits your business.", changeFrequency: "monthly", priority: 0.8, group: "Reference", lastModified: SECTORS_UPDATED_ON },
-  ...OPPORTUNITY_SECTORS.map((sector): PublicRoute => ({ path: `/contract-opportunities/${sector.slug}`, label: sector.title, summary: sector.description, changeFrequency: "monthly", priority: 0.7, group: "Reference", lastModified: SECTORS_UPDATED_ON })),
+  ...OPPORTUNITY_SECTORS.map((sector): PublicRoute => ({ path: `/contract-opportunities/${sector.slug}`, label: sector.title, summary: sector.description, changeFrequency: "monthly", priority: 0.7, group: "Reference", lastModified: "updatedOn" in sector && sector.updatedOn ? sector.updatedOn : SECTORS_UPDATED_ON })),
   { path: "/resources", label: "Contractor resources", summary: "Official-source Idaho and Boise contracting guides and practical checklists for preparing government bids.", changeFrequency: "monthly", priority: 0.8, group: "Reference" },
   /**
    * Declared by hand rather than through CONTRACTOR_GUIDES, because it is not
@@ -123,19 +123,21 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
     path: "/compare",
     label: "Compare approaches",
     summary:
-      "Compare BrostCo with spreadsheets, a CRM, bid alerts, and hiring. Understand typical strengths, setup needs, and fit.",
+      "Compare BrostCo with HigherGov, GovTribe, SAM.gov, spreadsheets and hiring. See published prices, workflow fit, and who each option is for.",
     changeFrequency: "monthly",
     priority: 0.8,
     group: "Product",
+    lastModified: "2026-12-19",
   },
   {
-    path: "/pricing-guide",
+    path: "/pricing",
     label: "Pricing explained",
     summary:
       "What BrostCo costs monthly and annually, what the free trial includes, how separate service usage and eligible provider connections work, and how to work out whether it pays for itself on your bid volume.",
     changeFrequency: "monthly",
     priority: 0.8,
     group: "Product",
+    lastModified: "2026-12-19",
   },
   {
     path: "/sitemap",

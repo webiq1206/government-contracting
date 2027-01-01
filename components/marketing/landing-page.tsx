@@ -54,11 +54,37 @@ export function LandingPage({
           <p className="bco-caption">
             {TRIAL_DAYS} days free. No credit card required.
           </p>
+          <p className="bco-caption">
+            <Link href="/pricing">See pricing</Link>
+            {" · "}
+            <Link href="/compare">Compare approaches</Link>
+          </p>
           <Link href="#platform" className="bco-hero-tour">
             See how it works <span aria-hidden="true">↓</span>
           </Link>
         </div>
         <BidPreview />
+        </div>
+      </section>
+      <section className="bco-container bco-section" id="who">
+        <SectionHeading
+          eyebrow="Who BrostCo is"
+          title="Built for small GovCon teams and the partners who support them."
+        >
+          BrostCo is AI government contracting software from BROSTCO HOLDINGS LLC.
+          Small-business teams use it to find matching work, review requirements,
+          coordinate quotes and prepare bids. APEX Accelerators and GovCon
+          partners can send clients to published pricing and a 7-day trial with
+          no credit card. Trust comes from visible sources, human review, and
+          the rule that BrostCo does not submit bids.
+        </SectionHeading>
+        <div className="bco-actions">
+          <Link href="/pricing" className="bco-button">
+            See pricing <span aria-hidden="true">↗</span>
+          </Link>
+          <Link href="/compare" className="bco-button bco-button-secondary">
+            Compare approaches
+          </Link>
         </div>
       </section>
       <div data-analytics-slot />
@@ -180,7 +206,7 @@ export function LandingPage({
           <Link href={signupHref} className="bco-button">
             Start free trial ↗
           </Link>
-          <Link href="/pricing-guide" className="bco-text-link">
+          <Link href="/pricing" className="bco-text-link">
             Monthly, annual & usage details
           </Link>
           <p className="bco-caption">{USAGE_COPY}</p>

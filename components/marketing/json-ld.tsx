@@ -36,7 +36,7 @@ export function JsonLd({
   const site = siteUrl();
   const data = jsonLdGraph([
     organizationSchema(site),
-    publicPageSchema("/", "AI Government Contracting Software | BrostCo", undefined, "software"),
+    publicPageSchema("/", "AI Government Contracting Software for Small Teams | BrostCo", undefined, "software"),
     {
       "@type": "WebSite",
       "@id": `${site}/#website`,
@@ -71,7 +71,7 @@ export function JsonLd({
         price: String(promoActive ? foundingMonthly : standardMonthly),
         priceCurrency: "USD",
         description: `${TRIAL_COPY} ${USAGE_COPY}`,
-        url: `${site}/pricing-guide`,
+        url: `${site}/pricing`,
         ...(promoActive && promoEndsAt ? { priceValidUntil: promoEndsAt } : {}),
       },
     },

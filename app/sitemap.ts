@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { PUBLIC_ROUTES, absoluteUrl } from "@/lib/domain/public-routes";
+import { siteUrl } from "@/lib/marketing/schema";
 
 /**
  * Read per request, not baked into the build.
@@ -28,9 +29,9 @@ export const dynamic = "force-dynamic";
  * /sitemap and /llms.txt also read, so a page reaches all four or none.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = process.env.APP_URL || "https://brostco.com";
+  const origin = siteUrl();
   return PUBLIC_ROUTES.map((route) => ({
-    url: absoluteUrl(siteUrl, route.path),
+    url: absoluteUrl(origin, route.path),
     ...(route.lastModified ? { lastModified: route.lastModified } : {}),
     changeFrequency: route.changeFrequency,
     priority: route.priority,

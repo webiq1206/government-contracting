@@ -6,79 +6,113 @@ import {
   PageIntro,
   SectionHeading,
   TrialCTA,
+  FAQ,
 } from "@/components/marketing/site-shell";
+import { faqPageSchema, jsonLdGraph, jsonLdString } from "@/lib/marketing/schema";
+import { planPrice, TRIAL_DAYS } from "@/lib/billing/catalog";
+
 export const metadata: Metadata = publicMetadata(
-  "Compare bid management approaches",
-  "Compare ways to run a federal bid workflow. See where BrostCo fits, when a simpler tool may be enough, and how it complements your team.",
+  "BrostCo vs HigherGov and SAM.gov alternatives",
+  "Compare BrostCo with HigherGov, GovTribe and SAM.gov. See published prices, workflow fit, and when each option is the better choice for a small GovCon team.",
   "/compare",
 );
-const approaches = [
+
+const standardMonthly = planPrice("standard", "month").amountUsd;
+const standardAnnual = planPrice("standard", "year").amountUsd;
+
+const matrix = [
   [
-    "Spreadsheets + SAM.gov",
-    "A flexible, familiar way to track work.",
-    "Your team searches, reads, follows up, and assembles the bid.",
-    "Occasional bids with a manageable volume of details.",
+    "Primary job",
+    "Pursuit workflow after a match: analysis, quotes, bid prep",
+    "Market intelligence, forecasts, awards, labor pricing",
+    "Official federal notices and entity registration",
   ],
   [
-    "General CRM",
-    "Contact history, stages, reminders, and reporting.",
-    "Federal requirements and bid workflows may need configuration or integrations. AI capabilities vary by product.",
-    "Teams already organized around a CRM, with capacity to configure their process.",
+    "Published price",
+    `Standard $${standardMonthly}/month or $${standardAnnual.toLocaleString("en-US")}/year, plus separate usage`,
+    "Starter $500/year for 1 user. Standard $2,500/year for up to 10 users",
+    "Free public source",
   ],
   [
-    "Bid alerts or search tools",
-    "Visibility into published opportunities.",
-    "How much analysis and downstream workflow they include varies. Check what happens after an alert.",
-    "Teams whose main gap is discovery and who can work the opportunities they find.",
+    "Trial",
+    `${TRIAL_DAYS} days free, no credit card required`,
+    "See HigherGov for current trial terms",
+    "No trial. SAM.gov is the official system",
   ],
   [
-    "Capture or proposal specialist",
-    "Relationships, strategy, judgment, and coordination.",
-    "Time still goes into research, document work, and follow-ups. Capacity depends on the role and team.",
-    "Organizations needing dedicated expertise and relationship ownership.",
+    "Best when",
+    "A small team needs one connected pursuit record",
+    "The gap is search, alerts and market research",
+    "You need the official notice, registration or submission channel",
+  ],
+] as const;
+
+const faq = [
+  [
+    "How is BrostCo different from HigherGov?",
+    "HigherGov is built for government market intelligence: opportunities, forecasts, awards and labor pricing. BrostCo is built for the pursuit after a match, including requirement review, subcontractor coordination and bid preparation. Your team still reviews and submits.",
   ],
   [
-    "BrostCo",
-    "Connected discovery, AI analysis, subcontractor coordination, and bid preparation.",
-    "Your team supplies company context, connects services, checks outputs, and submits. Subscription and usage costs apply.",
-    "Federal services teams with recurring pursuit work and subcontractor coordination to manage.",
+    "Is BrostCo a SAM.gov alternative?",
+    "No. SAM.gov remains the official source for federal opportunities and registration. BrostCo and other commercial tools sit beside SAM.gov. They do not replace the official notice or the submission channel.",
   ],
-];
+  [
+    "What do HigherGov and GovTribe publish for price?",
+    "Checked December 19, 2026: HigherGov Starter is $500 a year for one user and Standard is $2,500 a year for up to 10 users. GovTribe is $1,900 per seat per year for one seat, and GovTribe Pro is $2,100. BrostCo Standard is $497 a month or $3,479 a year, plus separate service usage.",
+  ],
+  [
+    "When should a small team keep using SAM.gov and spreadsheets?",
+    "If you bid rarely, SAM.gov plus a simple tracker may be enough. Compare any subscription with the hours you expect to save. Software also complements a capture specialist. It does not replace judgment or relationships.",
+  ],
+] as const;
+
 export default function ComparePage() {
   return (
     <MarketingShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLdGraph([faqPageSchema(faq)])) }}
+      />
       <PageIntro path="/compare"
         eyebrow="Compare approaches"
-        title="Compare government bid management options"
-        copy="Use SAM.gov to find federal notices. If you already have a shortlist, compare how spreadsheets, writing tools and BrostCo handle requirements, subcontractor quotes and final review."
+        title="BrostCo vs HigherGov and SAM.gov alternatives"
+        copy="Use this page when you are choosing how a small team finds work and runs a pursuit. SAM.gov stays the official federal source. HigherGov and GovTribe focus on market intelligence. BrostCo focuses on the work after a match."
       />
       <section className="bco-container bco-section">
+        <SectionHeading
+          eyebrow="BrostCo vs HigherGov"
+          title="Compare the job, the published price, and the fit."
+        >
+          Prices below are the public figures on each vendor page, checked
+          December 19, 2026. Confirm current terms on the vendor site before you
+          buy. BrostCo service usage is separate from the subscription.
+        </SectionHeading>
         <div
           className="bco-table-wrap"
           role="region"
-          aria-label="Comparison of contracting workflow approaches, horizontally scrollable"
+          aria-label="Comparison of BrostCo, HigherGov and SAM.gov, horizontally scrollable"
           tabIndex={0}
         >
           <table className="bco-table">
             <caption>
-              Typical approaches, not a claim about every product. Tools and
-              people can work together. Scroll horizontally on a small screen.
+              High-intent comparison for small GovCon teams. Scroll horizontally
+              on a small screen.
             </caption>
             <thead>
               <tr>
-                <th scope="col">Approach</th>
-                <th scope="col">What it gives you</th>
-                <th scope="col">What to plan for</th>
-                <th scope="col">A good fit when</th>
+                <th scope="col">Question</th>
+                <th scope="col">BrostCo</th>
+                <th scope="col">HigherGov</th>
+                <th scope="col">SAM.gov</th>
               </tr>
             </thead>
             <tbody>
-              {approaches.map(([name, benefit, work, fit]) => (
-                <tr key={name}>
-                  <th scope="row">{name}</th>
-                  <td>{benefit}</td>
-                  <td>{work}</td>
-                  <td>{fit}</td>
+              {matrix.map(([question, brostco, highergov, sam]) => (
+                <tr key={question}>
+                  <th scope="row">{question}</th>
+                  <td>{brostco}</td>
+                  <td>{highergov}</td>
+                  <td>{sam}</td>
                 </tr>
               ))}
             </tbody>
@@ -88,44 +122,38 @@ export default function ComparePage() {
       <section className="bco-tinted">
         <div className="bco-container bco-section">
           <SectionHeading
-            eyebrow="Where BrostCo earns its place"
-            title="The scope. The people. The prepared bid."
+            eyebrow="SAM.gov alternatives 2026"
+            title="What people usually mean by a SAM.gov alternative."
           >
-            BrostCo connects the details that otherwise travel between an
-            opportunity feed, inbox, spreadsheet, and document folder.
+            SAM.gov is free and official. Commercial tools add search, alerts,
+            intelligence or pursuit workflow. They are alternatives to manual
+            searching, not replacements for SAM.gov.
           </SectionHeading>
           <div className="bco-card-grid">
             <article className="bco-card">
-              <h3>Work after discovery</h3>
+              <h3>Stay on SAM.gov when</h3>
               <p>
-                Turn a posting into an AI-assisted brief, a subcontractor plan,
-                and bid preparation work. Keep the source and reasoning close to
-                the action.
+                You need the official notice, attachments, amendments, entity
+                registration or the required submission channel. Every serious
+                pursuit still starts and ends there.
               </p>
-              <Link href="/platform" className="bco-text-link">
-                See the full workflow ↗
-              </Link>
             </article>
             <article className="bco-card">
-              <h3>Coordination by trade</h3>
+              <h3>Look at HigherGov or GovTribe when</h3>
               <p>
-                Keep subcontractor outreach, replies, calls, and quotes tied to
-                the pursuit. See what needs attention before the bid review.
+                Your main gap is finding and researching opportunities, awards,
+                forecasts and contacts. HigherGov Standard is $2,500 a year for
+                up to 10 users. GovTribe starts at $1,900 per seat per year.
               </p>
-              <Link href="/subcontractors" className="bco-text-link">
-                Explore subcontractors ↗
-              </Link>
             </article>
             <article className="bco-card">
-              <h3>A focused daily queue</h3>
+              <h3>Look at BrostCo when</h3>
               <p>
-                Today surfaces decisions, messages, calls, and blockers with
-                their context. Activity history helps your team understand what
-                happened.
+                You already need help after discovery: reading the solicitation,
+                coordinating subcontractors, tracking quotes and preparing a bid
+                for human review. See{" "}
+                <Link href="/pricing">published BrostCo pricing</Link>.
               </p>
-              <Link href="/demo" className="bco-text-link">
-                Explore the product ↗
-              </Link>
             </article>
           </div>
         </div>
@@ -133,30 +161,38 @@ export default function ComparePage() {
       <section className="bco-container bco-section bco-split">
         <SectionHeading
           eyebrow="A practical fit check"
-          title="Is BrostCo right for your team?"
+          title="Choose BrostCo if / Choose HigherGov if"
         />
         <div>
+          <h3>Choose BrostCo if</h3>
           <ul className="bco-check-list">
             <li>You pursue federal services work regularly.</li>
             <li>Subcontractor sourcing and quote follow-up consume time.</li>
-            <li>Your team wants one connected pursuit record.</li>
-            <li>
-              You have someone responsible for decisions and final review.
-            </li>
+            <li>You want published subscription pricing and a {TRIAL_DAYS}-day no-card trial.</li>
+            <li>Your team will review outputs and submit the bid.</li>
+          </ul>
+          <h3>Choose HigherGov if</h3>
+          <ul className="bco-check-list">
+            <li>You mainly need market intelligence, forecasts and award history.</li>
+            <li>You want one annual price for a small research team.</li>
+            <li>Labor pricing, M&A data or a vendor people database is the gap.</li>
+            <li>You already have a separate process for quotes and bid assembly.</li>
           </ul>
           <div className="bco-note">
             <strong>A simpler process may be enough</strong>
             <p>
               If you bid rarely or only need alerts, compare the subscription
-              and service costs with the time you expect to save. Software also
-              complements a capture specialist; it does not replace their
-              judgment or relationships.
+              and service costs with the time you expect to save.
             </p>
-            <Link href="/pricing-guide#value" className="bco-text-link">
+            <Link href="/pricing#value" className="bco-text-link">
               Estimate the value for your workload ↗
             </Link>
           </div>
         </div>
+      </section>
+      <section className="bco-container bco-section bco-faq-section">
+        <SectionHeading title="Comparison questions." />
+        <FAQ items={faq} />
       </section>
       <TrialCTA title="Evaluate it with your next real pursuit." />
     </MarketingShell>

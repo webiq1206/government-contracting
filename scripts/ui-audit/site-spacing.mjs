@@ -29,7 +29,7 @@ export async function auditSiteSpacing(page, { device, width, out, route }) {
     assert(!result.overflow, `${route}: no document overflow`);
   };
   await check();
-  if (['/', '/platform', '/pricing-guide', '/security', '/compare'].includes(route)) {
+  if (['/', '/platform', '/pricing', '/security', '/compare'].includes(route)) {
     await page.screenshot({ path: join(out, `${device}-spacing-${route.replaceAll('/', '') || 'home'}.png`), fullPage: true });
   }
   if (device === 'mobile') {

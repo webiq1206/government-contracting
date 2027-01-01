@@ -103,7 +103,7 @@ export default async function SignupPage(props: {
             Setup checklist
           </Link>
           <Link
-            href="/pricing-guide#usage"
+            href="/pricing#usage"
             className="inline-flex min-h-11 items-center text-accent underline"
           >
             Usage costs

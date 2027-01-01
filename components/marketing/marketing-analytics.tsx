@@ -11,7 +11,7 @@ export function MarketingAnalytics() {
       const link = (event.target as Element | null)?.closest?.("a[href]");
       if (!(link instanceof HTMLAnchorElement)) return;
       const url = new URL(link.href);
-      if (url.origin !== window.location.origin || !["/signup", "/demo", "/pricing-guide"].includes(url.pathname)) return;
+      if (url.origin !== window.location.origin || !["/signup", "/demo", "/pricing"].includes(url.pathname)) return;
       marketingEvent("cta_click", { target: url.pathname, location: link.closest("header") ? "header" : link.closest("footer") ? "footer" : "content" });
     };
     const played = new WeakSet<HTMLVideoElement>();

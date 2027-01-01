@@ -25,6 +25,8 @@ export interface ContractorGuide {
   related: string[];
   productHref: string;
   productLabel: string;
+  aeoAnswer?: string;
+  faq?: readonly (readonly [string, string])[];
 }
 
 const purchasing = { label: "Idaho Division of Purchasing: open and future solicitations", href: "https://purchasing.idaho.gov/open-and-future-solicitations/" };
@@ -37,6 +39,13 @@ export const CONTRACTOR_GUIDES: ContractorGuide[] = [
   {
     slug: "idaho-government-contracts", title: "How to find Idaho government contracts",
     description: "Find official Idaho state, Boise, public works and federal bid sources, then use a practical checklist to qualify opportunities before preparing a response.",
+    updatedOn: "2026-12-19",
+    aeoAnswer: "Small businesses find Idaho state contracts by starting with the buying agency, then checking Idaho Division of Purchasing, Division of Public Works, city vendor portals and SAM.gov for federal work in Idaho. Qualify each notice against the full solicitation, registrations, deadlines and your capacity.",
+    faq: [
+      ["How do small businesses find Idaho state contracts?", "Start with the agency buying the work. Check Idaho Division of Purchasing for the solicitations it manages, Division of Public Works for state facility construction, and the city or local portal when the buyer is not the state."],
+      ["How do you qualify an Idaho government opportunity?", "Read the full notice, attachments and amendments. Check required registrations, qualifications, site visits, delivery capacity and submission instructions against that solicitation before you prepare a response."],
+      ["Where do federal contracts performed in Idaho appear?", "Use SAM.gov for federal notices and evaluate the place of performance. The buying office address is not always the job site."],
+    ],
     category: "Idaho contracting",
     intro: "Idaho government contracts are not published on one complete bid board. Start with the agency buying the work, then distinguish state purchasing, public works, city solicitations and federal notices with an Idaho place of performance.",
     sections: [

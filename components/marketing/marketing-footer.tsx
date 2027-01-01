@@ -21,7 +21,7 @@ export function MarketingFooter({
     {
       title: "Explore",
       links: [
-        ["/pricing-guide", "Pricing & usage"],
+        ["/pricing", "Pricing & usage"],
         ["/compare", "Compare approaches"],
         ["/get-started", "Getting started"],
         ["/resources", "Contractor resources"],

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GUIDES_PUBLISHED_ON, GUIDES_UPDATED_ON, contractorGuide, longDate } from "@/lib/marketing/resources";
-import { publicPageSchema, breadcrumbSchema, jsonLdGraph, jsonLdString, organizationRef, organizationSchema, siteImage, siteUrl } from "@/lib/marketing/schema";
+import { publicPageSchema, breadcrumbSchema, jsonLdGraph, jsonLdString, organizationRef, organizationSchema, siteImage, siteUrl, faqPageSchema } from "@/lib/marketing/schema";
 import { MarketingShell, TrialCTA } from "./site-shell";
 
 export function ContractorGuidePage({ slug }: { slug: string }) {
@@ -33,6 +33,7 @@ export function ContractorGuidePage({ slug }: { slug: string }) {
       { name: "Resources", path: "/resources" },
       { name: guide.title, path: `/resources/${slug}` },
     ], site),
+    ...(guide.faq ? [faqPageSchema(guide.faq)] : []),
   ]);
   return <MarketingShell>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(schema) }} />
@@ -41,6 +42,7 @@ export function ContractorGuidePage({ slug }: { slug: string }) {
       <p className="bco-kicker">{guide.category}</p>
       <h1>{guide.title}</h1>
       <p className="bco-lead">{guide.intro}</p>
+      {guide.aeoAnswer && <p className="bco-lead">{guide.aeoAnswer}</p>}
       <p className="bco-caption">By BrostCo · Published {longDate(GUIDES_PUBLISHED_ON)} · Updated {longDate(updatedOn)} · Source links checked {longDate(GUIDES_UPDATED_ON)}. Verify current instructions with the buying agency.</p>
       <nav className="bco-guide-toc" aria-label="In this guide"><h2>In this guide</h2><ol>{guide.sections.map((section, i) => <li key={section.heading}><a href={`#section-${i + 1}`}>{section.heading}</a></li>)}</ol></nav>
       {guide.sections.map((section, i) => <section key={section.heading} id={`section-${i + 1}`}>
@@ -48,6 +50,11 @@ export function ContractorGuidePage({ slug }: { slug: string }) {
         {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {section.checklist && <ul>{section.checklist.map((item) => <li key={item}>{item}</li>)}</ul>}
       </section>)}
+      {guide.faq && <section>
+        <h2>Questions small businesses ask about this work</h2>
+        {guide.faq.map(([question, answer]) => <div key={question}><h3>{question}</h3><p>{answer}</p></div>)}
+      </section>}
+      {guide.aeoAnswer && <p>See <Link href="/pricing">BrostCo pricing</Link> and <Link href="/compare">how BrostCo compares with HigherGov and SAM.gov alternatives</Link> if you want software beside the official sources.</p>}
       {guide.category === "Idaho contracting" && <p><Link href="/resources/idaho-procurement-sources">Find the official Idaho bid portal by buying authority</Link></p>}
       <aside className="bco-guide-note"><h2>Official sources and further help</h2><ul>{guide.sources.map((source) => <li key={source.href}><a href={source.href} rel="noopener noreferrer">{source.label}</a></li>)}</ul><p>These are independent resources, not endorsements of BrostCo. This guide is a workflow aid, not legal advice or an assurance of bid eligibility.</p></aside>
       <section><h2>Put the next step in one place</h2><p>BrostCo helps organize supported opportunity analysis, subcontractor coordination and draft bid work. Your team verifies source requirements and submits the response. Local notice imports require your own amendment checks.</p><Link className="bco-text-link" href={guide.productHref}>{guide.productLabel} ↗</Link></section>

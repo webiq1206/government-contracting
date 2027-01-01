@@ -1,6 +1,8 @@
 import { OpportunitySector } from "@/components/marketing/opportunity-sector";
-import { OPPORTUNITY_SECTORS } from "@/lib/marketing/opportunity-sectors";
 import { publicMetadata } from "@/lib/marketing/metadata";
-const sector = OPPORTUNITY_SECTORS.find(s => s.slug === "it-services")!;
-export const metadata = publicMetadata(sector.title, sector.description, "/contract-opportunities/it-services");
+export const metadata = publicMetadata(
+  "Find and qualify federal IT services contracts",
+  "Find federal IT contracts on SAM.gov, then qualify security, labor, deliverable and submission rules before you bid. See BrostCo pricing and compare options.",
+  "/contract-opportunities/it-services",
+);
 export default function Page() { return <OpportunitySector slug="it-services" />; }

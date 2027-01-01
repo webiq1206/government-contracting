@@ -17,11 +17,18 @@ import {
 } from "@/lib/billing/catalog";
 import { loadPublicPromo } from "@/lib/billing/public-promo";
 import { TrialAllowances } from "@/components/marketing/trial-allowances";
+import {
+  faqPageSchema,
+  jsonLdGraph,
+  jsonLdString,
+  organizationRef,
+  siteUrl,
+} from "@/lib/marketing/schema";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = publicMetadata(
-  "Pricing, free trial and service usage costs",
-  "Compare BrostCo monthly and annual pricing, understand separate service usage costs, and estimate the value using your own bid volume and time savings.",
-  "/pricing-guide",
+  "BrostCo pricing, 7-day trial and usage costs",
+  "See BrostCo monthly and annual pricing, the 7-day no-card trial, separate service usage, and how total cost compares with HigherGov and GovTribe plans.",
+  "/pricing",
 );
 const usd = (n: number) =>
   n.toLocaleString("en-US", {
@@ -29,7 +36,9 @@ const usd = (n: number) =>
     currency: "USD",
     maximumFractionDigits: 0,
   });
-export default async function PricingGuidePage() {
+const COST_ANSWER =
+  "BrostCo Standard is $497 a month, or $3,479 a year, plus separate service usage. HigherGov Standard is $2,500 a year for up to 10 users. GovTribe starts at $1,900 per seat per year. Those tools focus on market intelligence. BrostCo prices the pursuit workflow after discovery, with a 7-day no-card trial.";
+export default async function PricingPage() {
   const promo = await loadPublicPromo(false);
   const plan = promo.active ? "founding" : "standard";
   const monthly = planPrice(plan, "month");
@@ -45,15 +54,57 @@ export default async function PricingGuidePage() {
       "What about existing founding subscriptions?",
       "Eligible founding subscriptions keep their rate for the life of the active subscription. Current offers and eligibility are shown in your account. Canceling and later subscribing again does not preserve an expired promotional offer.",
     ],
+    [
+      "How does BrostCo total cost compare with HigherGov or GovTribe?",
+      COST_ANSWER,
+    ],
   ] as const;
+  const site = siteUrl();
+  const schema = jsonLdGraph([
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${site}/#software`,
+      name: "BrostCo",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: site,
+      description:
+        "AI for government contractors: opportunity discovery, requirement analysis, subcontractor coordination, and bid preparation. Your team reviews and submits.",
+      publisher: organizationRef(site),
+      offers: [
+        {
+          "@type": "Offer",
+          name: `${promo.active ? "Founding" : "Standard"} monthly`,
+          price: String(monthly.amountUsd),
+          priceCurrency: "USD",
+          description: `${TRIAL_DAYS} days free, with no credit card required. Service usage is separate.`,
+          url: `${site}/pricing`,
+        },
+        {
+          "@type": "Offer",
+          name: `${promo.active ? "Founding" : "Standard"} annual`,
+          price: String(annual.amountUsd),
+          priceCurrency: "USD",
+          description: `Paid upfront. Pay for ${ANNUAL_MONTHS_CHARGED} months instead of 12. Service usage is separate.`,
+          url: `${site}/pricing`,
+        },
+      ],
+    },
+    faqPageSchema(faq),
+  ]);
   return (
     <MarketingShell>
-      <PageIntro path="/pricing-guide"
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(schema) }}
+      />
+      <PageIntro path="/pricing"
         eyebrow="Pricing"
         title="BrostCo pricing, trial terms and usage costs"
         copy={`${TRIAL_DAYS} days free, with no credit card required. Explore the workflow before choosing a paid subscription. Service usage is separate.`}
       />
       <section className="bco-container bco-section">
+        <p className="bco-lead">{COST_ANSWER}</p>
         <TrialAllowances />
         <div className="bco-pricing-grid">
           <article className="bco-price-card">
@@ -115,6 +166,7 @@ export default async function PricingGuidePage() {
         <div className="bco-subnav">
           <a href="#usage">Understand service costs</a>
           <a href="#value">Estimate the value</a>
+          <Link href="/compare">Compare BrostCo with other approaches ↗</Link>
           <Link href="/get-started">What you need for the trial ↗</Link>
         </div>
       </section>
